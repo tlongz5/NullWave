@@ -1,3 +1,31 @@
 <resources>
     <string name="app_name">NullWave</string>
+    <string name="splash_tagline">A little less scrolling.\nA little more life.</string>
+    <string name="splash_loading">Getting your quiet space ready</string>
+    <string name="intro_skip">Skip</string>
+    <string name="intro_page">Page %1$d of %2$d</string>
+    <string name="intro_continue">Continue</string>
+    <string name="intro_start">Get Started</string>
+    <string name="intro_questions_eyebrow">LET’S GET TO KNOW YOU</string>
+    <string name="intro_questions_title">A few quick</string>
+    <string name="intro_questions_highlight">questions.</string>
+    <string name="intro_questions_body">Help us understand your scrolling habits, so you can find a little more balance.</string>
+    <string name="intro_footer">Small changes. More room for you.</string>
+    <string name="intro_assessment_footer">About 1 minute · Go at your own pace</string>
+    <string name="intro_welcome_label">WELCOME TO YOUR QUIET SPACE</string>
+    <string name="intro_title">Less scrolling.</string>
+    <string name="intro_highlight">More living.</string>
+    <string name="intro_body">Set daily app limits. Protect your focus time. Make room for what matters.</string>
+    <string name="intro_limit_title">Give scrolling a limit</string>
+    <string name="intro_limit_body">Pause distracting apps when your daily time is up.</string>
+    <string name="intro_focus_title">Make time to focus</string>
+    <string name="intro_focus_body">Schedule quiet hours for work, study, or rest.</string>
+    <string name="intro_step_label">A SMALL FIRST STEP</string>
+    <string name="intro_assessment_title">Your habits.</string>
+    <string name="intro_assessment_highlight">Your fresh start.</string>
+    <string name="intro_assessment_body">A few quick questions to understand your scrolling habits and find a little more balance.</string>
+    <string name="intro_habits_title">Understand your distractions</string>
+    <string name="intro_habits_body">Notice what keeps bringing you back to your screen.</string>
+    <string name="intro_plan_title">Find your starting point</string>
+    <string name="intro_plan_body">Reflect on your time and what you want to change.</string>
 </resources>

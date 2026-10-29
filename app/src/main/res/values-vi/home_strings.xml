@@ -1,0 +1,35 @@
+<resources>
+    <string name="home_preview_background">Xem hình nền</string>
+    <string name="home_close_background">Đóng hình nền</string>
+    <string name="home_today_label">DÀNH CHỖ CHO CHÍNH MÌNH</string>
+    <string name="home_title_first">Giờ của bạn,</string>
+    <string name="home_title_highlight">bạn lựa chọn.</string>
+    <string name="home_hero_caption">Một chút bình yên bắt đầu từ đây.</string>
+    <string name="home_focus_label">MỘT CHÚT THỜI GIAN TẬP TRUNG</string>
+    <string name="home_focus_title">Từng việc một thôi.</string>
+    <string name="home_focus_note">Bộ đếm tập trung · ứng dụng vẫn dùng được</string>
+    <string name="home_minutes">%1$d phút</string>
+    <string name="home_start_focus">Bắt đầu tập trung</string>
+    <string name="home_view_focus">Xem phiên tập trung</string>
+    <string name="home_focus_active_label">KHOẢNG LẶNG CỦA BẠN</string>
+    <string name="home_focus_active_title">Ở lại với việc đang làm.</string>
+    <string name="home_focus_remaining">còn lại trong phiên %1$d phút</string>
+    <string name="home_focus_start_note">Đặt điện thoại xuống và cho mình một khoảng lặng.</string>
+    <string name="home_focus_timer">%1$02d:%2$02d</string>
+    <string name="home_end_focus">Kết thúc phiên</string>
+    <string name="home_session_done">Tốt lắm. Hít thở một chút nhé.</string>
+    <string name="home_session_done_body">Phiên tập trung đã hết giờ. Một bước nhỏ cũng đáng ghi nhận.</string>
+    <string name="home_focus_study">Dành chỗ cho việc học.</string>
+    <string name="home_focus_limit">Lướt ít lại một chút.</string>
+    <string name="home_focus_both">Tìm lại sự cân bằng.</string>
+    <string name="home_focus_understand">Hiểu thói quen của mình.</string>
+    <string name="home_intention_label">TỪ CHIA SẺ CỦA BẠN</string>
+    <string name="home_intention_app">Ứng dụng bạn quan tâm</string>
+    <string name="home_intention_estimate">Ước lượng mỗi ngày</string>
+    <string name="home_intention_open">Xem câu trả lời của bạn</string>
+    <string name="home_intention_empty_title">Điều gì quan trọng với bạn?</string>
+    <string name="home_intention_empty_body">Bốn câu hỏi ngắn để tìm điểm bắt đầu.</string>
+    <string name="home_checkin_title">Điểm bắt đầu của bạn.</string>
+    <string name="home_checkin_empty">Bạn có thể trả lời khi nào cảm thấy sẵn sàng.</string>
+    <string name="home_footer_note">Thay đổi nhỏ. Thêm thời gian cho cuộc sống.</string>
+</resources>

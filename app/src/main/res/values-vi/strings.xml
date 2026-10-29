@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">NullWave</string>
+    <string name="splash_tagline">Lướt ít lại một chút.\nSống nhiều hơn một chút.</string>
+    <string name="splash_loading">Đang chuẩn bị góc bình yên của bạn</string>
+    <string name="intro_skip">Bỏ qua</string>
+    <string name="intro_page">Trang %1$d / %2$d</string>
+    <string name="intro_continue">Tiếp tục</string>
+    <string name="intro_start">Bắt đầu</string>
+    <string name="intro_questions_eyebrow">CÙNG HIỂU BẠN HƠN NHÉ</string>
+    <string name="intro_questions_title">Vài câu hỏi</string>
+    <string name="intro_questions_highlight">để hiểu bạn.</string>
+    <string name="intro_questions_body">Chia sẻ một chút về thói quen lướt của bạn, để tìm lại sự cân bằng mỗi ngày.</string>
+    <string name="intro_footer">Thay đổi nhỏ. Thêm thời gian cho bạn.</string>
+    <string name="intro_assessment_footer">Khoảng 1 phút · Cứ theo nhịp của bạn</string>
+    <string name="intro_welcome_label">CHÀO MỪNG ĐẾN GÓC BÌNH YÊN</string>
+    <string name="intro_title">Lướt ít hơn.</string>
+    <string name="intro_highlight">Sống nhiều hơn.</string>
+    <string name="intro_body">Đặt giới hạn lướt mỗi ngày. Giữ thời gian tập trung. Dành chỗ cho điều quan trọng.</string>
+    <string name="intro_limit_title">Cho việc lướt một giới hạn</string>
+    <string name="intro_limit_body">Tạm dừng ứng dụng gây xao nhãng khi hết thời gian trong ngày.</string>
+    <string name="intro_focus_title">Dành thời gian tập trung</string>
+    <string name="intro_focus_body">Lên giờ yên tĩnh để học, làm việc hoặc nghỉ ngơi.</string>
+    <string name="intro_step_label">MỘT BƯỚC NHỎ ĐẦU TIÊN</string>
+    <string name="intro_assessment_title">Thói quen của bạn.</string>
+    <string name="intro_assessment_highlight">Khởi đầu mới.</string>
+    <string name="intro_assessment_body">Vài câu hỏi ngắn để hiểu thói quen lướt và tìm lại sự cân bằng.</string>
+    <string name="intro_habits_title">Hiểu điều khiến bạn xao nhãng</string>
+    <string name="intro_habits_body">Nhận ra điều khiến bạn liên tục quay lại màn hình.</string>
+    <string name="intro_plan_title">Tìm điểm bắt đầu của bạn</string>
+    <string name="intro_plan_body">Nhìn lại thời gian và điều bạn muốn thay đổi.</string>
+</resources>

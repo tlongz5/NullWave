@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.NullWave" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowSplashScreenBackground">#FFFFFF</item>
-        <item name="android:windowSplashScreenIconBackgroundColor">@color/onboarding_navy</item>
+    <style name="Theme.NullWave" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="android:windowBackground">@color/onboarding_navy</item>
     </style>
 </resources>

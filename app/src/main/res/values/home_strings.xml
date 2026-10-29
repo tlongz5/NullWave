@@ -1,0 +1,35 @@
+<resources>
+    <string name="home_preview_background">Preview background</string>
+    <string name="home_close_background">Close background preview</string>
+    <string name="home_today_label">MAKE ROOM FOR YOU</string>
+    <string name="home_title_first">Your time,</string>
+    <string name="home_title_highlight">your choice.</string>
+    <string name="home_hero_caption">A quieter moment starts here.</string>
+    <string name="home_focus_label">A LITTLE TIME TO FOCUS</string>
+    <string name="home_focus_title">One thing at a time.</string>
+    <string name="home_focus_note">Focus timer · apps remain available</string>
+    <string name="home_minutes">%1$d min</string>
+    <string name="home_start_focus">Start focus</string>
+    <string name="home_view_focus">View focus session</string>
+    <string name="home_focus_active_label">YOUR QUIET MOMENT</string>
+    <string name="home_focus_active_title">Stay with your one thing.</string>
+    <string name="home_focus_remaining">remaining in your %1$d-minute session</string>
+    <string name="home_focus_start_note">Put your phone down and give yourself a little space.</string>
+    <string name="home_focus_timer">%1$02d:%2$02d</string>
+    <string name="home_end_focus">End session</string>
+    <string name="home_session_done">Nice work. Take a breath.</string>
+    <string name="home_session_done_body">Your focus timer has finished. A small step still counts.</string>
+    <string name="home_focus_study">Make room for studying.</string>
+    <string name="home_focus_limit">A little less scrolling.</string>
+    <string name="home_focus_both">Find your balance.</string>
+    <string name="home_focus_understand">Get to know your habits.</string>
+    <string name="home_intention_label">FROM YOUR CHECK-IN</string>
+    <string name="home_intention_app">App on your mind</string>
+    <string name="home_intention_estimate">Your daily estimate</string>
+    <string name="home_intention_open">View your check-in</string>
+    <string name="home_intention_empty_title">What matters to you?</string>
+    <string name="home_intention_empty_body">Four quick questions to find your starting point.</string>
+    <string name="home_checkin_title">Your starting point.</string>
+    <string name="home_checkin_empty">You can take the check-in whenever you feel ready.</string>
+    <string name="home_footer_note">Small changes. More room for real life.</string>
+</resources>

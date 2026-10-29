@@ -1,0 +1,10 @@
+<resources>
+    <string name="language_eyebrow">ĐỂ NULLWAVE GẦN GŨI VỚI BẠN HƠN</string>
+    <string name="language_title">Bạn muốn dùng\nngôn ngữ nào?</string>
+    <string name="language_description">Chọn ngôn ngữ bạn thấy thoải mái nhất. Bạn có thể đổi lại từ màn hình chính.</string>
+    <string name="language_continue">Tiếp tục</string>
+    <string name="language_saving">Đang lưu…</string>
+    <string name="language_save_error">Chưa lưu được ngôn ngữ. Bạn thử lại nhé.</string>
+    <string name="language_change">Đổi ngôn ngữ</string>
+    <string name="language_hint">Ngôn ngữ quen thuộc. Một khởi đầu mới.</string>
+</resources>

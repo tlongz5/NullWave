@@ -1,0 +1,12 @@
+<resources>
+    <string name="language_eyebrow">LET’S MAKE THIS FEEL LIKE YOU</string>
+    <string name="language_title">Choose your\nlanguage.</string>
+    <string name="language_description">Pick the language you feel most comfortable with. You can change it later from Home.</string>
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_vietnamese" translatable="false">Tiếng Việt</string>
+    <string name="language_continue">Continue</string>
+    <string name="language_saving">Saving…</string>
+    <string name="language_save_error">Couldn’t save your language. Please try again.</string>
+    <string name="language_change">Change language</string>
+    <string name="language_hint">A familiar language. A fresh start.</string>
+</resources>

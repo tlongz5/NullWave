@@ -7,6 +7,8 @@ object HomeRoute
 @Serializable
 object SplashRoute
 @Serializable
+object LanguageRoute
+@Serializable
 object IntroRoute
 @Serializable
 object QuizScanRoute

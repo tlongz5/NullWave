@@ -49,7 +49,11 @@ import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.animateLottieCompositionAsState
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.example.nullwave.R
+import com.example.nullwave.data.FocusProfileStore
+import com.example.nullwave.data.LanguagePreferenceStore
+import com.example.nullwave.nav.homeEntryRoute
 import com.example.nullwave.nav.IntroRoute
+import com.example.nullwave.nav.LanguageRoute
 import com.example.nullwave.nav.SplashRoute
 import com.example.nullwave.ui.theme.NullWaveWordmark
 import com.example.nullwave.ui.theme.OnboardingBackground
@@ -61,7 +65,12 @@ private const val SplashDurationNanos = 3_000_000_000L
 fun SplashScreen(navController: NavController, modifier: Modifier = Modifier) {
     SplashContent(
         onFinished = {
-            navController.navigate(IntroRoute) {
+            val nextRoute: Any = when {
+                LanguagePreferenceStore.selectedLanguage() == null -> LanguageRoute
+                FocusProfileStore.hasEnteredHome() -> homeEntryRoute()
+                else -> IntroRoute
+            }
+            navController.navigate(nextRoute) {
                 popUpTo(SplashRoute) { inclusive = true }
                 launchSingleTop = true
             }

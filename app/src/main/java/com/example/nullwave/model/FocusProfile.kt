@@ -1,4 +1,4 @@
-package com.example.nullwave.data
+package com.example.nullwave.model
 
 import kotlinx.serialization.Serializable
 

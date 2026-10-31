@@ -2,10 +2,10 @@ package com.example.nullwave.ui.screen.quiz
 
 import androidx.annotation.StringRes
 import com.example.nullwave.R
-import com.example.nullwave.data.DailyAppTime
-import com.example.nullwave.data.FocusGoal
-import com.example.nullwave.data.ScrollMoment
-import com.example.nullwave.data.TimeSinkApp
+import com.example.nullwave.model.DailyAppTime
+import com.example.nullwave.model.FocusGoal
+import com.example.nullwave.model.ScrollMoment
+import com.example.nullwave.model.TimeSinkApp
 
 internal data class QuizOption(val id: String, @param:StringRes val label: Int)
 internal data class QuizQuestion(@param:StringRes val title: Int, @param:StringRes val hint: Int, val options: List<QuizOption>)

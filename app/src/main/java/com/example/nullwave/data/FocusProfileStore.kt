@@ -1,5 +1,6 @@
 package com.example.nullwave.data
 
+import com.example.nullwave.model.FocusProfile
 import com.example.nullwave.utils.PreferenceUtils
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json

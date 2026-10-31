@@ -71,14 +71,14 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
 import com.example.nullwave.R
-import com.example.nullwave.data.FocusGoal
-import com.example.nullwave.data.FocusProfile
+import com.example.nullwave.model.FocusGoal
+import com.example.nullwave.model.FocusProfile
 import com.example.nullwave.data.FocusProfileStore
 import com.example.nullwave.nav.QuizScanRoute
 import com.example.nullwave.nav.LanguageRoute
 import com.example.nullwave.nav.AccessibilityGuideRoute
+import com.example.nullwave.nav.FocusHubRoute
 import com.example.nullwave.permissions.PermissionManager
 import com.example.nullwave.ui.components.OnboardingPrimaryButton
 import com.example.nullwave.ui.screen.quiz.ProfileSummaryCard
@@ -86,6 +86,8 @@ import com.example.nullwave.ui.screen.quiz.quizQuestions
 import com.example.nullwave.ui.theme.NullWaveWordmark
 import com.example.nullwave.ui.theme.OnboardingBackground
 import com.example.nullwave.ui.theme.OnboardingColors
+import com.example.nullwave.ui.screen.wellbeing.WellbeingNavigation
+import com.example.nullwave.ui.screen.wellbeing.WellbeingTab
 import kotlinx.coroutines.delay
 
 @Composable
@@ -105,6 +107,8 @@ fun HomeScreen(navController: NavController, modifier: Modifier = Modifier) {
         onChangeLanguage = { navController.navigate(LanguageRoute) { launchSingleTop = true } },
         permissionReady = permissionReady,
         onOpenPermissions = { navController.navigate(AccessibilityGuideRoute) { launchSingleTop = true } },
+        onOpenSetup = { navController.navigate(FocusHubRoute) { launchSingleTop = true } },
+        bottomBar = { WellbeingNavigation(WellbeingTab.HOME, navController) },
         modifier = modifier
     )
 }
@@ -117,7 +121,9 @@ private fun HomeContent(
     modifier: Modifier = Modifier,
     onChangeLanguage: () -> Unit = {},
     permissionReady: Boolean = false,
-    onOpenPermissions: () -> Unit = {}
+    onOpenPermissions: () -> Unit = {},
+    onOpenSetup: () -> Unit = {},
+    bottomBar: @Composable () -> Unit = {}
 ) {
     var showBackground by rememberSaveable { mutableStateOf(false) }
     var panel by rememberSaveable { mutableStateOf<String?>(null) }
@@ -155,7 +161,7 @@ private fun HomeContent(
         Column(
             Modifier.fillMaxSize().safeDrawingPadding().widthIn(max = 540.dp)
                 .align(Alignment.Center).verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp).padding(top = 12.dp, bottom = 28.dp)
+                .padding(horizontal = 24.dp).padding(top = 12.dp, bottom = 132.dp)
         ) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 NullWaveWordmark()
@@ -200,6 +206,17 @@ private fun HomeContent(
                 }
             }
             Spacer(Modifier.height(16.dp))
+            Surface(onClick = onOpenSetup, color = OnboardingColors.Green.copy(alpha = 0.1f), shape = RoundedCornerShape(22.dp), border = BorderStroke(1.dp, OnboardingColors.Green.copy(alpha = 0.3f))) {
+                Row(Modifier.fillMaxWidth().padding(18.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Outlined.Shield, null, tint = OnboardingColors.Green)
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.wb_home_setup_title), style = MaterialTheme.typography.titleMedium, color = OnboardingColors.White)
+                        Text(stringResource(R.string.wb_home_setup_body), style = MaterialTheme.typography.bodySmall, color = OnboardingColors.Muted)
+                    }
+                    Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = OnboardingColors.Green)
+                }
+            }
+            Spacer(Modifier.height(16.dp))
             if (sessionCompleted) {
                 Surface(color = OnboardingColors.Green.copy(alpha = 0.12f), shape = RoundedCornerShape(20.dp)) {
                     Column(Modifier.fillMaxWidth().padding(16.dp)) {
@@ -229,6 +246,8 @@ private fun HomeContent(
                 modifier = Modifier.fillMaxWidth()
             )
         }
+
+        Box(Modifier.align(Alignment.BottomCenter)) { bottomBar() }
 
         if (panel != null) {
             ModalBottomSheet(

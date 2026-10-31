@@ -1,0 +1,192 @@
+package com.example.nullwave.ui.screen.wellbeing
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import com.example.nullwave.R
+import com.example.nullwave.nav.*
+import com.example.nullwave.ui.theme.OnboardingBackground
+import com.example.nullwave.ui.theme.OnboardingColors as C
+
+enum class WellbeingTab { HOME, FOCUS, LIMITS, INSIGHTS }
+
+@Composable
+fun WellbeingNavigation(selected: WellbeingTab, navController: NavController, modifier: Modifier = Modifier) {
+    Surface(color = C.Navy.copy(alpha = 0.98f), shadowElevation = 12.dp, modifier = modifier.fillMaxWidth()) {
+        Row(Modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 10.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+            val items = listOf(
+                Triple(WellbeingTab.HOME, Icons.Outlined.Home, R.string.wb_home),
+                Triple(WellbeingTab.FOCUS, Icons.Outlined.CenterFocusStrong, R.string.wb_focus),
+                Triple(WellbeingTab.LIMITS, Icons.Outlined.Tune, R.string.wb_limits),
+                Triple(WellbeingTab.INSIGHTS, Icons.Outlined.BarChart, R.string.wb_insights)
+            )
+            items.forEach { (tab, icon, label) ->
+                val active = tab == selected
+                Surface(
+                    onClick = {
+                        if (!active) {
+                            val route: Any = when (tab) {
+                                WellbeingTab.HOME -> HomeRoute
+                                WellbeingTab.FOCUS -> FocusHubRoute
+                                WellbeingTab.LIMITS -> LimitsRoute()
+                                WellbeingTab.INSIGHTS -> InsightsRoute()
+                            }
+                            navController.navigate(route) {
+                                popUpTo<HomeRoute> { saveState = true }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        }
+                    },
+                    color = Color.Transparent,
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Column(Modifier.padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Box(Modifier.size(width = 48.dp, height = 30.dp).clip(RoundedCornerShape(12.dp)).background(if (active) C.Green.copy(alpha = 0.13f) else Color.Transparent), contentAlignment = Alignment.Center) {
+                            Icon(icon, null, tint = if (active) C.Green else C.Muted, modifier = Modifier.size(21.dp))
+                        }
+                        Text(stringResource(label), style = MaterialTheme.typography.labelMedium, color = if (active) C.Green else C.Muted, textAlign = TextAlign.Center)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun FeatureScreen(
+    navController: NavController,
+    selected: WellbeingTab? = null,
+    footer: (@Composable () -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    OnboardingBackground {
+        Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
+            Column(Modifier.weight(1f).widthIn(max = 600.dp).fillMaxWidth().align(Alignment.CenterHorizontally), content = content)
+            if (footer != null) {
+                Column(Modifier.widthIn(max = 600.dp).fillMaxWidth().align(Alignment.CenterHorizontally).padding(horizontal = 24.dp, vertical = 12.dp)) { footer() }
+            }
+            if (selected != null) WellbeingNavigation(selected, navController)
+            else Spacer(Modifier.navigationBarsPadding())
+        }
+    }
+}
+
+@Composable
+internal fun FeatureHeader(title: String, subtitle: String? = null, onBack: (() -> Unit)? = null, action: (@Composable () -> Unit)? = null) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = if (onBack == null) 24.dp else 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (onBack != null) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.wb_back), tint = C.White) }
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.headlineSmall, color = C.White)
+            if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = C.Muted)
+        }
+        action?.invoke()
+    }
+}
+
+/** Intentionally empty artwork slot: replace its content with the future mascot asset. */
+@Composable
+internal fun MascotSlot(modifier: Modifier = Modifier, accent: Color = C.Green) {
+    Box(modifier.size(width = 112.dp, height = 136.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.matchParentSize()) {
+            drawCircle(accent.copy(alpha = 0.045f), radius = size.minDimension * 0.48f)
+            drawRoundRect(C.Outline.copy(alpha = 0.8f), topLeft = androidx.compose.ui.geometry.Offset(7.dp.toPx(), 9.dp.toPx()), size = androidx.compose.ui.geometry.Size(size.width - 14.dp.toPx(), size.height - 18.dp.toPx()), cornerRadius = androidx.compose.ui.geometry.CornerRadius(28.dp.toPx()), style = Stroke(1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 6.dp.toPx()))))
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Icon(Icons.Outlined.AutoAwesome, null, tint = accent.copy(alpha = 0.7f), modifier = Modifier.size(25.dp))
+            Text(stringResource(R.string.wb_mascot_slot), style = MaterialTheme.typography.bodySmall, color = C.Muted.copy(alpha = 0.65f), textAlign = TextAlign.Center)
+        }
+    }
+}
+
+@Composable
+internal fun FeatureHero(eyebrow: String, title: String, body: String, accent: Color = C.Green) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.weight(1f)) {
+            Text(eyebrow, style = MaterialTheme.typography.labelSmall, color = accent)
+            Spacer(Modifier.height(8.dp))
+            Text(title, style = MaterialTheme.typography.headlineLarge, color = C.White)
+            Spacer(Modifier.height(10.dp))
+            Text(body, style = MaterialTheme.typography.bodySmall, color = C.Muted)
+        }
+        MascotSlot(accent = accent)
+    }
+}
+
+@Composable
+internal fun FeatureCard(modifier: Modifier = Modifier, color: Color = C.Surface, content: @Composable ColumnScope.() -> Unit) {
+    Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = color.copy(alpha = 0.96f), contentColor = C.White, border = BorderStroke(1.dp, C.Outline.copy(alpha = 0.6f))) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
+    }
+}
+
+@Composable
+internal fun Eyebrow(text: String, color: Color = C.Muted) {
+    Text(text, style = MaterialTheme.typography.labelSmall, color = color)
+}
+
+@Composable
+internal fun DemoLabel() {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(C.Blue.copy(alpha = 0.09f)).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Outlined.Visibility, null, tint = C.Blue, modifier = Modifier.size(16.dp))
+        Text(stringResource(R.string.wb_demo_data), style = MaterialTheme.typography.bodySmall, color = C.Blue)
+    }
+}
+
+@Composable
+internal fun DraftLabel() {
+    Text(stringResource(R.string.wb_draft_note), style = MaterialTheme.typography.bodySmall, color = C.Muted, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+}
+
+@Composable
+internal fun AppIcon(app: SelectableApp, modifier: Modifier = Modifier, size: Int = 46) {
+    Box(modifier.size(size.dp).clip(RoundedCornerShape((size * 0.3f).dp)).background(app.color.copy(alpha = 0.13f)), contentAlignment = Alignment.Center) {
+        if (app.icon != null) Image(app.icon, null, Modifier.fillMaxSize().padding(3.dp))
+        else Text(app.letter, style = MaterialTheme.typography.headlineSmall, color = app.color, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+internal fun ChoicePill(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    FilterChip(selected = selected, onClick = onClick, label = { Text(label, style = MaterialTheme.typography.labelMedium) }, modifier = modifier,
+        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = C.Green.copy(alpha = 0.15f), selectedLabelColor = C.Green, labelColor = C.Muted),
+        border = FilterChipDefaults.filterChipBorder(enabled = true, selected = selected, borderColor = C.Outline, selectedBorderColor = C.Green.copy(alpha = 0.6f)))
+}
+
+@Composable
+internal fun SectionTitle(title: String, trailing: String? = null, onClick: () -> Unit = {}) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, style = MaterialTheme.typography.titleLarge, color = C.White, modifier = Modifier.weight(1f))
+        if (trailing != null) TextButton(onClick = onClick) { Text(trailing, color = C.Green, style = MaterialTheme.typography.labelMedium) }
+    }
+}
+
+@Composable
+internal fun SmallInfo(icon: ImageVector, text: String, color: Color = C.Muted) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, tint = color, modifier = Modifier.size(16.dp))
+        Text(text, style = MaterialTheme.typography.bodySmall, color = color)
+    }
+}

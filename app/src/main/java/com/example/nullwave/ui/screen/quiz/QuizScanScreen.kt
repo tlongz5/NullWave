@@ -60,7 +60,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.nullwave.R
-import com.example.nullwave.data.FocusProfile
+import com.example.nullwave.model.FocusProfile
 import com.example.nullwave.data.FocusProfileStore
 import com.example.nullwave.nav.homeEntryRoute
 import com.example.nullwave.nav.IntroRoute

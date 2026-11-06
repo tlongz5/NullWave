@@ -1,10 +1,13 @@
 package com.example.nullwave.ui.screen.wellbeing
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -12,6 +15,7 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -20,21 +24,49 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.dropUnlessStarted
 import androidx.navigation.NavController
 import com.example.nullwave.R
 import com.example.nullwave.nav.*
 import com.example.nullwave.ui.theme.OnboardingBackground
 import com.example.nullwave.ui.theme.OnboardingColors as C
+import com.example.nullwave.utils.rememberDebouncedClick
 
 enum class WellbeingTab { HOME, FOCUS, LIMITS, INSIGHTS }
+
+fun NavController.navigateWellbeingTab(tab: WellbeingTab) {
+    if (tab == WellbeingTab.HOME) {
+        if (!popBackStack<HomeRoute>(inclusive = false, saveState = true)) {
+            navigate(HomeRoute) {
+                launchSingleTop = true
+            }
+        }
+        return
+    }
+    val route: Any = when (tab) {
+        WellbeingTab.HOME -> HomeRoute
+        WellbeingTab.FOCUS -> FocusHubRoute
+        WellbeingTab.LIMITS -> LimitsRoute()
+        WellbeingTab.INSIGHTS -> InsightsRoute()
+    }
+    navigate(route) {
+        popUpTo<HomeRoute> { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
 
 @Composable
 fun WellbeingNavigation(selected: WellbeingTab, navController: NavController, modifier: Modifier = Modifier) {
     Surface(color = C.Navy.copy(alpha = 0.98f), shadowElevation = 12.dp, modifier = modifier.fillMaxWidth()) {
-        Row(Modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 10.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+        Row(
+            Modifier.navigationBarsPadding().padding(horizontal = 8.dp, vertical = 2.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly
+        ) {
             val items = listOf(
                 Triple(WellbeingTab.HOME, Icons.Outlined.Home, R.string.wb_home),
                 Triple(WellbeingTab.FOCUS, Icons.Outlined.CenterFocusStrong, R.string.wb_focus),
@@ -44,26 +76,20 @@ fun WellbeingNavigation(selected: WellbeingTab, navController: NavController, mo
             items.forEach { (tab, icon, label) ->
                 val active = tab == selected
                 Surface(
-                    onClick = {
+                    onClick = dropUnlessStarted(block = rememberDebouncedClick(debounceTime = 250L) {
                         if (!active) {
-                            val route: Any = when (tab) {
-                                WellbeingTab.HOME -> HomeRoute
-                                WellbeingTab.FOCUS -> FocusHubRoute
-                                WellbeingTab.LIMITS -> LimitsRoute()
-                                WellbeingTab.INSIGHTS -> InsightsRoute()
-                            }
-                            navController.navigate(route) {
-                                popUpTo<HomeRoute> { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
+                            navController.navigateWellbeingTab(tab)
                         }
-                    },
+                    }),
                     color = Color.Transparent,
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.weight(1f)
                 ) {
-                    Column(Modifier.padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(
+                        Modifier.padding(vertical = 12.dp, horizontal = 4.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
                         Box(Modifier.size(width = 48.dp, height = 30.dp).clip(RoundedCornerShape(12.dp)).background(if (active) C.Green.copy(alpha = 0.13f) else Color.Transparent), contentAlignment = Alignment.Center) {
                             Icon(icon, null, tint = if (active) C.Green else C.Muted, modifier = Modifier.size(21.dp))
                         }
@@ -188,5 +214,28 @@ internal fun SmallInfo(icon: ImageVector, text: String, color: Color = C.Muted) 
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null, tint = color, modifier = Modifier.size(16.dp))
         Text(text, style = MaterialTheme.typography.bodySmall, color = color)
+    }
+}
+
+/** A single mutually exclusive control, with a shared track and selected semantics. */
+@Composable
+internal fun SegmentedControl(labels: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(C.Navy.copy(alpha = 0.45f))
+            .selectableGroup().padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        labels.forEachIndexed { index, label ->
+            val active = selected == index
+            val color by animateColorAsState(if (active) C.White.copy(alpha = 0.13f) else Color.Transparent, label = "Segment")
+            Box(
+                Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(color)
+                    .selectable(active, role = Role.Tab, onClick = { onSelect(index) })
+                    .heightIn(min = 44.dp).padding(horizontal = 8.dp, vertical = 10.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(label, style = MaterialTheme.typography.labelMedium, color = if (active) C.White else C.Muted, textAlign = TextAlign.Center)
+            }
+        }
     }
 }

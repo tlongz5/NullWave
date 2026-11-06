@@ -3,17 +3,20 @@ package com.example.nullwave.utils
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.os.SystemClock
 import android.widget.Toast
 import androidx.annotation.RawRes
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.net.toUri
 import androidx.core.os.LocaleListCompat
+import androidx.lifecycle.compose.dropUnlessResumed
 import java.io.IOException
 import java.util.Locale
 
@@ -27,13 +30,17 @@ fun rememberDebouncedClick(
     onClick: () -> Unit
 ): () -> Unit {
 
-    var lastClickTime by remember { mutableLongStateOf(0L) }
+    var lastClickTime by remember { mutableStateOf<Long?>(null) }
+    val currentOnClick by rememberUpdatedState(onClick)
 
-    return {
-        val currentTime = System.currentTimeMillis()
-        if (currentTime - lastClickTime >= debounceTime) {
-            lastClickTime = currentTime
-            onClick()
+    return remember(debounceTime) {
+        {
+            val currentTime = SystemClock.elapsedRealtime()
+            val previousTime = lastClickTime
+            if (previousTime == null || currentTime - previousTime >= debounceTime) {
+                lastClickTime = currentTime
+                currentOnClick()
+            }
         }
     }
 }

@@ -62,6 +62,7 @@ import androidx.navigation.NavController
 import com.example.nullwave.R
 import com.example.nullwave.model.FocusProfile
 import com.example.nullwave.data.FocusProfileStore
+import com.example.nullwave.nav.HomeRoute
 import com.example.nullwave.nav.homeEntryRoute
 import com.example.nullwave.nav.IntroRoute
 import com.example.nullwave.nav.QuizScanRoute
@@ -77,9 +78,11 @@ import kotlinx.coroutines.withContext
 fun QuizScanScreen(navController: NavController, modifier: Modifier = Modifier) {
     val existing = remember { FocusProfileStore.read() }
     val goHome = {
-        navController.navigate(homeEntryRoute()) {
-            popUpTo(QuizScanRoute) { inclusive = true }
-            launchSingleTop = true
+        if (!navController.popBackStack<HomeRoute>(inclusive = false)) {
+            navController.navigate(homeEntryRoute()) {
+                popUpTo(QuizScanRoute) { inclusive = true }
+                launchSingleTop = true
+            }
         }
     }
     QuizContent(

@@ -13,9 +13,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -29,6 +31,8 @@ import androidx.compose.material.icons.outlined.Spa
 import androidx.compose.material.icons.outlined.Wallpaper
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -54,6 +58,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -69,6 +74,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.dropUnlessStarted
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavController
 import com.example.nullwave.R
@@ -78,7 +84,6 @@ import com.example.nullwave.data.FocusProfileStore
 import com.example.nullwave.nav.QuizScanRoute
 import com.example.nullwave.nav.LanguageRoute
 import com.example.nullwave.nav.AccessibilityGuideRoute
-import com.example.nullwave.nav.FocusHubRoute
 import com.example.nullwave.permissions.PermissionManager
 import com.example.nullwave.ui.components.OnboardingPrimaryButton
 import com.example.nullwave.ui.screen.quiz.ProfileSummaryCard
@@ -88,6 +93,7 @@ import com.example.nullwave.ui.theme.OnboardingBackground
 import com.example.nullwave.ui.theme.OnboardingColors
 import com.example.nullwave.ui.screen.wellbeing.WellbeingNavigation
 import com.example.nullwave.ui.screen.wellbeing.WellbeingTab
+import com.example.nullwave.ui.screen.wellbeing.navigateWellbeingTab
 import kotlinx.coroutines.delay
 
 @Composable
@@ -103,11 +109,13 @@ fun HomeScreen(navController: NavController, modifier: Modifier = Modifier) {
     }
     HomeContent(
         profile = profile,
-        onEditCheckIn = { navController.navigate(QuizScanRoute) { launchSingleTop = true } },
-        onChangeLanguage = { navController.navigate(LanguageRoute) { launchSingleTop = true } },
+        onEditCheckIn = dropUnlessStarted { navController.navigate(QuizScanRoute) { launchSingleTop = true } },
+        onChangeLanguage = dropUnlessStarted { navController.navigate(LanguageRoute) { launchSingleTop = true } },
         permissionReady = permissionReady,
-        onOpenPermissions = { navController.navigate(AccessibilityGuideRoute) { launchSingleTop = true } },
-        onOpenSetup = { navController.navigate(FocusHubRoute) { launchSingleTop = true } },
+        onOpenPermissions = dropUnlessStarted { navController.navigate(AccessibilityGuideRoute) { launchSingleTop = true } },
+        onOpenSetup = dropUnlessStarted { navController.navigateWellbeingTab(WellbeingTab.FOCUS) },
+        onOpenLimits = dropUnlessStarted { navController.navigateWellbeingTab(WellbeingTab.LIMITS) },
+        onOpenInsights = dropUnlessStarted { navController.navigateWellbeingTab(WellbeingTab.INSIGHTS) },
         bottomBar = { WellbeingNavigation(WellbeingTab.HOME, navController) },
         modifier = modifier
     )
@@ -123,6 +131,8 @@ private fun HomeContent(
     permissionReady: Boolean = false,
     onOpenPermissions: () -> Unit = {},
     onOpenSetup: () -> Unit = {},
+    onOpenLimits: () -> Unit = {},
+    onOpenInsights: () -> Unit = {},
     bottomBar: @Composable () -> Unit = {}
 ) {
     var showBackground by rememberSaveable { mutableStateOf(false) }
@@ -158,96 +168,115 @@ private fun HomeContent(
     }
 
     OnboardingBackground(modifier) {
-        Column(
-            Modifier.fillMaxSize().safeDrawingPadding().widthIn(max = 540.dp)
-                .align(Alignment.Center).verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp).padding(top = 12.dp, bottom = 132.dp)
-        ) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                NullWaveWordmark()
-                Row {
-                    IconButton(onClick = onChangeLanguage) {
-                        Icon(Icons.Outlined.Translate, stringResource(R.string.language_change), tint = OnboardingColors.Muted)
-                    }
-                    IconButton(onClick = { showBackground = true }) {
-                        Icon(Icons.Outlined.Wallpaper, stringResource(R.string.home_preview_background), tint = OnboardingColors.Muted)
-                    }
-                }
-            }
-            Spacer(Modifier.height(20.dp))
-            Text(stringResource(R.string.home_today_label), style = MaterialTheme.typography.labelSmall, color = OnboardingColors.Coral)
-            Spacer(Modifier.height(8.dp))
-            Text(
-                buildAnnotatedString {
-                    withStyle(SpanStyle(color = OnboardingColors.White)) { append(stringResource(R.string.home_title_first)) }
-                    append('\n')
-                    withStyle(SpanStyle(color = OnboardingColors.Green)) { append(stringResource(R.string.home_title_highlight)) }
-                },
-                style = MaterialTheme.typography.displaySmall
-            )
-            HomeCompanion()
-            Spacer(Modifier.height(20.dp))
-            Surface(
-                onClick = onOpenPermissions,
-                color = OnboardingColors.Surface,
-                contentColor = OnboardingColors.White,
-                shape = RoundedCornerShape(20.dp)
+        Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
+            Column(
+                Modifier.weight(1f).widthIn(max = 540.dp).fillMaxWidth()
+                    .align(Alignment.CenterHorizontally).verticalScroll(rememberScrollState())
+                    .padding(horizontal = 24.dp).padding(top = 12.dp, bottom = 24.dp)
             ) {
-                Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Icon(Icons.Outlined.Shield, null, tint = if (permissionReady) OnboardingColors.Green else OnboardingColors.Coral)
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(if (permissionReady) R.string.permission_home_ready else R.string.permission_home_title), style = MaterialTheme.typography.titleSmall)
-                        if (!permissionReady) {
-                            Spacer(Modifier.height(4.dp))
-                            Text(stringResource(R.string.permission_home_body), style = MaterialTheme.typography.bodySmall, color = OnboardingColors.Muted)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    NullWaveWordmark()
+                    Row {
+                        IconButton(onClick = onChangeLanguage) {
+                            Icon(Icons.Outlined.Translate, stringResource(R.string.language_change), tint = OnboardingColors.Muted)
+                        }
+                        IconButton(onClick = { showBackground = true }) {
+                            Icon(Icons.Outlined.Wallpaper, stringResource(R.string.home_preview_background), tint = OnboardingColors.Muted)
                         }
                     }
-                    Icon(Icons.AutoMirrored.Filled.ArrowForward, stringResource(R.string.permission_home_open), tint = OnboardingColors.Muted, modifier = Modifier.size(18.dp))
                 }
-            }
-            Spacer(Modifier.height(16.dp))
-            Surface(onClick = onOpenSetup, color = OnboardingColors.Green.copy(alpha = 0.1f), shape = RoundedCornerShape(22.dp), border = BorderStroke(1.dp, OnboardingColors.Green.copy(alpha = 0.3f))) {
-                Row(Modifier.fillMaxWidth().padding(18.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Outlined.Shield, null, tint = OnboardingColors.Green)
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.wb_home_setup_title), style = MaterialTheme.typography.titleMedium, color = OnboardingColors.White)
-                        Text(stringResource(R.string.wb_home_setup_body), style = MaterialTheme.typography.bodySmall, color = OnboardingColors.Muted)
-                    }
-                    Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = OnboardingColors.Green)
-                }
-            }
-            Spacer(Modifier.height(16.dp))
-            if (sessionCompleted) {
-                Surface(color = OnboardingColors.Green.copy(alpha = 0.12f), shape = RoundedCornerShape(20.dp)) {
-                    Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                        Text(stringResource(R.string.home_session_done), style = MaterialTheme.typography.titleMedium, color = OnboardingColors.Green)
-                        Spacer(Modifier.height(4.dp))
-                        Text(stringResource(R.string.home_session_done_body), style = MaterialTheme.typography.bodySmall, color = OnboardingColors.White)
+                Spacer(Modifier.height(20.dp))
+                Text(stringResource(R.string.home_today_label), style = MaterialTheme.typography.labelSmall, color = OnboardingColors.Coral)
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    buildAnnotatedString {
+                        withStyle(SpanStyle(color = OnboardingColors.White)) { append(stringResource(R.string.home_title_first)) }
+                        append('\n')
+                        withStyle(SpanStyle(color = OnboardingColors.Green)) { append(stringResource(R.string.home_title_highlight)) }
+                    },
+                    style = MaterialTheme.typography.displaySmall
+                )
+                HomeCompanion()
+                Spacer(Modifier.height(20.dp))
+                Surface(
+                    onClick = onOpenPermissions,
+                    color = OnboardingColors.Surface,
+                    contentColor = OnboardingColors.White,
+                    shape = RoundedCornerShape(20.dp)
+                ) {
+                    Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Icon(Icons.Outlined.Shield, null, tint = if (permissionReady) OnboardingColors.Green else OnboardingColors.Coral)
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(if (permissionReady) R.string.permission_home_ready else R.string.permission_home_title), style = MaterialTheme.typography.titleSmall)
+                            if (!permissionReady) {
+                                Spacer(Modifier.height(4.dp))
+                                Text(stringResource(R.string.permission_home_body), style = MaterialTheme.typography.bodySmall, color = OnboardingColors.Muted)
+                            }
+                        }
+                        Icon(Icons.AutoMirrored.Filled.ArrowForward, stringResource(R.string.permission_home_open), tint = OnboardingColors.Muted, modifier = Modifier.size(18.dp))
                     }
                 }
                 Spacer(Modifier.height(16.dp))
+                Surface(onClick = onOpenSetup, color = OnboardingColors.Green.copy(alpha = 0.1f), shape = RoundedCornerShape(22.dp), border = BorderStroke(1.dp, OnboardingColors.Green.copy(alpha = 0.3f))) {
+                    Row(Modifier.fillMaxWidth().padding(18.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Outlined.Shield, null, tint = OnboardingColors.Green)
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(R.string.wb_home_setup_title), style = MaterialTheme.typography.titleMedium, color = OnboardingColors.White)
+                            Text(stringResource(R.string.wb_home_setup_body), style = MaterialTheme.typography.bodySmall, color = OnboardingColors.Muted)
+                        }
+                        Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = OnboardingColors.Green)
+                    }
+                }
+                Spacer(Modifier.height(16.dp))
+                if (sessionCompleted) {
+                    Surface(color = OnboardingColors.Green.copy(alpha = 0.12f), shape = RoundedCornerShape(20.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                            Text(stringResource(R.string.home_session_done), style = MaterialTheme.typography.titleMedium, color = OnboardingColors.Green)
+                            Spacer(Modifier.height(4.dp))
+                            Text(stringResource(R.string.home_session_done_body), style = MaterialTheme.typography.bodySmall, color = OnboardingColors.White)
+                        }
+                    }
+                    Spacer(Modifier.height(16.dp))
+                }
+                HomeFocusCard(
+                    active = active,
+                    remainingMs = remainingMs,
+                    sessionMinutes = sessionMinutes,
+                    selectedMinutes = selectedMinutes,
+                    onSelectMinutes = { selectedMinutes = it },
+                    onOpenFocus = { if (active) panel = "focus" else startFocus() }
+                )
+                Spacer(Modifier.height(16.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    HomeQuickAction(
+                        title = stringResource(R.string.home_action_limits_title),
+                        body = stringResource(R.string.home_action_limits_body),
+                        icon = Icons.Outlined.Tune,
+                        onClick = onOpenLimits,
+                        modifier = Modifier.weight(1f)
+                    )
+                    HomeQuickAction(
+                        title = stringResource(R.string.home_action_insights_title),
+                        body = stringResource(R.string.home_action_insights_body),
+                        icon = Icons.Outlined.BarChart,
+                        onClick = onOpenInsights,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                Spacer(Modifier.height(16.dp))
+                HomeIntentionCard(profile, onClick = { if (profile == null) onEditCheckIn() else panel = "checkin" })
+                Spacer(Modifier.height(24.dp))
+                Text(
+                    stringResource(R.string.home_footer_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = OnboardingColors.Muted,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
-            HomeFocusCard(
-                active = active,
-                remainingMs = remainingMs,
-                sessionMinutes = sessionMinutes,
-                selectedMinutes = selectedMinutes,
-                onSelectMinutes = { selectedMinutes = it },
-                onOpenFocus = { if (active) panel = "focus" else startFocus() }
-            )
-            Spacer(Modifier.height(16.dp))
-            HomeIntentionCard(profile, onClick = { if (profile == null) onEditCheckIn() else panel = "checkin" })
-            Spacer(Modifier.height(24.dp))
-            Text(
-                stringResource(R.string.home_footer_note),
-                style = MaterialTheme.typography.bodySmall,
-                color = OnboardingColors.Muted,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
 
-        Box(Modifier.align(Alignment.BottomCenter)) { bottomBar() }
+            bottomBar()
+        }
 
         if (panel != null) {
             ModalBottomSheet(
@@ -344,6 +373,24 @@ private fun HomeCompanion() {
             color = OnboardingColors.Muted,
             modifier = Modifier.align(Alignment.BottomCenter)
         )
+    }
+}
+
+@Composable
+private fun HomeQuickAction(title: String, body: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier,
+        color = OnboardingColors.Surface.copy(alpha = 0.9f),
+        contentColor = OnboardingColors.White,
+        shape = RoundedCornerShape(24.dp),
+        border = BorderStroke(1.dp, OnboardingColors.Outline.copy(alpha = 0.65f))
+    ) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(icon, null, tint = OnboardingColors.Blue, modifier = Modifier.size(24.dp))
+            Text(title, style = MaterialTheme.typography.titleMedium, color = OnboardingColors.White)
+            Text(body, style = MaterialTheme.typography.bodySmall, color = OnboardingColors.Muted)
+        }
     }
 }
 

@@ -109,7 +109,7 @@
     <string name="wb_screen_time">APP USAGE TIME</string>
     <string name="wb_sample_day_time">2h 18m</string>
     <string name="wb_sample_week_time">16h 42m</string>
-    <string name="wb_sample_comparison">18% less than the previous period</string>
+    <string name="wb_sample_comparison" formatted="false">18% less than the previous period</string>
     <string name="wb_hour_labels">6h,9h,12h,15h,18h,21h</string>
     <string name="wb_chart_item">%1$s · %2$d min</string>
     <string name="wb_reels_recorded">short-video views</string>
@@ -165,4 +165,38 @@
     <string name="wb_apps_loading">Loading applications…</string>
     <string name="wb_apps_load_failed">Could not load applications. Please try again.</string>
     <string name="wb_apps_retry">Try again</string>
+    <string name="wb_reels_streak_title">YOUR DAILY RHYTHM</string>
+    <plurals name="wb_reels_streak_days">
+        <item quantity="one">%1$d day in a row</item>
+        <item quantity="other">%1$d days in a row</item>
+    </plurals>
+    <plurals name="wb_reels_streak_best">
+        <item quantity="one">Best streak: %1$d day</item>
+        <item quantity="other">Best streak: %1$d days</item>
+    </plurals>
+    <string name="wb_reels_streak_body">Keeping short videos within your allowance.</string>
+    <string name="wb_reels_streak_unknown">Not enough history yet</string>
+    <string name="wb_reels_streak_best_unknown">Best streak: —</string>
+    <string name="wb_reels_streak_note">Only completed days count. Today is still in progress.</string>
+    <string name="wb_reels_history_note">Each day keeps its own allowance. Missing records do not count as successful days.</string>
+    <string name="wb_reels_status_within">Within allowance</string>
+    <string name="wb_reels_status_goal">Goal met</string>
+    <string name="wb_reels_status_over">%1$d views over</string>
+    <string name="wb_reels_status_today">In progress</string>
+    <string name="wb_reels_status_unknown">Missing data</string>
+    <string name="wb_reels_status_upcoming">Not started</string>
+    <string name="wb_reels_table_result">Result</string>
+    <string name="wb_reels_table_usage">Views / Goal</string>
+    <string name="wb_chart_no_data">%1$s · No data</string>
+    <string name="wb_reels_history_empty">Daily history will appear when usage data is available.</string>
+    <string name="wb_reels_day_decrease">%1$d fewer views than yesterday</string>
+    <string name="wb_reels_week_decrease">%1$d fewer views than last week</string>
+    <string name="wb_streak_consecutive_days">days in a row</string>
+    <string name="wb_streak_next_tier">%1$d more days to the %2$d-day flame</string>
+    <string name="wb_streak_top_tier">Your flame has reached the Aurora tier.</string>
+    <string name="wb_streak_calendar_title">A little consistency, every day</string>
+    <string name="wb_streak_month_labels">Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec</string>
+    <string name="wb_streak_legend_met">Goal met</string>
+    <string name="wb_streak_legend_over">Over</string>
+    <string name="wb_streak_day_description">%1$s · %2$s of %3$d views · %4$s</string>
 </resources>

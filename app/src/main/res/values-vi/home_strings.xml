@@ -32,4 +32,11 @@
     <string name="home_checkin_title">Điểm bắt đầu của bạn.</string>
     <string name="home_checkin_empty">Bạn có thể trả lời khi nào cảm thấy sẵn sàng.</string>
     <string name="home_footer_note">Thay đổi nhỏ. Thêm thời gian cho cuộc sống.</string>
+    <string name="home_action_limits_title">Giới hạn</string>
+    <string name="home_action_limits_body">Ngân sách ngày cho ứng dụng và reels</string>
+    <string name="home_action_insights_title">Thống kê</string>
+    <string name="home_action_insights_body">Hiểu nhịp sinh hoạt mỗi ngày</string>
+    <string name="home_limits_hint">Ứng dụng &amp; video ngắn</string>
+    <string name="home_insights_hint">Hiểu nhịp sống của bạn</string>
+    <string name="home_timer_unit">phút cho chính mình</string>
 </resources>

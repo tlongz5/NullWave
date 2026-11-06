@@ -109,7 +109,7 @@
     <string name="wb_screen_time">THỜI GIAN DÙNG ỨNG DỤNG</string>
     <string name="wb_sample_day_time">2 giờ 18 phút</string>
     <string name="wb_sample_week_time">16 giờ 42 phút</string>
-    <string name="wb_sample_comparison">Giảm 18% so với kỳ trước</string>
+    <string name="wb_sample_comparison" formatted="false">Giảm 18% so với kỳ trước</string>
     <string name="wb_hour_labels">6h,9h,12h,15h,18h,21h</string>
     <string name="wb_chart_item">%1$s · %2$d phút</string>
     <string name="wb_reels_recorded">lượt video ngắn</string>
@@ -165,4 +165,36 @@
     <string name="wb_apps_loading">Đang tải danh sách ứng dụng…</string>
     <string name="wb_apps_load_failed">Chưa tải được danh sách ứng dụng. Bạn thử lại nhé.</string>
     <string name="wb_apps_retry">Thử lại</string>
+    <string name="wb_reels_streak_title">NHỊP NGÀY CỦA BẠN</string>
+    <plurals name="wb_reels_streak_days">
+        <item quantity="other">%1$d ngày liên tiếp</item>
+    </plurals>
+    <plurals name="wb_reels_streak_best">
+        <item quantity="other">Kỷ lục: %1$d ngày</item>
+    </plurals>
+    <string name="wb_reels_streak_body">Giữ lượt video ngắn trong hạn mức.</string>
+    <string name="wb_reels_streak_unknown">Chưa đủ lịch sử</string>
+    <string name="wb_reels_streak_best_unknown">Kỷ lục: —</string>
+    <string name="wb_reels_streak_note">Chỉ tính ngày đã kết thúc. Hôm nay vẫn đang tiếp tục.</string>
+    <string name="wb_reels_history_note">Mỗi ngày giữ hạn mức riêng. Ngày thiếu dữ liệu không tự tính là đạt mục tiêu.</string>
+    <string name="wb_reels_status_within">Trong hạn mức</string>
+    <string name="wb_reels_status_goal">Đạt mục tiêu</string>
+    <string name="wb_reels_status_over">Vượt %1$d lượt</string>
+    <string name="wb_reels_status_today">Đang tiếp tục</string>
+    <string name="wb_reels_status_unknown">Thiếu dữ liệu</string>
+    <string name="wb_reels_status_upcoming">Chưa bắt đầu</string>
+    <string name="wb_reels_table_result">Kết quả</string>
+    <string name="wb_reels_table_usage">Đã xem / Hạn mức</string>
+    <string name="wb_chart_no_data">%1$s · Chưa có dữ liệu</string>
+    <string name="wb_reels_history_empty">Lịch sử từng ngày sẽ xuất hiện khi có dữ liệu sử dụng.</string>
+    <string name="wb_reels_day_decrease">Giảm %1$d lượt so với hôm qua</string>
+    <string name="wb_reels_week_decrease">Giảm %1$d lượt so với tuần trước</string>
+    <string name="wb_streak_consecutive_days">ngày liên tiếp</string>
+    <string name="wb_streak_next_tier">Thêm %1$d ngày để mở ngọn lửa mốc %2$d ngày</string>
+    <string name="wb_streak_top_tier">Ngọn lửa đã chạm mốc Cực quang.</string>
+    <string name="wb_streak_calendar_title">Mỗi ngày một chút bền bỉ</string>
+    <string name="wb_streak_month_labels">Th1,Th2,Th3,Th4,Th5,Th6,Th7,Th8,Th9,Th10,Th11,Th12</string>
+    <string name="wb_streak_legend_met">Đạt</string>
+    <string name="wb_streak_legend_over">Vượt</string>
+    <string name="wb_streak_day_description">%1$s · Đã xem %2$s / %3$d lượt · %4$s</string>
 </resources>

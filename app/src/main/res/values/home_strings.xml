@@ -32,4 +32,11 @@
     <string name="home_checkin_title">Your starting point.</string>
     <string name="home_checkin_empty">You can take the check-in whenever you feel ready.</string>
     <string name="home_footer_note">Small changes. More room for real life.</string>
+    <string name="home_action_limits_title">Limits</string>
+    <string name="home_action_limits_body">Daily budgets for apps and reels</string>
+    <string name="home_action_insights_title">Insights</string>
+    <string name="home_action_insights_body">Understand your daily rhythm</string>
+    <string name="home_limits_hint">Apps &amp; short videos</string>
+    <string name="home_insights_hint">Understand your day</string>
+    <string name="home_timer_unit">minutes of calm</string>
 </resources>

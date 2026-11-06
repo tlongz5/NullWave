@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -18,19 +21,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.dropUnlessStarted
 import androidx.navigation.NavController
 import com.example.nullwave.R
 import com.example.nullwave.nav.FocusSetupRoute
 import com.example.nullwave.nav.BlockPreviewRoute
 import com.example.nullwave.ui.components.OnboardingPrimaryButton
 import com.example.nullwave.ui.theme.OnboardingColors as C
+import com.example.nullwave.utils.rememberDebouncedClick
 import java.util.Locale
 
 @Composable
 fun FocusHubScreen(navController: NavController, draft: FocusPlanDraft?, catalog: List<SelectableApp> = PreviewApps) {
     FeatureScreen(navController, WellbeingTab.FOCUS, footer = {
-        OnboardingPrimaryButton(stringResource(if (draft == null) R.string.wb_create_focus else R.string.wb_edit_focus), { navController.navigate(FocusSetupRoute) })
+        OnboardingPrimaryButton(stringResource(if (draft == null) R.string.wb_create_focus else R.string.wb_edit_focus), { navController.navigate(FocusSetupRoute) { launchSingleTop = true } })
     }) {
         FeatureHeader(stringResource(R.string.wb_focus), stringResource(R.string.wb_own_pace))
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(20.dp)) {
@@ -51,22 +57,22 @@ fun FocusHubScreen(navController: NavController, draft: FocusPlanDraft?, catalog
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.AutoMirrored.Outlined.MenuBook, null, tint = C.Green)
                             Text(draft.name, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f).padding(start = 12.dp))
-                            IconButton(onClick = { navController.navigate(FocusSetupRoute) }) { Icon(Icons.Outlined.Edit, stringResource(R.string.wb_edit), tint = C.Muted) }
+                            IconButton(onClick = dropUnlessStarted { navController.navigate(FocusSetupRoute) { launchSingleTop = true } }) { Icon(Icons.Outlined.Edit, stringResource(R.string.wb_edit), tint = C.Muted) }
                         }
                         SmallInfo(Icons.Outlined.Schedule, stringResource(R.string.wb_minutes, draft.minutes))
                         SmallInfo(Icons.Outlined.Apps, stringResource(if (draft.allowOnly) R.string.wb_allowed_count else R.string.wb_blocked_count, draft.packages.size))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { draft.packages.take(5).forEach { AppIcon(appForPackage(it, catalog), size = 36) } }
                         if (draft.scheduled) SmallInfo(Icons.Outlined.CalendarMonth, clockLabel(draft.startMinute), C.Blue)
                         DraftLabel()
-                        OutlinedButton(onClick = { navController.navigate(BlockPreviewRoute("focus")) }, modifier = Modifier.fillMaxWidth(), border = BorderStroke(1.dp, C.Outline)) {
+                        OutlinedButton(onClick = dropUnlessStarted { navController.navigate(BlockPreviewRoute("focus")) { launchSingleTop = true } }, modifier = Modifier.fillMaxWidth(), border = BorderStroke(1.dp, C.Outline)) {
                             Text(stringResource(R.string.wb_preview_block), color = C.Green)
                         }
                     }
                 }
                 SectionTitle(stringResource(R.string.wb_make_it_yours))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    InspirationCard(Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.wb_study), stringResource(R.string.wb_study_hint), C.Blue, Modifier.weight(1f)) { navController.navigate(FocusSetupRoute) }
-                    InspirationCard(Icons.Outlined.Bedtime, stringResource(R.string.wb_unwind), stringResource(R.string.wb_unwind_hint), C.Coral, Modifier.weight(1f)) { navController.navigate(FocusSetupRoute) }
+                    InspirationCard(Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.wb_study), stringResource(R.string.wb_study_hint), C.Blue, Modifier.weight(1f)) { navController.navigate(FocusSetupRoute) { launchSingleTop = true } }
+                    InspirationCard(Icons.Outlined.Bedtime, stringResource(R.string.wb_unwind), stringResource(R.string.wb_unwind_hint), C.Coral, Modifier.weight(1f)) { navController.navigate(FocusSetupRoute) { launchSingleTop = true } }
                 }
                 SmallInfo(Icons.Outlined.FavoriteBorder, stringResource(R.string.wb_gentle_note))
                 Spacer(Modifier.height(8.dp))
@@ -77,7 +83,7 @@ fun FocusHubScreen(navController: NavController, draft: FocusPlanDraft?, catalog
 
 @Composable
 private fun InspirationCard(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, body: String, accent: Color, modifier: Modifier, onClick: () -> Unit) {
-    Surface(onClick = onClick, modifier = modifier, color = accent.copy(alpha = 0.09f), shape = RoundedCornerShape(22.dp), border = BorderStroke(1.dp, accent.copy(alpha = 0.22f))) {
+    Surface(onClick = dropUnlessStarted(block = rememberDebouncedClick(debounceTime = 300L, onClick = onClick)), modifier = modifier, color = accent.copy(alpha = 0.09f), shape = RoundedCornerShape(22.dp), border = BorderStroke(1.dp, accent.copy(alpha = 0.22f))) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(icon, null, tint = accent)
             Text(title, style = MaterialTheme.typography.titleMedium, color = C.White)
@@ -164,15 +170,22 @@ fun FocusSetupScreen(
 
 @Composable
 private fun SelectionMode(allowOnly: Boolean, onChange: (Boolean) -> Unit) {
-    listOf(false, true).forEach { mode ->
-        Surface(onClick = { onChange(mode) }, color = if (allowOnly == mode) C.Green.copy(alpha = 0.09f) else C.Surface, shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, if (allowOnly == mode) C.Green.copy(alpha = 0.7f) else C.Outline)) {
-            Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Icon(if (mode) Icons.Outlined.VerifiedUser else Icons.Outlined.Block, null, tint = if (allowOnly == mode) C.Green else C.Muted)
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(if (mode) R.string.wb_allow_mode else R.string.wb_block_mode), style = MaterialTheme.typography.titleSmall, color = C.White)
-                    Text(stringResource(if (mode) R.string.wb_allow_mode_body else R.string.wb_block_mode_body), style = MaterialTheme.typography.bodySmall, color = C.Muted)
+    Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        listOf(false, true).forEach { mode ->
+            Surface(
+                modifier = Modifier.selectable(allowOnly == mode, role = Role.RadioButton, onClick = { onChange(mode) }),
+                color = if (allowOnly == mode) C.Green.copy(alpha = 0.09f) else C.Surface,
+                shape = RoundedCornerShape(18.dp),
+                border = BorderStroke(1.dp, if (allowOnly == mode) C.Green.copy(alpha = 0.7f) else C.Outline)
+            ) {
+                Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Icon(if (mode) Icons.Outlined.VerifiedUser else Icons.Outlined.Block, null, tint = if (allowOnly == mode) C.Green else C.Muted)
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(if (mode) R.string.wb_allow_mode else R.string.wb_block_mode), style = MaterialTheme.typography.titleSmall, color = C.White)
+                        Text(stringResource(if (mode) R.string.wb_allow_mode_body else R.string.wb_block_mode_body), style = MaterialTheme.typography.bodySmall, color = C.Muted)
+                    }
+                    RadioButton(selected = allowOnly == mode, onClick = null)
                 }
-                RadioButton(selected = allowOnly == mode, onClick = null)
             }
         }
     }
@@ -205,11 +218,20 @@ internal fun AppPickerContent(selected: List<String>, onSelection: (List<String>
         }
         items(visible, key = { it.packageName }) { app ->
             val checked = app.packageName in selected
-            Surface(onClick = { onSelection(if (single) listOf(app.packageName) else if (checked) selected - app.packageName else selected + app.packageName) }, color = if (checked) C.Green.copy(alpha = 0.07f) else C.Surface.copy(alpha = 0.65f), shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, if (checked) C.Green.copy(alpha = 0.4f) else C.Outline.copy(alpha = 0.35f))) {
+            val selectApp = { onSelection(if (single) listOf(app.packageName) else if (checked) selected - app.packageName else selected + app.packageName) }
+            val selectionModifier = if (single) Modifier.selectable(checked, role = Role.RadioButton, onClick = selectApp)
+                else Modifier.toggleable(checked, role = Role.Checkbox, onValueChange = { selectApp() })
+            Surface(
+                modifier = selectionModifier,
+                color = if (checked) C.Green.copy(alpha = 0.07f) else C.Surface.copy(alpha = 0.65f),
+                shape = RoundedCornerShape(18.dp),
+                border = BorderStroke(1.dp, if (checked) C.Green.copy(alpha = 0.4f) else C.Outline.copy(alpha = 0.35f))
+            ) {
                 Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     AppIcon(app)
                     Text(app.name, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, color = C.White)
-                    Checkbox(checked, onCheckedChange = null, colors = CheckboxDefaults.colors(checkedColor = C.Green, checkmarkColor = C.Navy, uncheckedColor = C.Outline))
+                    if (single) RadioButton(checked, onClick = null)
+                    else Checkbox(checked, onCheckedChange = null, colors = CheckboxDefaults.colors(checkedColor = C.Green, checkmarkColor = C.Navy, uncheckedColor = C.Outline))
                 }
             }
         }

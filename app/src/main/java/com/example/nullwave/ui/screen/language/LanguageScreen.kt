@@ -54,6 +54,7 @@ import androidx.navigation.NavController
 import com.example.nullwave.R
 import com.example.nullwave.data.FocusProfileStore
 import com.example.nullwave.data.LanguagePreferenceStore
+import com.example.nullwave.nav.HomeRoute
 import com.example.nullwave.nav.homeEntryRoute
 import com.example.nullwave.nav.IntroRoute
 import com.example.nullwave.nav.LanguageRoute
@@ -75,11 +76,13 @@ fun LanguageScreen(navController: NavController, modifier: Modifier = Modifier) 
         onContinue = { language ->
             val saved = withContext(Dispatchers.IO) { LanguagePreferenceStore.saveLanguage(language) }
             if (saved) {
-                val destination: Any = if (FocusProfileStore.hasEnteredHome()) homeEntryRoute() else IntroRoute
-                // Save the destination in the back stack before AppCompat recreates the activity.
-                navController.navigate(destination) {
-                    popUpTo(LanguageRoute) { inclusive = true }
-                    launchSingleTop = true
+                if (!navController.popBackStack<HomeRoute>(inclusive = false)) {
+                    val destination: Any = if (FocusProfileStore.hasEnteredHome()) homeEntryRoute() else IntroRoute
+                    // Save the destination in the back stack before AppCompat recreates the activity.
+                    navController.navigate(destination) {
+                        popUpTo(LanguageRoute) { inclusive = true }
+                        launchSingleTop = true
+                    }
                 }
                 AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(language))
             }

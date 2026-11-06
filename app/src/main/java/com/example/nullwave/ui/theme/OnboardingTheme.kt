@@ -46,13 +46,19 @@ private val OnboardingColorScheme = darkColorScheme(
     outline = OnboardingColors.Outline
 )
 
+// Shared brand material for onboarding and the everyday app.
+@Composable
+fun NullWaveBrandTheme(content: @Composable () -> Unit) {
+    MaterialTheme(colorScheme = OnboardingColorScheme, typography = OnboardingTypography, content = content)
+}
+
 // for onboarding ( pre home )
 @Composable
 fun OnboardingBackground(
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit
 ) {
-    MaterialTheme(colorScheme = OnboardingColorScheme, typography = OnboardingTypography) {
+    NullWaveBrandTheme {
         Box(modifier = modifier.fillMaxSize().background(OnboardingColors.Navy)) {
             Image(
                 painter = painterResource(R.drawable.img_onboarding_background),

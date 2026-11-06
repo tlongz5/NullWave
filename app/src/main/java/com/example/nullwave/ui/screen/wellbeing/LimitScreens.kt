@@ -20,18 +20,21 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.dropUnlessStarted
 import androidx.navigation.NavController
 import com.example.nullwave.R
 import com.example.nullwave.nav.*
 import com.example.nullwave.ui.components.OnboardingPrimaryButton
 import com.example.nullwave.ui.theme.OnboardingColors as C
+import com.example.nullwave.utils.rememberDebouncedClick
 
 @Composable
 fun LimitsScreen(navController: NavController, drafts: WellbeingDrafts, initialReels: Boolean = false, catalog: List<SelectableApp> = PreviewApps) {
-    var reels by rememberSaveable { mutableStateOf(initialReels) }
+    var reels by rememberSaveable(initialReels) { mutableStateOf(initialReels) }
     FeatureScreen(navController, WellbeingTab.LIMITS, footer = {
         OnboardingPrimaryButton(stringResource(if (reels) R.string.wb_setup_reels else R.string.wb_add_limit), {
-            if (reels) navController.navigate(ReelsSetupRoute) else navController.navigate(LimitSetupRoute())
+            if (reels) navController.navigate(ReelsSetupRoute) { launchSingleTop = true }
+            else navController.navigate(LimitSetupRoute()) { launchSingleTop = true }
         })
     }) {
         FeatureHeader(stringResource(R.string.wb_limits), stringResource(R.string.wb_a_little_less))
@@ -63,14 +66,21 @@ fun LimitsScreen(navController: NavController, drafts: WellbeingDrafts, initialR
                         LinearProgressIndicator(progress = { sampleViews.toFloat() / goal.views }, modifier = Modifier.fillMaxWidth().height(7.dp).clip(CircleShape), color = C.Coral, trackColor = C.Outline)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { goal.packages.forEach { AppIcon(appForPackage(it), size = 36) } }
                         DemoLabel()
-                        TextButton(onClick = { navController.navigate(InsightsRoute(reels = true)) }, modifier = Modifier.fillMaxWidth()) {
+                        TextButton(onClick = dropUnlessStarted {
+                            // This link explicitly opens Reels insights, rather than a saved tab.
+                            navController.clearBackStack<InsightsRoute>()
+                            navController.navigate(InsightsRoute(reels = true)) {
+                                popUpTo<HomeRoute> { saveState = true }
+                                launchSingleTop = true
+                            }
+                        }, modifier = Modifier.fillMaxWidth()) {
                             Text(stringResource(R.string.wb_reels_open_insights), color = C.Blue)
                         }
                     }
                     FeatureCard {
                         SmallInfo(Icons.Outlined.ChatBubbleOutline, stringResource(R.string.wb_reels_keep_messages), C.Blue)
                         Text(stringResource(R.string.wb_reels_keep_messages_body), style = MaterialTheme.typography.bodySmall, color = C.Muted)
-                        OutlinedButton(onClick = { navController.navigate(BlockPreviewRoute("reels")) }, modifier = Modifier.fillMaxWidth(), border = BorderStroke(1.dp, C.Outline)) {
+                        OutlinedButton(onClick = dropUnlessStarted { navController.navigate(BlockPreviewRoute("reels")) { launchSingleTop = true } }, modifier = Modifier.fillMaxWidth(), border = BorderStroke(1.dp, C.Outline)) {
                             Text(stringResource(R.string.wb_preview_block), color = C.Coral)
                         }
                     }
@@ -80,7 +90,7 @@ fun LimitsScreen(navController: NavController, drafts: WellbeingDrafts, initialR
                     SectionTitle(stringResource(R.string.wb_daily_allowance))
                     val limits = if (sample) listOf(DailyLimitDraft(PreviewApps[0].packageName, 30), DailyLimitDraft(PreviewApps[1].packageName, 20), DailyLimitDraft(PreviewApps[2].packageName, 45)) else drafts.limits
                     limits.forEachIndexed { index, limit ->
-                        AppLimitRow(limit, if (sample) listOf(22, 14, 28)[index] else null, catalog) { navController.navigate(LimitSetupRoute(limit.packageName)) }
+                        AppLimitRow(limit, if (sample) listOf(22, 14, 28)[index] else null, catalog) { navController.navigate(LimitSetupRoute(limit.packageName)) { launchSingleTop = true } }
                     }
                     SmallInfo(Icons.Outlined.RestartAlt, stringResource(R.string.wb_daily_reset))
                 }
@@ -93,7 +103,7 @@ fun LimitsScreen(navController: NavController, drafts: WellbeingDrafts, initialR
 @Composable
 private fun AppLimitRow(limit: DailyLimitDraft, used: Int?, catalog: List<SelectableApp>, onClick: () -> Unit) {
     val app = appForPackage(limit.packageName, catalog)
-    Surface(onClick = onClick, shape = RoundedCornerShape(22.dp), color = C.Surface, border = BorderStroke(1.dp, C.Outline.copy(alpha = 0.6f))) {
+    Surface(onClick = dropUnlessStarted(block = rememberDebouncedClick(debounceTime = 300L, onClick = onClick)), shape = RoundedCornerShape(22.dp), color = C.Surface, border = BorderStroke(1.dp, C.Outline.copy(alpha = 0.6f))) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 AppIcon(app)
@@ -145,8 +155,8 @@ fun LimitSetupScreen(navController: NavController, packageName: String, existing
                     SmallInfo(Icons.Outlined.Block, stringResource(R.string.wb_limit_end))
                     SmallInfo(Icons.Outlined.RestartAlt, stringResource(R.string.wb_daily_reset))
                 }
-                TextButton(onClick = { navController.navigate(BlockPreviewRoute("app")) }) { Text(stringResource(R.string.wb_preview_block), color = C.Green) }
-                if (existing != null) TextButton(onClick = { onRemoveDraft(selected.first()); navController.popBackStack() }) { Text(stringResource(R.string.wb_remove_limit), color = C.Coral) }
+                TextButton(onClick = dropUnlessStarted { navController.navigate(BlockPreviewRoute("app")) { launchSingleTop = true } }) { Text(stringResource(R.string.wb_preview_block), color = C.Green) }
+                if (existing != null) TextButton(onClick = dropUnlessStarted { onRemoveDraft(selected.first()); navController.popBackStack() }) { Text(stringResource(R.string.wb_remove_limit), color = C.Coral) }
             }
         }
     }

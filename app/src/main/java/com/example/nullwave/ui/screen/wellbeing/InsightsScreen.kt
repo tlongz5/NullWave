@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.dropUnlessStarted
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.nullwave.R
@@ -29,7 +30,7 @@ import com.example.nullwave.ui.theme.OnboardingColors as C
 @Composable
 fun InsightsScreen(navController: NavController, initialReels: Boolean = false) {
     var week by rememberSaveable { mutableStateOf(false) }
-    var reels by rememberSaveable { mutableStateOf(initialReels) }
+    var reels by rememberSaveable(initialReels) { mutableStateOf(initialReels) }
     var selectedBar by rememberSaveable { mutableIntStateOf(3) }
     FeatureScreen(navController, WellbeingTab.INSIGHTS) {
         FeatureHeader(stringResource(R.string.wb_insights), stringResource(R.string.wb_know_your_day))
@@ -51,7 +52,7 @@ fun InsightsScreen(navController: NavController, initialReels: Boolean = false) 
                     ChoicePill(stringResource(R.string.wb_this_week), week, { week = true; selectedBar = 3 }, Modifier.weight(1f))
                 }
                 if (reels) {
-                    ReelsInsightsPanel(week, if (week) SampleReelsWeek else SampleReelsToday) { navController.navigate(ReelsSetupRoute) }
+                    ReelsInsightsPanel(week, if (week) SampleReelsWeek else SampleReelsToday) { navController.navigate(ReelsSetupRoute) { launchSingleTop = true } }
                 } else {
                     FeatureCard {
                         Eyebrow(stringResource(R.string.wb_screen_time))
@@ -71,7 +72,7 @@ fun InsightsScreen(navController: NavController, initialReels: Boolean = false) 
                     SectionTitle(stringResource(R.string.wb_most_used))
                     FeatureCard {
                         listOf(PreviewApps[4] to 42, PreviewApps[5] to 32, PreviewApps[2] to 28, PreviewApps[0] to 22, PreviewApps[1] to 14).forEachIndexed { index, (app, minutes) ->
-                            Surface(onClick = { navController.navigate(LimitSetupRoute(app.packageName)) }, color = androidx.compose.ui.graphics.Color.Transparent, shape = RoundedCornerShape(12.dp)) {
+                            Surface(onClick = dropUnlessStarted { navController.navigate(LimitSetupRoute(app.packageName)) { launchSingleTop = true } }, color = androidx.compose.ui.graphics.Color.Transparent, shape = RoundedCornerShape(12.dp)) {
                                 Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                     AppIcon(app, size = 40)
                                     Column(Modifier.weight(1f)) {
@@ -109,7 +110,7 @@ fun BlockPreviewScreen(navController: NavController, kind: String) {
     FeatureScreen(navController, footer = {
         OnboardingPrimaryButton(stringResource(R.string.wb_close_preview), { navController.popBackStack() })
     }) {
-        FeatureHeader(stringResource(R.string.wb_preview_title), onBack = { navController.popBackStack() })
+        FeatureHeader(stringResource(R.string.wb_preview_title), onBack = dropUnlessStarted { navController.popBackStack() })
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp)) {
             Eyebrow(stringResource(if (focus) R.string.wb_focus_eyebrow else R.string.wb_enough_for_today), if (reels) C.Coral else C.Green)
             Box(Modifier.size(216.dp), contentAlignment = Alignment.Center) {

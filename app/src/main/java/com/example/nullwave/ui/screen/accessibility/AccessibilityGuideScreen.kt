@@ -5,6 +5,7 @@ import android.app.Activity
 import android.content.ContextWrapper
 import android.content.pm.PackageManager
 import android.os.Build
+import android.widget.ImageView
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -22,6 +23,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -49,15 +51,24 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
@@ -82,7 +93,7 @@ fun AccessibilityGuideScreen(navController: NavController, modifier: Modifier = 
     val manager = remember(context) { PermissionManager(context) }
     var status by remember { mutableStateOf(manager.read()) }
     var error by rememberSaveable { mutableStateOf(false) }
-    var explanation by rememberSaveable { mutableStateOf<String?>(null) }
+    var showAccessibilityPrompt by rememberSaveable { mutableStateOf(false) }
     var leaving by remember { mutableStateOf(false) }
     val activity = remember(context) {
         generateSequence(context) { (it as? ContextWrapper)?.baseContext }.filterIsInstance<Activity>().firstOrNull()
@@ -101,20 +112,28 @@ fun AccessibilityGuideScreen(navController: NavController, modifier: Modifier = 
         leaving = leaving,
         onAction = { permission ->
             error = false
-            if (permission == SetupPermission.NOTIFICATIONS) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                    ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
-                    (!PermissionSetupStore.hasRequestedNotifications() || (activity != null && ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.POST_NOTIFICATIONS)))) {
-                    PermissionSetupStore.markNotificationsRequested()
-                    notificationRequest.launch(Manifest.permission.POST_NOTIFICATIONS)
-                } else openSettings(permission)
-            } else if (status.granted(permission) && permission != SetupPermission.BATTERY) {
-                openSettings(permission)
-            } else {
-                explanation = permission.name
+            when (permission) {
+                SetupPermission.NOTIFICATIONS -> {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
+                        (!PermissionSetupStore.hasRequestedNotifications() || (activity != null && ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.POST_NOTIFICATIONS)))
+                    ) {
+                        PermissionSetupStore.markNotificationsRequested()
+                        notificationRequest.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    } else {
+                        openSettings(permission)
+                    }
+                }
+                SetupPermission.ACCESSIBILITY -> {
+                    if (status.accessibility) {
+                        openSettings(permission)
+                    } else {
+                        showAccessibilityPrompt = true
+                    }
+                }
+                else -> openSettings(permission)
             }
         },
-        onAppSettings = { error = !manager.openAppDetails() },
         onContinue = {
             if (!leaving) {
                 leaving = true
@@ -129,48 +148,116 @@ fun AccessibilityGuideScreen(navController: NavController, modifier: Modifier = 
         modifier = modifier
     )
 
-    val permission = explanation?.let { SetupPermission.valueOf(it) }
-    if (permission != null) {
-        val details = permissionDetails(permission)
+    if (showAccessibilityPrompt) {
         NullWaveBrandTheme {
             AlertDialog(
-                onDismissRequest = { explanation = null },
-                title = { Text(stringResource(details.title), style = MaterialTheme.typography.headlineSmall) },
+                onDismissRequest = { showAccessibilityPrompt = false },
+                title = {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        AndroidView(
+                            factory = { ctx ->
+                                ImageView(ctx).apply {
+                                    scaleType = ImageView.ScaleType.FIT_CENTER
+                                    setImageResource(R.drawable.ic_accessibility)
+                                    (drawable as? android.graphics.drawable.Animatable)?.start()
+                                }
+                            },
+                            modifier = Modifier
+                                .size(164.dp)
+                                .graphicsLayer {
+                                    scaleX = 1.18f
+                                    scaleY = 1.18f
+                                }
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        Text(
+                            text = stringResource(R.string.permission_accessibility_title),
+                            style = MaterialTheme.typography.headlineSmall,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                },
                 text = {
-                    Column(Modifier.verticalScroll(rememberScrollState())) {
-                        if (permission == SetupPermission.ACCESSIBILITY) {
-                            Text(stringResource(R.string.permission_accessibility_disclosure), style = MaterialTheme.typography.bodyMedium)
-                            Spacer(Modifier.height(18.dp))
-                        }
-                        details.steps?.let { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium) }
-                        if (permission == SetupPermission.BATTERY) {
-                            Spacer(Modifier.height(18.dp))
-                            Text(stringResource(R.string.permission_battery_note), style = MaterialTheme.typography.bodySmall)
-                        }
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(
+                            text = stringResource(R.string.permission_accessibility_steps),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = OnboardingColors.White
+                        )
+                        Text(
+                            text = stringResource(R.string.permission_accessibility_disclosure),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = OnboardingColors.Muted
+                        )
                     }
                 },
                 confirmButton = {
-                    TextButton(onClick = { explanation = null; openSettings(permission) }) {
-                        Text(stringResource(if (permission == SetupPermission.ACCESSIBILITY) R.string.permission_accessibility_accept else R.string.permission_open_settings))
+                    TextButton(onClick = {
+                        showAccessibilityPrompt = false
+                        openSettings(SetupPermission.ACCESSIBILITY)
+                    }) {
+                        Text(
+                            text = stringResource(R.string.permission_accessibility_accept),
+                            color = OnboardingColors.Green,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
                 },
-                dismissButton = { TextButton(onClick = { explanation = null }) { Text(stringResource(R.string.permission_not_now)) } },
-                containerColor = OnboardingColors.Navy,
+                dismissButton = {
+                    TextButton(onClick = { showAccessibilityPrompt = false }) {
+                        Text(stringResource(R.string.permission_not_now), color = OnboardingColors.Muted)
+                    }
+                },
+                containerColor = OnboardingColors.Surface,
                 titleContentColor = OnboardingColors.White,
-                textContentColor = OnboardingColors.Muted
+                textContentColor = OnboardingColors.Muted,
+                shape = RoundedCornerShape(28.dp)
             )
         }
     }
 }
 
-private data class PermissionDetails(val title: Int, val body: Int, val badge: Int, val steps: Int?, val icon: ImageVector)
+private data class PermissionDetails(
+    val title: Int,
+    val body: Int,
+    val isCore: Boolean,
+    val icon: ImageVector
+)
 
 private fun permissionDetails(permission: SetupPermission) = when (permission) {
-    SetupPermission.ACCESSIBILITY -> PermissionDetails(R.string.permission_accessibility_title, R.string.permission_accessibility_body, R.string.permission_for_blocking, R.string.permission_accessibility_steps, Icons.Outlined.AccessibilityNew)
-    SetupPermission.USAGE -> PermissionDetails(R.string.permission_usage_title, R.string.permission_usage_body, R.string.permission_for_blocking, R.string.permission_usage_steps, Icons.Outlined.BarChart)
-    SetupPermission.NOTIFICATIONS -> PermissionDetails(R.string.permission_notifications_title, R.string.permission_notifications_body, R.string.permission_recommended, null, Icons.Outlined.NotificationsActive)
-    SetupPermission.EXACT_ALARMS -> PermissionDetails(R.string.permission_alarms_title, R.string.permission_alarms_body, R.string.permission_for_schedules, R.string.permission_alarms_steps, Icons.Outlined.Alarm)
-    SetupPermission.BATTERY -> PermissionDetails(R.string.permission_battery_title, R.string.permission_battery_body, R.string.permission_recommended, R.string.permission_battery_steps, Icons.Outlined.BatteryChargingFull)
+    SetupPermission.ACCESSIBILITY -> PermissionDetails(
+        R.string.permission_accessibility_title,
+        R.string.permission_accessibility_body,
+        true,
+        Icons.Outlined.AccessibilityNew
+    )
+    SetupPermission.USAGE -> PermissionDetails(
+        R.string.permission_usage_title,
+        R.string.permission_usage_body,
+        true,
+        Icons.Outlined.BarChart
+    )
+    SetupPermission.NOTIFICATIONS -> PermissionDetails(
+        R.string.permission_notifications_title,
+        R.string.permission_notifications_body,
+        false,
+        Icons.Outlined.NotificationsActive
+    )
+    SetupPermission.EXACT_ALARMS -> PermissionDetails(
+        R.string.permission_alarms_title,
+        R.string.permission_alarms_body,
+        false,
+        Icons.Outlined.Alarm
+    )
+    SetupPermission.BATTERY -> PermissionDetails(
+        R.string.permission_battery_title,
+        R.string.permission_battery_body,
+        false,
+        Icons.Outlined.BatteryChargingFull
+    )
 }
 
 @Composable
@@ -179,80 +266,296 @@ private fun PermissionGuideContent(
     error: Boolean,
     leaving: Boolean,
     onAction: (SetupPermission) -> Unit,
-    onAppSettings: () -> Unit,
     onContinue: () -> Unit,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null
 ) {
     val coreCount = listOf(status.accessibility, status.usage).count { it }
     OnboardingBackground(modifier) {
-        Column(Modifier.safeDrawingPadding().widthIn(max = 540.dp).fillMaxSize().align(Alignment.Center)) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+        Column(
+            Modifier
+                .safeDrawingPadding()
+                .widthIn(max = 540.dp)
+                .fillMaxSize()
+                .align(Alignment.Center)
+        ) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
                 if (onBack != null) {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.quiz_back), tint = OnboardingColors.White) }
-                } else Spacer(Modifier.size(48.dp))
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            stringResource(R.string.quiz_back),
+                            tint = OnboardingColors.White
+                        )
+                    }
+                } else {
+                    Spacer(Modifier.size(48.dp))
+                }
                 NullWaveWordmark()
                 Spacer(Modifier.size(48.dp))
             }
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp)) {
-                Text(stringResource(R.string.permission_eyebrow), style = MaterialTheme.typography.labelSmall, color = OnboardingColors.Coral)
-                Spacer(Modifier.height(12.dp))
-                Text(stringResource(R.string.permission_title), style = MaterialTheme.typography.headlineLarge, color = OnboardingColors.White)
-                Spacer(Modifier.height(12.dp))
-                Text(stringResource(R.string.permission_intro), style = MaterialTheme.typography.bodyMedium, color = OnboardingColors.Muted)
-                Spacer(Modifier.height(20.dp))
-                Text(stringResource(R.string.permission_progress, coreCount), style = MaterialTheme.typography.bodySmall, color = OnboardingColors.Green, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-                Spacer(Modifier.height(10.dp))
-                LinearProgressIndicator(progress = { coreCount / 2f }, color = OnboardingColors.Green, trackColor = OnboardingColors.Outline, modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(6.dp)))
-                Spacer(Modifier.height(24.dp))
-                SetupPermission.entries.forEach { permission ->
-                    PermissionCard(permission, status, onAction = { onAction(permission) }, onAppSettings = onAppSettings)
-                    Spacer(Modifier.height(12.dp))
+
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp, vertical = 4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                // Large Hero illustration with ic_accessibility
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(236.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(216.dp)
+                            .clip(CircleShape)
+                            .background(
+                                Brush.radialGradient(
+                                    listOf(
+                                        if (status.coreReady) OnboardingColors.Green.copy(alpha = 0.24f)
+                                        else OnboardingColors.Coral.copy(alpha = 0.22f),
+                                        OnboardingColors.Blue.copy(alpha = 0.10f),
+                                        Color.Transparent
+                                    )
+                                )
+                            )
+                    )
+                    AndroidView(
+                        factory = { ctx ->
+                            ImageView(ctx).apply {
+                                scaleType = ImageView.ScaleType.FIT_CENTER
+                                setImageResource(R.drawable.ic_accessibility)
+                                (drawable as? android.graphics.drawable.Animatable)?.start()
+                            }
+                        },
+                        modifier = Modifier
+                            .size(228.dp)
+                            .graphicsLayer {
+                                // Trim internal transparent margin of 640x640 WebP so the mascot looks big & bold
+                                scaleX = 1.22f
+                                scaleY = 1.22f
+                            }
+                    )
                 }
-                Text(stringResource(R.string.permission_background_info), style = MaterialTheme.typography.bodySmall, color = OnboardingColors.Muted)
-                Spacer(Modifier.height(12.dp))
-                Text(stringResource(R.string.permission_battery_note), style = MaterialTheme.typography.bodySmall, color = OnboardingColors.Muted)
+
+                Spacer(Modifier.height(6.dp))
+
+                Text(
+                    text = buildAnnotatedString {
+                        withStyle(SpanStyle(color = OnboardingColors.White)) {
+                            append(stringResource(R.string.permission_title))
+                        }
+                        append(' ')
+                        withStyle(SpanStyle(color = OnboardingColors.Green)) {
+                            append(stringResource(R.string.permission_title_highlight))
+                        }
+                    },
+                    style = MaterialTheme.typography.headlineMedium,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(Modifier.height(6.dp))
+
+                Text(
+                    text = stringResource(R.string.permission_intro),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = OnboardingColors.Muted,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(Modifier.height(14.dp))
+
+                // Compact progress bar row
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    LinearProgressIndicator(
+                        progress = { coreCount / 2f },
+                        color = OnboardingColors.Green,
+                        trackColor = OnboardingColors.Outline,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(6.dp)
+                            .clip(RoundedCornerShape(6.dp))
+                    )
+                    Text(
+                        text = stringResource(R.string.permission_progress, coreCount),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = OnboardingColors.Green,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                    )
+                }
+
+                Spacer(Modifier.height(14.dp))
+
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    SetupPermission.entries.forEach { permission ->
+                        PermissionCard(
+                            permission = permission,
+                            status = status,
+                            onAction = { onAction(permission) }
+                        )
+                    }
+                }
             }
-            Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 14.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
                 if (error) {
-                    Text(stringResource(R.string.permission_settings_error), color = OnboardingColors.Coral, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 10.dp).semantics { liveRegion = LiveRegionMode.Polite })
+                    Text(
+                        stringResource(R.string.permission_settings_error),
+                        color = OnboardingColors.Coral,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier
+                            .padding(bottom = 8.dp)
+                            .semantics { liveRegion = LiveRegionMode.Polite }
+                    )
                 }
-                OnboardingPrimaryButton(text = stringResource(if (status.coreReady) R.string.permission_go_home else R.string.permission_timer_only), onClick = onContinue, enabled = !leaving)
-                Spacer(Modifier.height(10.dp))
-                Text(stringResource(R.string.permission_optional_note), style = MaterialTheme.typography.bodySmall, color = OnboardingColors.Muted, textAlign = TextAlign.Center)
+                OnboardingPrimaryButton(
+                    text = stringResource(
+                        if (status.coreReady) R.string.permission_go_home
+                        else R.string.permission_timer_only
+                    ),
+                    onClick = onContinue,
+                    enabled = !leaving
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    stringResource(R.string.permission_optional_note),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = OnboardingColors.Muted,
+                    textAlign = TextAlign.Center
+                )
             }
         }
     }
 }
 
 @Composable
-private fun PermissionCard(permission: SetupPermission, status: PermissionSnapshot, onAction: () -> Unit, onAppSettings: () -> Unit) {
+private fun PermissionCard(
+    permission: SetupPermission,
+    status: PermissionSnapshot,
+    onAction: () -> Unit
+) {
     val details = permissionDetails(permission)
     val granted = status.granted(permission)
-    Surface(color = OnboardingColors.Surface, contentColor = OnboardingColors.White, shape = RoundedCornerShape(24.dp), border = BorderStroke(1.dp, OnboardingColors.Outline)) {
-        Column(Modifier.fillMaxWidth().padding(18.dp)) {
-            Text(stringResource(details.badge), style = MaterialTheme.typography.labelSmall, color = OnboardingColors.Muted)
-            Spacer(Modifier.height(12.dp))
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(Modifier.size(40.dp).clip(RoundedCornerShape(14.dp)).background(OnboardingColors.Green.copy(alpha = 0.1f)), contentAlignment = Alignment.Center) {
-                    Icon(details.icon, null, tint = if (granted) OnboardingColors.Green else OnboardingColors.Blue, modifier = Modifier.size(22.dp))
+    val accentColor = when {
+        granted -> OnboardingColors.Green
+        details.isCore -> OnboardingColors.Coral
+        else -> OnboardingColors.Blue
+    }
+
+    Surface(
+        onClick = onAction,
+        color = OnboardingColors.Surface,
+        contentColor = OnboardingColors.White,
+        shape = RoundedCornerShape(20.dp),
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (granted) OnboardingColors.Green.copy(alpha = 0.35f)
+            else if (details.isCore) OnboardingColors.Coral.copy(alpha = 0.32f)
+            else OnboardingColors.Outline
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(accentColor.copy(alpha = 0.14f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = details.icon,
+                    contentDescription = null,
+                    tint = accentColor,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+
+            Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = stringResource(details.title),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    if (details.isCore && !granted) {
+                        Surface(
+                            color = OnboardingColors.Coral.copy(alpha = 0.16f),
+                            shape = CircleShape
+                        ) {
+                            Text(
+                                text = stringResource(R.string.permission_for_blocking),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = OnboardingColors.Coral,
+                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
                 }
-                Text(stringResource(details.title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                if (granted) Icon(Icons.Outlined.CheckCircle, null, tint = OnboardingColors.Green, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = stringResource(details.body),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = OnboardingColors.Muted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
-            Spacer(Modifier.height(12.dp))
-            Text(stringResource(details.body), style = MaterialTheme.typography.bodySmall, color = OnboardingColors.Muted)
-            Spacer(Modifier.height(12.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                val statusLabel = if (permission == SetupPermission.BATTERY) {
-                    if (granted) R.string.permission_battery_exempt else R.string.permission_battery_not_exempt
-                } else if (granted) R.string.permission_enabled else R.string.permission_disabled
-                Text(stringResource(statusLabel), style = MaterialTheme.typography.bodySmall, color = if (granted) OnboardingColors.Green else OnboardingColors.Coral, modifier = Modifier.weight(1f))
-                TextButton(onClick = onAction) { Text(stringResource(if (granted) R.string.permission_manage else R.string.permission_enable)) }
-            }
-            if (permission == SetupPermission.BATTERY) {
-                if (status.batterySaverOn) Text(stringResource(R.string.permission_saver_on), style = MaterialTheme.typography.bodySmall, color = OnboardingColors.Coral)
-                TextButton(onClick = onAppSettings) { Text(stringResource(R.string.permission_app_settings)) }
+
+            Surface(
+                color = if (granted) OnboardingColors.Green.copy(alpha = 0.14f)
+                else accentColor.copy(alpha = 0.16f),
+                shape = CircleShape
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    if (granted) {
+                        Icon(
+                            imageVector = Icons.Outlined.CheckCircle,
+                            contentDescription = null,
+                            tint = OnboardingColors.Green,
+                            modifier = Modifier.size(15.dp)
+                        )
+                    }
+                    Text(
+                        text = stringResource(if (granted) R.string.permission_enabled else R.string.permission_enable),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = if (granted) OnboardingColors.Green else accentColor
+                    )
+                }
             }
         }
     }
@@ -262,5 +565,11 @@ private fun PermissionCard(permission: SetupPermission, status: PermissionSnapsh
 @Preview(widthDp = 320, heightDp = 640, fontScale = 1.3f)
 @Composable
 private fun PermissionPreview() {
-    PermissionGuideContent(PermissionSnapshot(), error = false, leaving = false, onAction = {}, onAppSettings = {}, onContinue = {})
+    PermissionGuideContent(
+        status = PermissionSnapshot(),
+        error = false,
+        leaving = false,
+        onAction = {},
+        onContinue = {}
+    )
 }

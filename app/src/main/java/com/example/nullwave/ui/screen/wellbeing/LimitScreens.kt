@@ -20,10 +20,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessStarted
 import androidx.navigation.NavController
 import com.example.nullwave.R
 import com.example.nullwave.nav.*
+import com.example.nullwave.service.ReelsQuotaManager
 import com.example.nullwave.ui.components.OnboardingPrimaryButton
 import com.example.nullwave.ui.theme.OnboardingColors as C
 import com.example.nullwave.utils.rememberDebouncedClick
@@ -164,12 +166,16 @@ fun LimitSetupScreen(navController: NavController, packageName: String, existing
 
 @Composable
 fun ReelsSetupScreen(navController: NavController, initial: ReelsGoalDraft?, onSaveDraft: (ReelsGoalDraft) -> Unit) {
+    LaunchedEffect(Unit) { ReelsQuotaManager.syncFromPrefs() }
+    val liveLimit by ReelsQuotaManager.limit.collectAsStateWithLifecycle()
+    val liveViewed by ReelsQuotaManager.viewed.collectAsStateWithLifecycle()
     var platforms by rememberSaveable { mutableStateOf(initial?.packages ?: listOf(PreviewApps[1].packageName)) }
-    var views by rememberSaveable { mutableIntStateOf(initial?.views ?: 20) }
+    var views by rememberSaveable(liveLimit) { mutableIntStateOf(initial?.views ?: liveLimit) }
     var cap by rememberSaveable { mutableStateOf(initial?.minutes != 0) }
     var minutes by rememberSaveable { mutableIntStateOf(initial?.minutes?.takeIf { it > 0 } ?: 15) }
     FeatureScreen(navController, footer = {
         OnboardingPrimaryButton(stringResource(R.string.wb_save_reels), {
+            ReelsQuotaManager.updateLimit(views)
             onSaveDraft(ReelsGoalDraft(platforms, views, if (cap) minutes else 0))
             navController.popBackStack()
         }, enabled = platforms.isNotEmpty())
@@ -179,6 +185,27 @@ fun ReelsSetupScreen(navController: NavController, initial: ReelsGoalDraft?, onS
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(20.dp)) {
             FeatureHero(stringResource(R.string.wb_reels_eyebrow), stringResource(R.string.wb_reels_setup_hero), stringResource(R.string.wb_reels_setup_body), C.Coral)
             Column(Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                FeatureCard {
+                    Eyebrow(stringResource(R.string.wb_negotiate_title), C.Green)
+                    Text(
+                        stringResource(R.string.wb_negotiate_body, liveViewed, views),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = C.Muted
+                    )
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(5, 10, 15).forEach { bonus ->
+                            ChoicePill(
+                                label = stringResource(R.string.wb_negotiate_add_views, bonus),
+                                selected = false,
+                                onClick = {
+                                    val newTarget = (maxOf(views, liveViewed) + bonus).coerceAtMost(200)
+                                    views = newTarget
+                                    ReelsQuotaManager.updateLimit(newTarget)
+                                }
+                            )
+                        }
+                    }
+                }
                 FeatureCard {
                     Eyebrow(stringResource(R.string.wb_platforms))
                     listOf(PreviewApps[1], PreviewApps[2], PreviewApps[0]).forEach { app ->
@@ -199,7 +226,7 @@ fun ReelsSetupScreen(navController: NavController, initial: ReelsGoalDraft?, onS
                     Eyebrow(stringResource(R.string.wb_total_daily_views))
                     Text(stringResource(R.string.wb_views, views), style = MaterialTheme.typography.displaySmall, color = C.Coral)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf(10, 20, 30, 50).forEach { count -> ChoicePill("$count", views == count, { views = count }) } }
-                    Slider(views.toFloat(), { views = (it.toInt() / 5 * 5).coerceIn(5, 100) }, valueRange = 5f..100f, steps = 18, colors = SliderDefaults.colors(thumbColor = C.Coral, activeTrackColor = C.Coral, inactiveTrackColor = C.Outline))
+                    Slider(views.coerceIn(5, 100).toFloat(), { views = (it.toInt() / 5 * 5).coerceIn(5, 100) }, valueRange = 5f..100f, steps = 18, colors = SliderDefaults.colors(thumbColor = C.Coral, activeTrackColor = C.Coral, inactiveTrackColor = C.Outline))
                     Text(stringResource(R.string.wb_shared_budget), style = MaterialTheme.typography.bodySmall, color = C.Muted)
                 }
                 FeatureCard {

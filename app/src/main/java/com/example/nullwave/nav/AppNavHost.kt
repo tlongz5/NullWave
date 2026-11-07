@@ -1,6 +1,7 @@
 package com.example.nullwave.nav
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -27,11 +28,29 @@ import com.example.nullwave.viewmodel.WellbeingViewModel
 fun AppNavHost(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
-    startDestination: Any = SplashRoute
+    startDestination: Any = SplashRoute,
+    openNegotiateQuota: Boolean = false,
+    onNegotiateHandled: () -> Unit = {}
 ) {
     val wellbeingUi = remember { WellbeingUiState() }
     val wellbeingViewModel: WellbeingViewModel = hiltViewModel()
     val appsState by wellbeingViewModel.appsState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(openNegotiateQuota) {
+        if (openNegotiateQuota) {
+            navController.navigate(HomeRoute) {
+                popUpTo(0) { inclusive = true }
+                launchSingleTop = true
+            }
+            navController.navigate(LimitsRoute(reels = true)) {
+                launchSingleTop = true
+            }
+            navController.navigate(ReelsSetupRoute) {
+                launchSingleTop = true
+            }
+            onNegotiateHandled()
+        }
+    }
     NavHost(
         navController = navController,
         startDestination = startDestination,

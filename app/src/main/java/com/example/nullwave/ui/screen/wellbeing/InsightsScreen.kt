@@ -1,5 +1,6 @@
 package com.example.nullwave.ui.screen.wellbeing
 
+import android.widget.ImageView
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -18,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.dropUnlessStarted
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
@@ -115,7 +117,16 @@ fun BlockPreviewScreen(navController: NavController, kind: String) {
             Eyebrow(stringResource(if (focus) R.string.wb_focus_eyebrow else R.string.wb_enough_for_today), if (reels) C.Coral else C.Green)
             Box(Modifier.size(216.dp), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(progress = { if (focus) 0.65f else 1f }, modifier = Modifier.fillMaxSize(), color = if (reels) C.Coral else C.Green, strokeWidth = 3.dp, trackColor = C.Outline)
-                MascotSlot(Modifier.size(160.dp), if (reels) C.Coral else C.Green)
+                AndroidView(
+                    factory = { ctx ->
+                        ImageView(ctx).apply {
+                            scaleType = ImageView.ScaleType.FIT_CENTER
+                            setImageResource(R.drawable.ic_block_content)
+                            (drawable as? android.graphics.drawable.Animatable)?.start()
+                        }
+                    },
+                    modifier = Modifier.size(168.dp)
+                )
             }
             Text(stringResource(if (focus) R.string.wb_block_focus_title else if (reels) R.string.wb_block_reels_title else R.string.wb_block_app_title), style = MaterialTheme.typography.displaySmall, color = C.White, textAlign = TextAlign.Center)
             Text(stringResource(if (focus) R.string.wb_block_focus_body else if (reels) R.string.wb_block_reels_body else R.string.wb_block_app_body), style = MaterialTheme.typography.bodyMedium, color = C.Muted, textAlign = TextAlign.Center)

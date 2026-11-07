@@ -22,7 +22,7 @@ data class FocusPlanDraft(
 data class DailyLimitDraft(val packageName: String, val minutes: Int = 30)
 
 @Serializable
-data class ReelsGoalDraft(val packages: List<String> = listOf("com.instagram.android"), val views: Int = 20, val minutes: Int = 15)
+data class ReelsGoalDraft(val packages: List<String> = listOf("com.instagram.android"), val views: Int = 10, val minutes: Int = 15)
 
 @Serializable
 data class WellbeingDrafts(

@@ -2,21 +2,16 @@ package com.example.nullwave.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.core.graphics.drawable.toBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import com.example.nullwave.repo.AppScannerRepo
 import com.example.nullwave.ui.screen.wellbeing.SelectableApp
 import com.example.nullwave.ui.theme.OnboardingColors
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 data class InstalledAppsUiState(
     val apps: List<SelectableApp> = emptyList(),
@@ -28,37 +23,54 @@ data class InstalledAppsUiState(
 class WellbeingViewModel @Inject constructor(
     private val appScannerRepo: AppScannerRepo
 ) : ViewModel() {
-    private val _appsState = MutableStateFlow(InstalledAppsUiState())
-    val appsState = _appsState.asStateFlow()
-    private var loadJob: Job? = null
 
-    fun loadApps() {
-        if (loadJob?.isActive == true) return
-        loadJob = viewModelScope.launch {
-            _appsState.value = _appsState.value.copy(isLoading = true, loadFailed = false)
-            try {
-                val installed = appScannerRepo.getAllApps()
-                val apps = withContext(Dispatchers.Default) {
-                    installed.map { app ->
-                        ensureActive()
-                        val icon = try {
-                            app.icon.toBitmap(width = 96, height = 96).asImageBitmap()
-                        } catch (_: Exception) {
-                            null
-                        }
+    val appsState: StateFlow<InstalledAppsUiState> = appScannerRepo.cacheState
+        .map { cache ->
+            InstalledAppsUiState(
+                apps = cache.apps.map { app ->
+                    SelectableApp(
+                        packageName = app.packageName,
+                        name = app.appName,
+                        letter = app.appName.take(1),
+                        color = OnboardingColors.Blue,
+                        icon = app.iconBitmap
+                    )
+                },
+                isLoading = cache.isLoading && cache.apps.isEmpty(),
+                loadFailed = cache.loadFailed
+            )
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = appScannerRepo.cacheState.value.let { cache ->
+                InstalledAppsUiState(
+                    apps = cache.apps.map { app ->
                         SelectableApp(
                             packageName = app.packageName,
                             name = app.appName,
                             letter = app.appName.take(1),
                             color = OnboardingColors.Blue,
-                            icon = icon
+                            icon = app.iconBitmap
                         )
-                    }
-                }
-                _appsState.value = InstalledAppsUiState(apps = apps)
-            } catch (_: Exception) {
-                _appsState.value = InstalledAppsUiState(loadFailed = true)
+                    },
+                    isLoading = cache.isLoading && cache.apps.isEmpty(),
+                    loadFailed = cache.loadFailed
+                )
             }
+        )
+
+    init {
+        appScannerRepo.preload()
+    }
+
+    fun loadApps() {
+        appScannerRepo.preload()
+    }
+
+    fun retryLoadApps() {
+        viewModelScope.launch {
+            runCatching { appScannerRepo.getAllApps(forceRefresh = true) }
         }
     }
 }

@@ -27,6 +27,8 @@ import com.example.nullwave.R
 import com.example.nullwave.nav.LimitSetupRoute
 import com.example.nullwave.nav.ReelsSetupRoute
 import com.example.nullwave.ui.components.OnboardingPrimaryButton
+import com.example.nullwave.ui.screen.overlay.ReelsBlockOverlay
+import com.example.nullwave.ui.theme.NullWaveBrandTheme
 import com.example.nullwave.ui.theme.OnboardingColors as C
 
 @Composable
@@ -107,16 +109,29 @@ private fun MetricCard(value: String, label: String, accent: androidx.compose.ui
 
 @Composable
 fun BlockPreviewScreen(navController: NavController, kind: String) {
-    val reels = kind == "reels"
+    if (kind == "reels") {
+        NullWaveBrandTheme {
+            ReelsBlockOverlay(
+                isVisible = true,
+                viewed = 10,
+                limit = 10,
+                onNegotiateQuota = dropUnlessStarted {
+                    navController.navigate(ReelsSetupRoute) { launchSingleTop = true }
+                },
+                onDismiss = dropUnlessStarted { navController.popBackStack() }
+            )
+        }
+        return
+    }
     val focus = kind == "focus"
     FeatureScreen(navController, footer = {
         OnboardingPrimaryButton(stringResource(R.string.wb_close_preview), { navController.popBackStack() })
     }) {
         FeatureHeader(stringResource(R.string.wb_preview_title), onBack = dropUnlessStarted { navController.popBackStack() })
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp)) {
-            Eyebrow(stringResource(if (focus) R.string.wb_focus_eyebrow else R.string.wb_enough_for_today), if (reels) C.Coral else C.Green)
+            Eyebrow(stringResource(if (focus) R.string.wb_focus_eyebrow else R.string.wb_enough_for_today), C.Green)
             Box(Modifier.size(216.dp), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(progress = { if (focus) 0.65f else 1f }, modifier = Modifier.fillMaxSize(), color = if (reels) C.Coral else C.Green, strokeWidth = 3.dp, trackColor = C.Outline)
+                CircularProgressIndicator(progress = { if (focus) 0.65f else 1f }, modifier = Modifier.fillMaxSize(), color = C.Green, strokeWidth = 3.dp, trackColor = C.Outline)
                 AndroidView(
                     factory = { ctx ->
                         ImageView(ctx).apply {
@@ -128,12 +143,12 @@ fun BlockPreviewScreen(navController: NavController, kind: String) {
                     modifier = Modifier.size(168.dp)
                 )
             }
-            Text(stringResource(if (focus) R.string.wb_block_focus_title else if (reels) R.string.wb_block_reels_title else R.string.wb_block_app_title), style = MaterialTheme.typography.displaySmall, color = C.White, textAlign = TextAlign.Center)
-            Text(stringResource(if (focus) R.string.wb_block_focus_body else if (reels) R.string.wb_block_reels_body else R.string.wb_block_app_body), style = MaterialTheme.typography.bodyMedium, color = C.Muted, textAlign = TextAlign.Center)
+            Text(stringResource(if (focus) R.string.wb_block_focus_title else R.string.wb_block_app_title), style = MaterialTheme.typography.displaySmall, color = C.White, textAlign = TextAlign.Center)
+            Text(stringResource(if (focus) R.string.wb_block_focus_body else R.string.wb_block_app_body), style = MaterialTheme.typography.bodyMedium, color = C.Muted, textAlign = TextAlign.Center)
             FeatureCard {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Icon(if (focus) Icons.Outlined.Schedule else Icons.Outlined.SlowMotionVideo, null, tint = C.Blue)
-                    Text(stringResource(if (focus) R.string.wb_sample_remaining else if (reels) R.string.wb_sample_views_done else R.string.wb_sample_app_done), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(if (focus) R.string.wb_sample_remaining else R.string.wb_sample_app_done), style = MaterialTheme.typography.titleSmall)
                 }
             }
             DemoLabel()

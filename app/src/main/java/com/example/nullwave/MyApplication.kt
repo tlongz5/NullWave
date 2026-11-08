@@ -1,15 +1,20 @@
 package com.example.nullwave
 
 import android.app.Application
-import com.airbnb.lottie.LottieCompositionFactory
+import com.example.nullwave.repo.AppScannerRepo
 import com.example.nullwave.utils.PreferenceUtils
 import dagger.hilt.android.HiltAndroidApp
+import javax.inject.Inject
 
 @HiltAndroidApp
-class MyApplication : Application(){
+class MyApplication : Application() {
+
+    @Inject
+    lateinit var appScannerRepo: AppScannerRepo
+
     override fun onCreate() {
         super.onCreate()
         PreferenceUtils.init(this)
-        LottieCompositionFactory.fromRawRes(this, R.raw.splash)
+        appScannerRepo.preload()
     }
 }

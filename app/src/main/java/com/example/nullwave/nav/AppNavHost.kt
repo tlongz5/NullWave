@@ -6,8 +6,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -75,11 +73,9 @@ fun AppNavHost(
             AccessibilityGuideScreen(navController, modifier)
         }
         composable<FocusHubRoute> {
-            LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { wellbeingViewModel.loadApps() }
             FocusHubScreen(navController, wellbeingUi.drafts.focus, appsState.apps)
         }
         composable<FocusSetupRoute> {
-            LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { wellbeingViewModel.loadApps() }
             FocusSetupScreen(
                 navController,
                 wellbeingUi.drafts.focus,
@@ -87,17 +83,15 @@ fun AppNavHost(
                 isLoading = appsState.isLoading,
                 loadFailed = appsState.loadFailed,
                 isPreview = false,
-                onRetry = wellbeingViewModel::loadApps
+                onRetry = wellbeingViewModel::retryLoadApps
             ) { draft ->
                 wellbeingUi.drafts = wellbeingUi.drafts.copy(focus = draft)
             }
         }
         composable<LimitsRoute> { entry ->
-            LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { wellbeingViewModel.loadApps() }
             LimitsScreen(navController, wellbeingUi.drafts, entry.toRoute<LimitsRoute>().reels, appsState.apps)
         }
         composable<LimitSetupRoute> { entry ->
-            LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { wellbeingViewModel.loadApps() }
             val pkg = entry.toRoute<LimitSetupRoute>().packageName
             LimitSetupScreen(
                 navController,
@@ -117,7 +111,7 @@ fun AppNavHost(
                 isLoading = appsState.isLoading,
                 loadFailed = appsState.loadFailed,
                 isPreview = false,
-                onRetry = wellbeingViewModel::loadApps
+                onRetry = wellbeingViewModel::retryLoadApps
             )
         }
         composable<ReelsSetupRoute> {

@@ -200,10 +200,12 @@
     <string name="wb_streak_legend_over">Over</string>
     <string name="wb_streak_day_description">%1$s · %2$s of %3$d views · %4$s</string>
     <string name="wb_block_overlay_badge">%1$d / %2$d views reached</string>
-    <string name="wb_block_overlay_body">You have reached your %1$d/%2$d short-video limit. Give your eyes a rest, or open NullWave to negotiate more quota.</string>
-    <string name="wb_block_overlay_negotiate">Open app &amp; negotiate quota</string>
-    <string name="wb_block_overlay_dismiss">Dismiss overlay</string>
+    <string name="wb_block_overlay_body">Step away from the feed. Take a little time for yourself.</string>
+    <string name="wb_block_overlay_negotiate">Get more views</string>
+    <string name="wb_block_overlay_dismiss">Take a break</string>
     <string name="wb_negotiate_title">Need a little more room?</string>
     <string name="wb_negotiate_body">You have used %1$d / %2$d views. Pick a small extension if you truly need it.</string>
     <string name="wb_negotiate_add_views">+%1$d views</string>
+    <string name="wb_block_overlay_usage">Short videos today</string>
+    <string name="wb_block_overlay_count">%1$d / %2$d</string>
 </resources>

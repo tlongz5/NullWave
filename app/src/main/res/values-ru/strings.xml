@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">NullWave</string>
+    <string name="splash_tagline">Чуть меньше скроллинга.\nЧуть больше жизни.</string>
+    <string name="splash_loading">Готовим ваше спокойное пространство</string>
+    <string name="intro_skip">Пропустить</string>
+    <string name="intro_page">Страница %1$d из %2$d</string>
+    <string name="intro_continue">Продолжить</string>
+    <string name="intro_start">Начать</string>
+    <string name="intro_questions_eyebrow">ДАВАЙТЕ ПОЗНАКОМИМСЯ</string>
+    <string name="intro_questions_title">Несколько коротких</string>
+    <string name="intro_questions_highlight">вопросов.</string>
+    <string name="intro_questions_body">Помогите нам понять ваши привычки скроллинга, чтобы найти чуть больше баланса.</string>
+    <string name="intro_footer">Маленькие шаги. Больше времени для себя.</string>
+    <string name="intro_assessment_footer">Около 1 минуты · В удобном для вас темпе</string>
+    <string name="intro_welcome_label">ДОБРО ПОЖАЛОВАТЬ В ПРОСТРАНСТВО ТИШИНЫ</string>
+    <string name="intro_title">Меньше скроллинга.</string>
+    <string name="intro_highlight">Больше жизни.</string>
+    <string name="intro_body">Устанавливайте дневные лимиты. Защищайте время для фокуса. Освобождайте место для главного.</string>
+    <string name="intro_limit_title">Ограничьте бесконечную ленту</string>
+    <string name="intro_limit_body">Приостанавливайте отвлекающие приложения, когда дневной лимит исчерпан.</string>
+    <string name="intro_focus_title">Выделите время для концентрации</string>
+    <string name="intro_focus_body">Планируйте тихие часы для работы, учёбы или отдыха.</string>
+    <string name="intro_step_label">МАЛЕНЬКИЙ ПЕРВЫЙ ШАГ</string>
+    <string name="intro_assessment_title">Ваши привычки.</string>
+    <string name="intro_assessment_highlight">Новое начало.</string>
+    <string name="intro_assessment_body">Несколько коротких вопросов, чтобы понять ваши привычки и обрести больше баланса.</string>
+    <string name="intro_habits_title">Поймите, что вас отвлекает</string>
+    <string name="intro_habits_body">Замечайте, что заставляет вас снова и снова возвращаться к экрану.</string>
+    <string name="intro_plan_title">Найдите свою точку отсчёта</string>
+    <string name="intro_plan_body">Подумайте о своём времени и о том, что вы хотите изменить.</string>
+</resources>

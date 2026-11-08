@@ -198,10 +198,12 @@
     <string name="wb_streak_legend_over">Vượt</string>
     <string name="wb_streak_day_description">%1$s · Đã xem %2$s / %3$d lượt · %4$s</string>
     <string name="wb_block_overlay_badge">ĐÃ XEM %1$d / %2$d VIDEO</string>
-    <string name="wb_block_overlay_body">Bạn đã chạm hạn mức %1$d/%2$d video ngắn. Nghỉ mắt một chút nhé, hoặc vào NullWave nếu bạn muốn thương lượng mở thêm lượt.</string>
-    <string name="wb_block_overlay_negotiate">Vào app thương lượng thêm</string>
-    <string name="wb_block_overlay_dismiss">Đóng thông báo</string>
+    <string name="wb_block_overlay_body">Tạm rời dòng video, dành chút thời gian cho chính mình.</string>
+    <string name="wb_block_overlay_negotiate">Mở thêm lượt xem</string>
+    <string name="wb_block_overlay_dismiss">Nghỉ một chút</string>
     <string name="wb_negotiate_title">Thương lượng thêm hạn mức?</string>
     <string name="wb_negotiate_body">Bạn đã dùng %1$d / %2$d lượt xem. Nếu thực sự cần thiết, hãy chọn mở thêm một lượng nhỏ nhé.</string>
     <string name="wb_negotiate_add_views">+%1$d lượt</string>
+    <string name="wb_block_overlay_usage">Video ngắn hôm nay</string>
+    <string name="wb_block_overlay_count">%1$d / %2$d</string>
 </resources>

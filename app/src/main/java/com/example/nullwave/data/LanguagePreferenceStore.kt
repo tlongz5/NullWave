@@ -4,11 +4,34 @@ import com.example.nullwave.utils.PreferenceUtils
 
 object LanguagePreferenceStore {
     fun selectedLanguage(): String? =
-        PreferenceUtils.getValue("language", "").takeIf { it in SupportedLanguages }
+        PreferenceUtils.getValue("language", "")
+            ?.let(::normalizeLanguageTag)
+            ?.takeIf { it in SupportedLanguages }
 
-    fun saveLanguage(language: String): Boolean = language in SupportedLanguages && runCatching {
-        PreferenceUtils.commit { it.putString("language", language) }
-    }.getOrDefault(false)
+    fun saveLanguage(language: String): Boolean {
+        val normalized = normalizeLanguageTag(language)
+        return normalized in SupportedLanguages && runCatching {
+            PreferenceUtils.commit { it.putString("language", normalized) }
+        }.getOrDefault(false)
+    }
 
-    val SupportedLanguages = setOf("en", "vi")
+    fun normalizeLanguageTag(tag: String): String = when (tag.lowercase()) {
+        "in" -> "id"
+        else -> tag.lowercase()
+    }
+
+    val SupportedLanguages = setOf(
+        "vi",
+        "en",
+        "zh",
+        "es",
+        "pt",
+        "fr",
+        "de",
+        "ja",
+        "ko",
+        "ru",
+        "id",
+        "hi"
+    )
 }

@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">NullWave</string>
+    <string name="splash_tagline">Un poco menos de scroll.\nUn poco más de vida.</string>
+    <string name="splash_loading">Preparando tu espacio de calma</string>
+    <string name="intro_skip">Omitir</string>
+    <string name="intro_page">Página %1$d de %2$d</string>
+    <string name="intro_continue">Continuar</string>
+    <string name="intro_start">Empezar</string>
+    <string name="intro_questions_eyebrow">CONOZCÁMONOS UN POCO</string>
+    <string name="intro_questions_title">Unas breves</string>
+    <string name="intro_questions_highlight">preguntas.</string>
+    <string name="intro_questions_body">Ayúdanos a entender tus hábitos de uso para encontrar un poco más de equilibrio.</string>
+    <string name="intro_footer">Pequeños cambios. Más espacio para ti.</string>
+    <string name="intro_assessment_footer">Aprox. 1 minuto · Ve a tu propio ritmo</string>
+    <string name="intro_welcome_label">TE DAMOS LA BIENVENIDA A TU ESPACIO DE CALMA</string>
+    <string name="intro_title">Menos pantalla.</string>
+    <string name="intro_highlight">Más vida.</string>
+    <string name="intro_body">Define límites diarios para tus apps. Protege tu concentración. Haz espacio para lo que importa.</string>
+    <string name="intro_limit_title">Ponle un límite al scroll</string>
+    <string name="intro_limit_body">Pausa las apps que te distraen cuando se acabe tu tiempo diario.</string>
+    <string name="intro_focus_title">Reserva tiempo para concentrarte</string>
+    <string name="intro_focus_body">Programa horas de tranquilidad para trabajar, estudiar o descansar.</string>
+    <string name="intro_step_label">UN PEQUEÑO PRIMER PASO</string>
+    <string name="intro_assessment_title">Tus hábitos.</string>
+    <string name="intro_assessment_highlight">Tu nuevo comienzo.</string>
+    <string name="intro_assessment_body">Unas breves preguntas para comprender tus hábitos con la pantalla y encontrar más equilibrio.</string>
+    <string name="intro_habits_title">Comprende tus distracciones</string>
+    <string name="intro_habits_body">Descubre qué te hace volver una y otra vez a la pantalla.</string>
+    <string name="intro_plan_title">Encuentra tu punto de partida</string>
+    <string name="intro_plan_body">Reflexiona sobre tu tiempo y lo que quieres cambiar.</string>
+</resources>

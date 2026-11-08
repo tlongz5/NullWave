@@ -1,0 +1,10 @@
+<resources>
+    <string name="language_eyebrow">あなたにぴったりの設定に</string>
+    <string name="language_title">言語を\n選択してください。</string>
+    <string name="language_description">一番使いやすい言語を選んでください。あとでホーム画面からいつでも変更できます。</string>
+    <string name="language_continue">次へ</string>
+    <string name="language_saving">保存中…</string>
+    <string name="language_save_error">言語を保存できませんでした。もう一度お試しください。</string>
+    <string name="language_change">言語を変更</string>
+    <string name="language_hint">なじみのある言葉で、新しいスタートを。</string>
+</resources>

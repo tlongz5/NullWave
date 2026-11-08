@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">NullWave</string>
+    <string name="splash_tagline">スクロールを少し減らして、\n自分らしい時間をもう少し。</string>
+    <string name="splash_loading">静かな空間を準備しています</string>
+    <string name="intro_skip">スキップ</string>
+    <string name="intro_page">%1$d / %2$d ページ</string>
+    <string name="intro_continue">次へ</string>
+    <string name="intro_start">はじめる</string>
+    <string name="intro_questions_eyebrow">あなたについて教えてください</string>
+    <string name="intro_questions_title">いくつかの簡単な</string>
+    <string name="intro_questions_highlight">質問です。</string>
+    <string name="intro_questions_body">普段のスマホ習慣を振り返り、心地よいバランスを見つけるお手伝いをします。</string>
+    <string name="intro_footer">小さな変化で、心にゆとりを。</string>
+    <string name="intro_assessment_footer">約1分 · あなたのペースでどうぞ</string>
+    <string name="intro_welcome_label">静かな空間へようこそ</string>
+    <string name="intro_title">スクロールを減らして、</string>
+    <string name="intro_highlight">日々を豊かに。</string>
+    <string name="intro_body">1日のアプリ上限を設定し、集中する時間を守り、大切なことのためのゆとりをつくりましょう。</string>
+    <string name="intro_limit_title">スクロールに区切りをつける</string>
+    <string name="intro_limit_body">1日の利用時間に達したら、つい見てしまうアプリを一時停止します。</string>
+    <string name="intro_focus_title">集中する時間をつくる</string>
+    <string name="intro_focus_body">仕事や勉強、休息のための静かな時間をスケジュールできます。</string>
+    <string name="intro_step_label">小さな一歩から</string>
+    <string name="intro_assessment_title">あなたの習慣から、</string>
+    <string name="intro_assessment_highlight">新しいスタートを。</string>
+    <string name="intro_assessment_body">いくつかの簡単な質問でスクロールの習慣を知り、心地よいバランスを見つけましょう。</string>
+    <string name="intro_habits_title">気が散るきっかけを知る</string>
+    <string name="intro_habits_body">つい画面を開いてしまうタイミングに気づくことができます。</string>
+    <string name="intro_plan_title">自分の出発点を見つける</string>
+    <string name="intro_plan_body">時間の使い方を振り返り、変えたいことを整理しましょう。</string>
+</resources>

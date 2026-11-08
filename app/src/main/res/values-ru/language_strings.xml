@@ -1,0 +1,10 @@
+<resources>
+    <string name="language_eyebrow">НАСТРОЙТЕ ПОД СЕБЯ</string>
+    <string name="language_title">Выберите ваш\nязык.</string>
+    <string name="language_description">Выберите язык, на котором вам удобнее всего. Вы сможете изменить его позже на главном экране.</string>
+    <string name="language_continue">Продолжить</string>
+    <string name="language_saving">Сохранение…</string>
+    <string name="language_save_error">Не удалось сохранить язык. Пожалуйста, попробуйте ещё раз.</string>
+    <string name="language_change">Изменить язык</string>
+    <string name="language_hint">Привычный язык. Новое начало.</string>
+</resources>

@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">NullWave</string>
+    <string name="splash_tagline">少刷一点屏幕，\n多留一点生活。</string>
+    <string name="splash_loading">正在准备你的静心空间</string>
+    <string name="intro_skip">跳过</string>
+    <string name="intro_page">第 %1$d 页，共 %2$d 页</string>
+    <string name="intro_continue">继续</string>
+    <string name="intro_start">开始使用</string>
+    <string name="intro_questions_eyebrow">先来简单了解一下你</string>
+    <string name="intro_questions_title">几个简单的</string>
+    <string name="intro_questions_highlight">小问题。</string>
+    <string name="intro_questions_body">帮我们了解你平时刷手机的习惯，一起找回属于你的生活节奏。</string>
+    <string name="intro_footer">微小的改变，留出更多空间给自己。</string>
+    <string name="intro_assessment_footer">约 1 分钟 · 按自己的节奏来</string>
+    <string name="intro_welcome_label">欢迎来到你的静心空间</string>
+    <string name="intro_title">少一点刷屏，</string>
+    <string name="intro_highlight">多一点生活。</string>
+    <string name="intro_body">设置每日应用时长限制，守护专注时间，为真正重要的事留出空间。</string>
+    <string name="intro_limit_title">给刷屏设个界限</string>
+    <string name="intro_limit_body">当每日可用时间用尽时，暂停容易让人分心的应用。</string>
+    <string name="intro_focus_title">留出专注的时间</string>
+    <string name="intro_focus_body">为工作、学习或休息安排一段安静时光。</string>
+    <string name="intro_step_label">迈出小小第一步</string>
+    <string name="intro_assessment_title">了解你的习惯，</string>
+    <string name="intro_assessment_highlight">开启全新起点。</string>
+    <string name="intro_assessment_body">通过几个简单问题了解你的刷屏习惯，找回一点生活的平衡。</string>
+    <string name="intro_habits_title">觉察让你分心的源头</string>
+    <string name="intro_habits_body">看看是什么总让你忍不住拿起手机。</string>
+    <string name="intro_plan_title">找到你的起点</string>
+    <string name="intro_plan_body">回顾你的时间分配，思考你想要做出的改变。</string>
+</resources>

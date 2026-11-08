@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">NullWave</string>
+    <string name="splash_tagline">थोड़ी कम स्क्रॉलिंग।\nथोड़ी ज़्यादा ज़िंदगी।</string>
+    <string name="splash_loading">आपका शांत स्थान तैयार किया जा रहा है</string>
+    <string name="intro_skip">छोड़ें</string>
+    <string name="intro_page">पेज %1$d / %2$d</string>
+    <string name="intro_continue">जारी रखें</string>
+    <string name="intro_start">शुरू करें</string>
+    <string name="intro_questions_eyebrow">आइए आपको बेहतर जानें</string>
+    <string name="intro_questions_title">कुछ छोटे</string>
+    <string name="intro_questions_highlight">सवाल।</string>
+    <string name="intro_questions_body">अपनी स्क्रॉलिंग की आदतों को समझने में हमारी मदद करें, ताकि आप थोड़ा बेहतर संतुलन पा सकें।</string>
+    <string name="intro_footer">छोटे बदलाव। आपके लिए ज़्यादा समय।</string>
+    <string name="intro_assessment_footer">लगभग 1 मिनट · अपनी रफ़्तार से आगे बढ़ें</string>
+    <string name="intro_welcome_label">आपके शांत स्थान में स्वागत है</string>
+    <string name="intro_title">कम स्क्रॉलिंग।</string>
+    <string name="intro_highlight">ज़्यादा ज़िंदगी।</string>
+    <string name="intro_body">ऐप्स के लिए दैनिक सीमा तय करें। अपने फ़ोकस समय को सुरक्षित रखें। ज़रूरी चीज़ों के लिए जगह बनाएँ।</string>
+    <string name="intro_limit_title">स्क्रॉलिंग की एक सीमा तय करें</string>
+    <string name="intro_limit_body">जब आपका रोज़ का समय पूरा हो जाए, तो ध्यान भटकाने वाले ऐप्स को रोकें।</string>
+    <string name="intro_focus_title">फ़ोकस के लिए समय निकालें</string>
+    <string name="intro_focus_body">काम, पढ़ाई या आराम के लिए शांत समय शेड्यूल करें।</string>
+    <string name="intro_step_label">एक छोटा पहला कदम</string>
+    <string name="intro_assessment_title">आपकी आदतें।</string>
+    <string name="intro_assessment_highlight">आपकी नई शुरुआत।</string>
+    <string name="intro_assessment_body">आपकी स्क्रॉलिंग आदतों को समझने और थोड़ा संतुलन पाने के लिए कुछ छोटे सवाल।</string>
+    <string name="intro_habits_title">अपने भटकाव को समझें</string>
+    <string name="intro_habits_body">गौर करें कि कौन-सी चीज़ आपको बार-बार स्क्रीन पर वापस लाती है।</string>
+    <string name="intro_plan_title">अपना शुरुआती बिंदु खोजें</string>
+    <string name="intro_plan_body">अपने समय और उस बदलाव पर विचार करें जो आप चाहते हैं।</string>
+</resources>

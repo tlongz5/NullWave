@@ -1,0 +1,10 @@
+<resources>
+    <string name="language_eyebrow">इसे अपने अनुकूल बनाएँ</string>
+    <string name="language_title">अपनी भाषा\nचुनें।</string>
+    <string name="language_description">वह भाषा चुनें जिसमें आप सबसे सहज महसूस करते हैं। आप इसे बाद में होम स्क्रीन से बदल सकते हैं।</string>
+    <string name="language_continue">जारी रखें</string>
+    <string name="language_saving">सेव किया जा रहा है…</string>
+    <string name="language_save_error">आपकी भाषा सेव नहीं हो सकी। कृपया फिर से कोशिश करें।</string>
+    <string name="language_change">भाषा बदलें</string>
+    <string name="language_hint">अपनी परिचित भाषा। एक नई शुरुआत।</string>
+</resources>

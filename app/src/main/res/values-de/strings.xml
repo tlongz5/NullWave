@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">NullWave</string>
+    <string name="splash_tagline">Ein bisschen weniger Scrollen.\nEin bisschen mehr Leben.</string>
+    <string name="splash_loading">Dein Ruhebereich wird vorbereitet</string>
+    <string name="intro_skip">Überspringen</string>
+    <string name="intro_page">Seite %1$d von %2$d</string>
+    <string name="intro_continue">Weiter</string>
+    <string name="intro_start">Loslegen</string>
+    <string name="intro_questions_eyebrow">LERNEN WIR DICH KENNEN</string>
+    <string name="intro_questions_title">Ein paar kurze</string>
+    <string name="intro_questions_highlight">Fragen.</string>
+    <string name="intro_questions_body">Hilf uns, deine Scroll-Gewohnheiten zu verstehen, damit du etwas mehr Balance findest.</string>
+    <string name="intro_footer">Kleine Veränderungen. Mehr Raum für dich.</string>
+    <string name="intro_assessment_footer">Etwa 1 Minute · In deinem eigenen Tempo</string>
+    <string name="intro_welcome_label">WILLKOMMEN IN DEINEM RUHEBEREICH</string>
+    <string name="intro_title">Weniger Scrollen.</string>
+    <string name="intro_highlight">Mehr Leben.</string>
+    <string name="intro_body">Setze tägliche App-Limits. Schütze deine Fokuszeit. Schaffe Raum für das, was zählt.</string>
+    <string name="intro_limit_title">Setze dem Scrollen ein Limit</string>
+    <string name="intro_limit_body">Pausiere ablenkende Apps, wenn deine tägliche Zeit abgelaufen ist.</string>
+    <string name="intro_focus_title">Nimm dir Zeit für Fokus</string>
+    <string name="intro_focus_body">Plane ruhige Stunden zum Arbeiten, Lernen oder Ausruhen.</string>
+    <string name="intro_step_label">EIN KLEINER ERSTER SCHRITT</string>
+    <string name="intro_assessment_title">Deine Gewohnheiten.</string>
+    <string name="intro_assessment_highlight">Dein Neustart.</string>
+    <string name="intro_assessment_body">Ein paar kurze Fragen, um deine Bildschirmgewohnheiten zu verstehen und mehr Balance zu finden.</string>
+    <string name="intro_habits_title">Verstehe deine Ablenkungen</string>
+    <string name="intro_habits_body">Erkenne, was dich immer wieder zurück zum Bildschirm zieht.</string>
+    <string name="intro_plan_title">Finde deinen Ausgangspunkt</string>
+    <string name="intro_plan_body">Denke über deine Zeit nach und darüber, was du ändern möchtest.</string>
+</resources>

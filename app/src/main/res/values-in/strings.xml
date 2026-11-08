@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">NullWave</string>
+    <string name="splash_tagline">Kurangi sedikit scrolling.\nNikmati lebih banyak hidup.</string>
+    <string name="splash_loading">Menyiapkan ruang tenangmu</string>
+    <string name="intro_skip">Lewati</string>
+    <string name="intro_page">Halaman %1$d dari %2$d</string>
+    <string name="intro_continue">Lanjutkan</string>
+    <string name="intro_start">Mulai</string>
+    <string name="intro_questions_eyebrow">MARI KENALI DIRIMU</string>
+    <string name="intro_questions_title">Beberapa pertanyaan</string>
+    <string name="intro_questions_highlight">singkat.</string>
+    <string name="intro_questions_body">Bantu kami memahami kebiasaan scrolling-mu agar kamu bisa menemukan keseimbangan yang lebih baik.</string>
+    <string name="intro_footer">Perubahan kecil. Lebih banyak ruang untukmu.</string>
+    <string name="intro_assessment_footer">Sekitar 1 menit · Santai sesuai ritmemu</string>
+    <string name="intro_welcome_label">SELAMAT DATANG DI RUANG TENANGMU</string>
+    <string name="intro_title">Kurangi scrolling.</string>
+    <string name="intro_highlight">Lebih hidup.</string>
+    <string name="intro_body">Atur batas harian aplikasi. Jaga waktu fokusmu. Beri ruang untuk hal yang berarti.</string>
+    <string name="intro_limit_title">Beri batas pada scrolling</string>
+    <string name="intro_limit_body">Jeda aplikasi yang mengganggu saat waktu harianmu habis.</string>
+    <string name="intro_focus_title">Luangkan waktu untuk fokus</string>
+    <string name="intro_focus_body">Jadwalkan jam tenang untuk bekerja, belajar, atau beristirahat.</string>
+    <string name="intro_step_label">LANGKAH KECIL PERTAMA</string>
+    <string name="intro_assessment_title">Kebiasaanmu.</string>
+    <string name="intro_assessment_highlight">Awal barumu.</string>
+    <string name="intro_assessment_body">Beberapa pertanyaan singkat untuk memahami kebiasaan scrolling-mu dan menemukan keseimbangan.</string>
+    <string name="intro_habits_title">Pahami distraksi di sekitarmu</string>
+    <string name="intro_habits_body">Sadari apa yang membuatmu terus kembali menatap layar.</string>
+    <string name="intro_plan_title">Temukan titik awalmu</string>
+    <string name="intro_plan_body">Renungkan waktumu dan apa yang ingin kamu ubah.</string>
+</resources>

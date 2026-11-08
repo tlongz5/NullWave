@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">NullWave</string>
+    <string name="splash_tagline">Un peu moins d’écran.\nUn peu plus de vie.</string>
+    <string name="splash_loading">Préparation de votre espace de calme</string>
+    <string name="intro_skip">Passer</string>
+    <string name="intro_page">Page %1$d sur %2$d</string>
+    <string name="intro_continue">Continuer</string>
+    <string name="intro_start">Commencer</string>
+    <string name="intro_questions_eyebrow">FAISONS CONNAISSANCE</string>
+    <string name="intro_questions_title">Quelques brèves</string>
+    <string name="intro_questions_highlight">questions.</string>
+    <string name="intro_questions_body">Aidez-nous à comprendre vos habitudes pour vous permettre de trouver un meilleur équilibre.</string>
+    <string name="intro_footer">De petits changements. Plus de place pour vous.</string>
+    <string name="intro_assessment_footer">Environ 1 minute · À votre propre rythme</string>
+    <string name="intro_welcome_label">BIENVENUE DANS VOTRE ESPACE DE CALME</string>
+    <string name="intro_title">Moins d’écran.</string>
+    <string name="intro_highlight">Plus de vie.</string>
+    <string name="intro_body">Fixez des limites quotidiennes aux applications. Protégez votre concentration. Faites de la place à l’essentiel.</string>
+    <string name="intro_limit_title">Donnez une limite au défilement</string>
+    <string name="intro_limit_body">Mettez en pause les applications distrayantes lorsque votre temps quotidien est écoulé.</string>
+    <string name="intro_focus_title">Prenez le temps de vous concentrer</string>
+    <string name="intro_focus_body">Planifiez des heures calmes pour travailler, étudier ou vous reposer.</string>
+    <string name="intro_step_label">UN PETIT PREMIER PAS</string>
+    <string name="intro_assessment_title">Vos habitudes.</string>
+    <string name="intro_assessment_highlight">Votre nouveau départ.</string>
+    <string name="intro_assessment_body">Quelques questions rapides pour comprendre vos habitudes d’écran et trouver plus d’équilibre.</string>
+    <string name="intro_habits_title">Comprenez vos distractions</string>
+    <string name="intro_habits_body">Repérez ce qui vous ramène sans cesse vers votre écran.</string>
+    <string name="intro_plan_title">Trouvez votre point de départ</string>
+    <string name="intro_plan_body">Réfléchissez à votre temps et à ce que vous souhaitez changer.</string>
+</resources>

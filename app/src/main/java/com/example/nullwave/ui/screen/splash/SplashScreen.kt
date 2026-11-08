@@ -1,5 +1,7 @@
 package com.example.nullwave.ui.screen.splash
 
+import android.graphics.drawable.Animatable
+import android.widget.ImageView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,15 +41,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavController
-import com.airbnb.lottie.compose.LottieAnimation
-import com.airbnb.lottie.compose.LottieCompositionSpec
-import com.airbnb.lottie.compose.LottieConstants
-import com.airbnb.lottie.compose.animateLottieCompositionAsState
-import com.airbnb.lottie.compose.rememberLottieComposition
 import com.example.nullwave.R
 import com.example.nullwave.data.FocusProfileStore
 import com.example.nullwave.data.LanguagePreferenceStore
@@ -81,11 +79,6 @@ fun SplashScreen(navController: NavController, modifier: Modifier = Modifier) {
 
 @Composable
 internal fun SplashContent(onFinished: () -> Unit, modifier: Modifier = Modifier) {
-    val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.splash))
-    val animationProgress by animateLottieCompositionAsState(
-        composition = composition,
-        iterations = LottieConstants.IterateForever
-    )
     var loadingProgress by rememberSaveable { mutableFloatStateOf(0f) }
     var finished by rememberSaveable { mutableStateOf(false) }
     val currentOnFinished by rememberUpdatedState(onFinished)
@@ -119,10 +112,24 @@ internal fun SplashContent(onFinished: () -> Unit, modifier: Modifier = Modifier
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            LottieAnimation(
-                composition = composition,
-                progress = { animationProgress },
-                modifier = Modifier.widthIn(max = 380.dp).fillMaxWidth().aspectRatio(1f)
+            AndroidView(
+                factory = { ctx ->
+                    ImageView(ctx).apply {
+                        scaleType = ImageView.ScaleType.FIT_CENTER
+                        setImageResource(R.drawable.ic_splash)
+                        (drawable as? Animatable)?.start()
+                    }
+                },
+                update = { imageView ->
+                    val animatable = imageView.drawable as? Animatable
+                    if (animatable != null && !animatable.isRunning) {
+                        animatable.start()
+                    }
+                },
+                modifier = Modifier
+                    .widthIn(max = 380.dp)
+                    .fillMaxWidth()
+                    .aspectRatio(1f)
             )
             Spacer(Modifier.height(20.dp))
             SplashProgressBar(progress = loadingProgress)

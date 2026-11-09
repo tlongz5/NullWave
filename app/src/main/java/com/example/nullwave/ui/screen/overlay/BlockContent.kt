@@ -37,6 +37,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,7 +51,6 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
@@ -68,6 +69,10 @@ private val GlassLabel = Color(0xFF16181D)
 private val GlassSecondaryLabel = Color(0xFF16181D).copy(alpha = 0.66f)
 private val GlassAccent = Color(0xFFD9466B)
 private val GlassPrimaryTint = OnboardingColors.Navy.copy(alpha = 0.88f)
+
+// Translucent overlay: the live screen shows through, nothing is captured
+const val DefaultOutsideDim = 0.30f
+const val DefaultCardAlpha = 0.50f
 
 private val CardRadius = 36.dp
 private val ButtonHeight = 54.dp
@@ -96,9 +101,9 @@ fun ReelsBlockOverlay(
     onNegotiateQuota: () -> Unit,
     onDismiss: () -> Unit,
     onExitFinished: () -> Unit = {},
-    backdrop: GlassBackdrop? = null,
-    displayWidth: Int = 0,
-    displayHeight: Int = 0
+    outsideDim: Float = DefaultOutsideDim,
+    cardAlpha: Float = DefaultCardAlpha,
+    onProgressChanged: (Float) -> Unit = {}
 ) {
     val enterProgress = remember { Animatable(0f) }
     val mascotPop = remember { Animatable(0.6f) }
@@ -126,6 +131,11 @@ fun ReelsBlockOverlay(
         }
     }
 
+    val currentOnProgressChanged by rememberUpdatedState(onProgressChanged)
+    LaunchedEffect(Unit) {
+        snapshotFlow { enterProgress.value }.collect { currentOnProgressChanged(it.coerceIn(0f, 1f)) }
+    }
+
     val infinite = rememberInfiniteTransition(label = "BlockMascotLoop")
     val floatY by infinite.animateFloat(
         initialValue = -5f,
@@ -138,9 +148,6 @@ fun ReelsBlockOverlay(
     )
 
     val density = LocalDensity.current
-    val configuration = LocalConfiguration.current
-    val actualDisplayW = if (displayWidth > 0) displayWidth else with(density) { configuration.screenWidthDp.dp.roundToPx() }
-    val actualDisplayH = if (displayHeight > 0) displayHeight else with(density) { configuration.screenHeightDp.dp.roundToPx() }
 
     val progress = enterProgress.value.coerceIn(0f, 1f)
     val slidePx = with(density) { 28.dp.toPx() } * (1f - progress)
@@ -157,10 +164,9 @@ fun ReelsBlockOverlay(
 
     Box(modifier = Modifier.fillMaxSize()) {
         LiquidGlassBackdrop(
-            backdrop = backdrop,
-            displayWidth = actualDisplayW,
-            displayHeight = actualDisplayH,
             progress = progress,
+            outsideDim = outsideDim,
+            cardAlpha = cardAlpha,
             card = GlassShapeSpec.fromRect(cardRect, cardRadiusPx),
             button0 = GlassShapeSpec.fromRect(primaryRect, buttonRadiusPx, GlassPrimaryTint),
             button1 = GlassShapeSpec.fromRect(secondaryRect, buttonRadiusPx),
@@ -170,11 +176,11 @@ fun ReelsBlockOverlay(
         )
 
         if (glFallback) {
-            // Without OpenGL, just dim the screen behind a solid frosted card
+            // Without OpenGL, draw the same black dim with Compose
             Box(
                 Modifier
                     .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.28f * progress))
+                    .background(Color.Black.copy(alpha = outsideDim * progress))
             )
         }
 
@@ -217,10 +223,6 @@ fun ReelsBlockOverlay(
     }
 }
 
-/**
- * Mascot inside a round glass bubble (drawn by the shader) with a brand gradient ring,
- * like a story avatar, so it reads as "the NullWave character" rather than a loose sticker.
- */
 @Composable
 private fun MascotAvatar(
     progress: Float,

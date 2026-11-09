@@ -185,27 +185,15 @@ fun ReelsSetupScreen(navController: NavController, initial: ReelsGoalDraft?, onS
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(20.dp)) {
             FeatureHero(stringResource(R.string.wb_reels_eyebrow), stringResource(R.string.wb_reels_setup_hero), stringResource(R.string.wb_reels_setup_body), C.Coral)
             Column(Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                FeatureCard {
-                    Eyebrow(stringResource(R.string.wb_negotiate_title), C.Green)
-                    Text(
-                        stringResource(R.string.wb_negotiate_body, liveViewed, views),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = C.Muted
-                    )
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(5, 10, 15).forEach { bonus ->
-                            ChoicePill(
-                                label = stringResource(R.string.wb_negotiate_add_views, bonus),
-                                selected = false,
-                                onClick = {
-                                    val newTarget = (maxOf(views, liveViewed) + bonus).coerceAtMost(200)
-                                    views = newTarget
-                                    ReelsQuotaManager.updateLimit(newTarget)
-                                }
-                            )
-                        }
+                ReelsQuotaWheelSection(
+                    liveViewed = liveViewed,
+                    currentLimit = views,
+                    onBonusGranted = { bonus ->
+                        val newTarget = (maxOf(views, liveViewed) + bonus).coerceAtMost(500)
+                        views = newTarget
+                        ReelsQuotaManager.updateLimit(newTarget)
                     }
-                }
+                )
                 FeatureCard {
                     Eyebrow(stringResource(R.string.wb_platforms))
                     listOf(PreviewApps[1], PreviewApps[2], PreviewApps[0]).forEach { app ->

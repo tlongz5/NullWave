@@ -208,4 +208,26 @@
     <string name="wb_negotiate_add_views">+%1$d views</string>
     <string name="wb_block_overlay_usage">Short videos today</string>
     <string name="wb_block_overlay_count">%1$d / %2$d</string>
+    <string name="wb_wheel_eyebrow">LUCKY QUOTA WHEEL</string>
+    <string name="wb_wheel_max_badge">Up to +50 Reels</string>
+    <string name="wb_wheel_daily_spins_label">Daily wheel spins (1 Ad = 1 Spin)</string>
+    <string name="wb_wheel_daily_spins_value">%1$d / %2$d used · %3$d ready</string>
+    <string name="wb_wheel_watch_1ad_for_1spin">Watch 1 Ad for 1 Spin (%1$d/%2$d today)</string>
+    <string name="wb_wheel_cooldown_wait">Wait %1$ds for next ad…</string>
+    <string name="wb_wheel_use_spin_first">Spin the wheel below first!</string>
+    <string name="wb_wheel_daily_limit_reached">Daily limit reached (%1$d/%1$d spins)</string>
+    <string name="wb_wheel_loading_ad">Loading ad…</string>
+    <string name="wb_wheel_quick_test_grant">Quick test: +1 Spin (with 20s cooldown)</string>
+    <string name="wb_wheel_legend_jackpot">★ +50 Jackpot</string>
+    <string name="wb_wheel_legend_high">✦ +20..+35 Big Prize</string>
+    <string name="wb_wheel_legend_normal">+2..+15 Bonus</string>
+    <string name="wb_wheel_center_spin">SPIN</string>
+    <string name="wb_wheel_center_locked">WATCH AD</string>
+    <string name="wb_wheel_spin_btn">Spin Now (1 Spin Ready)</string>
+    <string name="wb_wheel_spinning">Spinning…</string>
+    <string name="wb_wheel_won_jackpot_title">JACKPOT! GRAND PRIZE!</string>
+    <string name="wb_wheel_won_big_title">Lucky Big Prize!</string>
+    <string name="wb_wheel_won_normal_title">Bonus Unlocked!</string>
+    <string name="wb_wheel_won_body">You won +%1$d extra Reel views for today!</string>
+    <string name="wb_wheel_next_ad_hint">Next ad unlocks in %1$ds</string>
 </resources>

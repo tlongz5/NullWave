@@ -206,4 +206,26 @@
     <string name="wb_negotiate_add_views">+%1$d lượt</string>
     <string name="wb_block_overlay_usage">Video ngắn hôm nay</string>
     <string name="wb_block_overlay_count">%1$d / %2$d</string>
+    <string name="wb_wheel_eyebrow">VÒNG QUAY MỞ THÊM LƯỢT XEM</string>
+    <string name="wb_wheel_max_badge">Tối đa +50 Reel</string>
+    <string name="wb_wheel_daily_spins_label">Lượt quay hôm nay (1 QC = 1 lượt)</string>
+    <string name="wb_wheel_daily_spins_value">Đã dùng %1$d / %2$d · Có sẵn: %3$d</string>
+    <string name="wb_wheel_watch_1ad_for_1spin">Xem 1 quảng cáo nhận 1 lượt quay (%1$d/%2$d)</string>
+    <string name="wb_wheel_cooldown_wait">Chờ %1$ds để bấm xem quảng cáo tiếp…</string>
+    <string name="wb_wheel_use_spin_first">Hãy quay lượt hiện có ở bên dưới trước!</string>
+    <string name="wb_wheel_daily_limit_reached">Đã hết lượt quay hôm nay (%1$d/%1$d lượt)</string>
+    <string name="wb_wheel_loading_ad">Đang tải quảng cáo…</string>
+    <string name="wb_wheel_quick_test_grant">Test nhanh: Mở 1 lượt quay (kèm chờ 20s)</string>
+    <string name="wb_wheel_legend_jackpot">★ +50 Giải Đặc Biệt</string>
+    <string name="wb_wheel_legend_high">✦ +20..+35 Giải Lớn</string>
+    <string name="wb_wheel_legend_normal">+2..+15 Lượt thường</string>
+    <string name="wb_wheel_center_spin">QUAY</string>
+    <string name="wb_wheel_center_locked">XEM QC</string>
+    <string name="wb_wheel_spin_btn">Quay ngay (Còn 1 lượt)</string>
+    <string name="wb_wheel_spinning">Đang quay…</string>
+    <string name="wb_wheel_won_jackpot_title">TRÚNG ĐỘC ĐẮC +50 REEL!</string>
+    <string name="wb_wheel_won_big_title">Quá may mắn! Trúng giải lớn!</string>
+    <string name="wb_wheel_won_normal_title">Nhận thêm lượt xem!</string>
+    <string name="wb_wheel_won_body">Chúc mừng! Bạn đã quay trúng +%1$d lượt xem Reel hôm nay.</string>
+    <string name="wb_wheel_next_ad_hint">Có thể xem quảng cáo tiếp theo sau %1$ds</string>
 </resources>

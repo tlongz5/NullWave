@@ -1,11 +1,9 @@
 package com.example.nullwave.ui.screen.overlay
 
 import android.content.Context
-import android.graphics.Bitmap
 import android.graphics.SurfaceTexture
 import android.opengl.EGL14
 import android.opengl.GLES20
-import android.opengl.GLUtils
 import android.util.Log
 import android.view.TextureView
 import androidx.compose.runtime.Composable
@@ -18,36 +16,6 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.example.nullwave.R
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
-
-/**
- * Screenshot of the screen behind the overlay, pre-blurred on the CPU by progressive halving.
- * [mid] (~1/4 res) is used for the lightly blurred outside area and the refracted glass rim,
- * [low] (~1/16 res) for the frosted glass body.
- */
-class GlassBackdrop private constructor(val mid: Bitmap, val low: Bitmap) {
-    companion object {
-        private const val MID_MAX_WIDTH = 280
-        private const val LOW_MAX_WIDTH = 72
-
-        fun from(source: Bitmap): GlassBackdrop? {
-            if (source.width <= 1 || source.height <= 1) return null
-            // Halving with bilinear filtering averages 2x2 blocks, which gives a smooth blur without aliasing
-            fun halveUntil(start: Bitmap, maxWidth: Int, keep: Bitmap): Bitmap {
-                var current = start
-                while (current.width > maxWidth && current.width > 2 && current.height > 2) {
-                    val next = Bitmap.createScaledBitmap(current, current.width / 2, current.height / 2, true)
-                    if (current !== keep && next !== current) current.recycle()
-                    current = next
-                }
-                return current
-            }
-            val midCandidate = halveUntil(source, MID_MAX_WIDTH, keep = source)
-            val mid = if (midCandidate === source) source.copy(Bitmap.Config.ARGB_8888, false) else midCandidate
-            val low = halveUntil(mid, LOW_MAX_WIDTH, keep = mid)
-            return GlassBackdrop(mid, low)
-        }
-    }
-}
 
 @Immutable
 data class GlassShapeSpec(
@@ -77,17 +45,17 @@ data class GlassShapeSpec(
 }
 
 /**
- * OpenGL ES 2.0 light "liquid glass" renderer for [ReelsBlockOverlay]:
- * blurred backdrop outside, one refractive glass card with two nested glass buttons,
- * and a round glass bubble behind the mascot.
- * Renders only when its inputs change (no continuous loop).
+ * OpenGL ES 2.0 translucent glass layer for [ReelsBlockOverlay].
+ * It never reads the screen: everything is drawn with partial alpha so the live screen
+ * behind the overlay window shows through (optionally blurred by the OS blur-behind).
+ * Draws a black dim outside, one glass card with two nested glass buttons, and a round
+ * glass bubble behind the mascot. Renders only when its inputs change.
  */
 @Composable
 internal fun LiquidGlassBackdrop(
-    backdrop: GlassBackdrop?,
-    displayWidth: Int,
-    displayHeight: Int,
     progress: Float,
+    outsideDim: Float,
+    cardAlpha: Float,
     card: GlassShapeSpec,
     button0: GlassShapeSpec,
     button1: GlassShapeSpec,
@@ -102,10 +70,9 @@ internal fun LiquidGlassBackdrop(
         update = { view ->
             view.updateState(
                 GlassFrame(
-                    backdrop = backdrop,
-                    displayWidth = displayWidth.toFloat(),
-                    displayHeight = displayHeight.toFloat(),
                     progress = progress,
+                    outsideDim = outsideDim,
+                    cardAlpha = cardAlpha,
                     card = card,
                     button0 = button0,
                     button1 = button1,
@@ -119,16 +86,13 @@ internal fun LiquidGlassBackdrop(
 }
 
 private data class GlassFrame(
-    val backdrop: GlassBackdrop?,
-    val displayWidth: Float,
-    val displayHeight: Float,
     val progress: Float,
+    val outsideDim: Float,
+    val cardAlpha: Float,
     val card: GlassShapeSpec,
     val button0: GlassShapeSpec,
     val button1: GlassShapeSpec,
-    val avatar: GlassShapeSpec,
-    val viewOffsetX: Float = 0f,
-    val viewOffsetY: Float = 0f
+    val avatar: GlassShapeSpec
 )
 
 private class LiquidGlassTextureView(
@@ -142,7 +106,6 @@ private class LiquidGlassTextureView(
         .use { it.readText() }
 
     private val density = context.resources.displayMetrics.density
-    private val screenLoc = IntArray(2)
     private var renderer: LiquidGlassThread? = null
     private var released = false
     private var frame: GlassFrame? = null
@@ -155,10 +118,8 @@ private class LiquidGlassTextureView(
 
     fun updateState(newFrame: GlassFrame) {
         if (released) return
-        getLocationOnScreen(screenLoc)
-        val positioned = newFrame.copy(viewOffsetX = screenLoc[0].toFloat(), viewOffsetY = screenLoc[1].toFloat())
-        frame = positioned
-        renderer?.submit(positioned)
+        frame = newFrame
+        renderer?.submit(newFrame)
     }
 
     fun release() {
@@ -172,10 +133,7 @@ private class LiquidGlassTextureView(
         renderer = LiquidGlassThread(surface, width, height, density, fragmentShaderSource) {
             post { if (!released) onFailure() }
         }.also { thread ->
-            frame?.let { current ->
-                getLocationOnScreen(screenLoc)
-                thread.submit(current.copy(viewOffsetX = screenLoc[0].toFloat(), viewOffsetY = screenLoc[1].toFloat()))
-            }
+            frame?.let(thread::submit)
             thread.start()
         }
     }
@@ -197,8 +155,8 @@ private class LiquidGlassTextureView(
 
 private class LiquidGlassThread(
     private val texture: SurfaceTexture,
-    @Volatile private var viewWidth: Int,
-    @Volatile private var viewHeight: Int,
+    private var viewWidth: Int,
+    private var viewHeight: Int,
     private val density: Float,
     private val fragmentShader: String,
     private val onFailure: () -> Unit
@@ -238,7 +196,6 @@ private class LiquidGlassThread(
         var context = EGL14.EGL_NO_CONTEXT
         var surface = EGL14.EGL_NO_SURFACE
         var program = 0
-        val textures = IntArray(2)
 
         try {
             display = EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY)
@@ -286,27 +243,13 @@ private class LiquidGlassThread(
             GLES20.glEnableVertexAttribArray(aPosition)
             GLES20.glVertexAttribPointer(aPosition, 2, GLES20.GL_FLOAT, false, 0, vertices)
 
-            GLES20.glGenTextures(2, textures, 0)
-            for (id in textures) {
-                GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, id)
-                GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR)
-                GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR)
-                GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE)
-                GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE)
-            }
-
             fun loc(name: String) = GLES20.glGetUniformLocation(program, name)
             val uResolution = loc("uResolution")
             val uViewSize = loc("uViewSize")
-            val uViewOffset = loc("uViewOffset")
-            val uDisplaySize = loc("uDisplaySize")
             val uDensity = loc("uDensity")
             val uProgress = loc("uProgress")
-            val uHasBackdrop = loc("uHasBackdrop")
-            val uTexMid = loc("uTexMid")
-            val uTexLow = loc("uTexLow")
-            val uMidTexel = loc("uMidTexel")
-            val uLowTexel = loc("uLowTexel")
+            val uOutsideDim = loc("uOutsideDim")
+            val uCardAlpha = loc("uCardAlpha")
             val uCard = loc("uCard")
             val uCardRadius = loc("uCardRadius")
             val uBtn0 = loc("uBtn0")
@@ -317,12 +260,6 @@ private class LiquidGlassThread(
             val uBtn1Tint = loc("uBtn1Tint")
             val uAvatar = loc("uAvatar")
             val uAvatarTint = loc("uAvatarTint")
-
-            GLES20.glUniform1i(uTexMid, 0)
-            GLES20.glUniform1i(uTexLow, 1)
-
-            var uploadedBackdrop: GlassBackdrop? = null
-            var hasBackdrop = false
 
             while (true) {
                 var nextFrame: GlassFrame? = null
@@ -339,23 +276,7 @@ private class LiquidGlassThread(
                 }
                 val frame = nextFrame ?: break
 
-                if (frame.backdrop !== uploadedBackdrop) {
-                    uploadedBackdrop = frame.backdrop
-                    val bd = frame.backdrop
-                    hasBackdrop = bd != null && !bd.mid.isRecycled && !bd.low.isRecycled
-                    if (bd != null && hasBackdrop) {
-                        GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
-                        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, textures[0])
-                        GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bd.mid, 0)
-                        GLES20.glActiveTexture(GLES20.GL_TEXTURE1)
-                        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, textures[1])
-                        GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bd.low, 0)
-                        GLES20.glUniform2f(uMidTexel, 1f / bd.mid.width, 1f / bd.mid.height)
-                        GLES20.glUniform2f(uLowTexel, 1f / bd.low.width, 1f / bd.low.height)
-                    }
-                }
-
-                // Render at up to 1080px on the longest edge; the glass is mostly low-frequency
+                // Render at up to 1080px on the longest edge; the layer is mostly smooth gradients
                 val scale = minOf(1f, 1080f / maxOf(vw, vh).toFloat())
                 val renderW = (vw * scale).toInt().coerceAtLeast(1)
                 val renderH = (vh * scale).toInt().coerceAtLeast(1)
@@ -364,18 +285,12 @@ private class LiquidGlassThread(
                 GLES20.glClearColor(0f, 0f, 0f, 0f)
                 GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
 
-                GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
-                GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, textures[0])
-                GLES20.glActiveTexture(GLES20.GL_TEXTURE1)
-                GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, textures[1])
-
                 GLES20.glUniform2f(uResolution, renderW.toFloat(), renderH.toFloat())
                 GLES20.glUniform2f(uViewSize, vw.toFloat(), vh.toFloat())
-                GLES20.glUniform2f(uViewOffset, frame.viewOffsetX, frame.viewOffsetY)
-                GLES20.glUniform2f(uDisplaySize, frame.displayWidth, frame.displayHeight)
                 GLES20.glUniform1f(uDensity, density)
                 GLES20.glUniform1f(uProgress, frame.progress.coerceIn(0f, 1f))
-                GLES20.glUniform1i(uHasBackdrop, if (hasBackdrop) 1 else 0)
+                GLES20.glUniform1f(uOutsideDim, frame.outsideDim.coerceIn(0f, 1f))
+                GLES20.glUniform1f(uCardAlpha, frame.cardAlpha.coerceIn(0f, 1f))
 
                 setShape(uCard, uCardRadius, null, frame.card)
                 setShape(uBtn0, uBtn0Radius, uBtn0Tint, frame.button0)
@@ -389,13 +304,12 @@ private class LiquidGlassThread(
             }
         } catch (e: RuntimeException) {
             if (alive) {
-                Log.w("LiquidGlassGL", "OpenGL liquid glass unavailable, using Compose fallback", e)
+                Log.w("LiquidGlassGL", "OpenGL glass unavailable, using Compose fallback", e)
                 onFailure()
             }
         } catch (_: InterruptedException) {
         } finally {
             if (display != EGL14.EGL_NO_DISPLAY) {
-                if (textures[0] != 0) GLES20.glDeleteTextures(2, textures, 0)
                 if (program != 0) GLES20.glDeleteProgram(program)
                 EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT)
                 if (surface != EGL14.EGL_NO_SURFACE) EGL14.eglDestroySurface(display, surface)

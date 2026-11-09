@@ -4,6 +4,9 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Typeface
 import android.graphics.drawable.Animatable
+import android.graphics.drawable.Animatable2
+import android.graphics.drawable.AnimatedImageDrawable
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Handler
@@ -12,6 +15,7 @@ import android.os.SystemClock
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
+import android.view.ViewConfiguration
 import android.view.ViewOutlineProvider
 import android.view.animation.DecelerateInterpolator
 import android.view.animation.LinearInterpolator
@@ -19,6 +23,7 @@ import android.view.animation.OvershootInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import com.example.nullwave.R
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -33,6 +38,9 @@ private const val EXIT_DURATION_MS = 240L
 private const val BOUNCE_DURATION_MS = 260L
 private const val FRAME_DELAY_MS = 16L
 
+// Exact duration of ic_surprise.webp (30 frames = 2490ms) + small post-anim settle guard
+private const val SURPRISE_ANIM_DURATION_MS = 2490L
+private const val SURPRISE_COOLDOWN_AFTER_END_MS = 180L
 
 @SuppressLint("ViewConstructor")
 class ReelsCounterOverlayView(
@@ -45,6 +53,15 @@ class ReelsCounterOverlayView(
     private val enterInterpolator = DecelerateInterpolator(1.8f)
     private val exitInterpolator = LinearInterpolator()
     private val bounceInterpolator = OvershootInterpolator(2.2f)
+    private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
+
+    // Pre-cached drawables to prevent repeated decoding/lag on main thread when user taps
+    private val normalDrawable: Drawable? = ContextCompat.getDrawable(context, R.drawable.ic_reel_screen)
+    private val surpriseDrawable: Drawable? = ContextCompat.getDrawable(context, R.drawable.ic_surprise)?.apply {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && this is AnimatedImageDrawable) {
+            repeatCount = 0 // Play once per tap
+        }
+    }
 
     private val badgeBackground = GradientDrawable().apply {
         shape = GradientDrawable.RECTANGLE
@@ -66,8 +83,30 @@ class ReelsCounterOverlayView(
     private var bounceStartTimeMs = 0L
     private var isAnimatingBounce = false
 
+    // Surprise animation lock: blocks any new tap interaction until ic_surprise finishes playing
+    private var isPlayingSurpriseAnim = false
+
+    private var downRawY = 0f
     private var lastTouchRawY = 0f
     private var isDragging = false
+
+    private val finishSurpriseRunnable = Runnable {
+        completeSurpriseAnimation()
+    }
+
+    private val unlockSurpriseInteractionRunnable = Runnable {
+        isPlayingSurpriseAnim = false
+    }
+
+    private val surpriseAnimCallback = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        object : Animatable2.AnimationCallback() {
+            override fun onAnimationEnd(drawable: Drawable?) {
+                uiHandler.post { completeSurpriseAnimation() }
+            }
+        }
+    } else {
+        null
+    }
 
     private val visibilityTickRunnable = object : Runnable {
         override fun run() {
@@ -121,9 +160,16 @@ class ReelsCounterOverlayView(
         val containerWidth = dp(78f)
         val containerHeight = dp(86f)
 
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
+            surpriseDrawable is Animatable2 &&
+            surpriseAnimCallback != null
+        ) {
+            surpriseDrawable.registerAnimationCallback(surpriseAnimCallback)
+        }
+
         mascotView = ImageView(context).apply {
             scaleType = ImageView.ScaleType.FIT_CENTER
-            setImageResource(R.drawable.ic_reel_screen)
+            setImageDrawable(normalDrawable)
             translationX = dpF(4f)
             (drawable as? Animatable)?.start()
         }
@@ -210,8 +256,55 @@ class ReelsCounterOverlayView(
     fun cleanup() {
         isAnimatingVisibility = false
         isAnimatingBounce = false
+        isPlayingSurpriseAnim = false
         uiHandler.removeCallbacksAndMessages(null)
-        (mascotView.drawable as? Animatable)?.stop()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
+            surpriseDrawable is Animatable2 &&
+            surpriseAnimCallback != null
+        ) {
+            surpriseDrawable.unregisterAnimationCallback(surpriseAnimCallback)
+        }
+        (normalDrawable as? Animatable)?.stop()
+        (surpriseDrawable as? Animatable)?.stop()
+    }
+
+    /**
+     * Plays ic_surprise.webp once and ignores all subsequent taps until the animation finishes
+     * and returns to ic_reel_screen.webp.
+     */
+    private fun triggerSurpriseAnimation() {
+        if (isPlayingSurpriseAnim || isAnimatingVisibility || surpriseDrawable == null) {
+            return
+        }
+        isPlayingSurpriseAnim = true
+        uiHandler.removeCallbacks(finishSurpriseRunnable)
+        uiHandler.removeCallbacks(unlockSurpriseInteractionRunnable)
+
+        (normalDrawable as? Animatable)?.stop()
+        (surpriseDrawable as? Animatable)?.stop()
+
+        mascotView.setImageDrawable(surpriseDrawable)
+        (surpriseDrawable as? Animatable)?.start()
+        wakeUpChoreographer()
+
+        // Deterministic completion after the 30-frame WebP finishes (2490ms)
+        uiHandler.postDelayed(finishSurpriseRunnable, SURPRISE_ANIM_DURATION_MS)
+    }
+
+    private fun completeSurpriseAnimation() {
+        if (!isPlayingSurpriseAnim) return
+        uiHandler.removeCallbacks(finishSurpriseRunnable)
+
+        (surpriseDrawable as? Animatable)?.stop()
+        if (normalDrawable != null && mascotView.drawable !== normalDrawable) {
+            mascotView.setImageDrawable(normalDrawable)
+        }
+        (normalDrawable as? Animatable)?.start()
+        wakeUpChoreographer()
+
+        // Unlock tap interaction only after animation has fully finished and settled
+        uiHandler.removeCallbacks(unlockSurpriseInteractionRunnable)
+        uiHandler.postDelayed(unlockSurpriseInteractionRunnable, SURPRISE_COOLDOWN_AFTER_END_MS)
     }
 
     private fun startVisibilityAnimation(target: Float, durationMs: Long) {
@@ -256,20 +349,32 @@ class ReelsCounterOverlayView(
     override fun onTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                downRawY = event.rawY
                 lastTouchRawY = event.rawY
                 isDragging = false
                 return true
             }
             MotionEvent.ACTION_MOVE -> {
-                val deltaY = event.rawY - lastTouchRawY
-                if (abs(deltaY) > 0.5f) {
+                val totalDeltaY = abs(event.rawY - downRawY)
+                val stepDeltaY = event.rawY - lastTouchRawY
+                if (isDragging || totalDeltaY > touchSlop) {
                     isDragging = true
-                    lastTouchRawY = event.rawY
-                    onDragVertical(deltaY)
+                    if (abs(stepDeltaY) > 0.5f) {
+                        lastTouchRawY = event.rawY
+                        onDragVertical(stepDeltaY)
+                    }
                 }
                 return true
             }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+            MotionEvent.ACTION_UP -> {
+                if (!isDragging) {
+                    // User tapped the counter view: play ic_surprise if not already locked in animation
+                    triggerSurpriseAnimation()
+                }
+                isDragging = false
+                return true
+            }
+            MotionEvent.ACTION_CANCEL -> {
                 isDragging = false
                 return true
             }

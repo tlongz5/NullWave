@@ -55,6 +55,7 @@ fun LimitsScreen(navController: NavController, drafts: WellbeingDrafts, initialR
                 if (reels) {
                     val goal = drafts.reels ?: ReelsGoalDraft()
                     val sampleViews = minOf(12, goal.views)
+                    ReelsStreakQuickCard(lostStreakDays = 7, longestStreakDays = 9)
                     FeatureCard {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Eyebrow(stringResource(R.string.wb_your_daily_budget), C.Coral)

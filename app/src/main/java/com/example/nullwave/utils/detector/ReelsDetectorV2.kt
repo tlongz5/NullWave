@@ -46,9 +46,12 @@ class ReelsDetectorV2(
     fun scan(
         root: AccessibilityNodeInfo,
         scrollSource: AccessibilityNodeInfo?,
-        musicActive: () -> Boolean
+        musicActive: () -> Boolean,
+        pkg: String = root.packageName?.toString().orEmpty()
     ): ReelsScanResult {
         val startNs = SystemClock.elapsedRealtimeNanos()
+        // tiktok only rule
+        val isTikTok = pkg in TIKTOK_PACKAGES
         val w = screenWidth.toFloat()
         val h = screenHeight.toFloat()
         fun elapsed() = (SystemClock.elapsedRealtimeNanos() - startNs) / 1_000_000
@@ -187,6 +190,11 @@ class ReelsDetectorV2(
         when {
             anchorIdxs.isNotEmpty() -> { isReels = true; reason = "known_container" }
             pager != null && hasActionColumn -> { isReels = true; reason = "pager+action_column" }
+            // TikTok without the right-side action column = detail/article page, not the swipe feed.
+            isTikTok && !hasActionColumn -> {
+                isReels = false
+                reason = "tiktok_no_action_column(pager=${pager != null},row=$hasActionRow,video=$hasLargeVideo)"
+            }
             pager != null && hasLargeVideo -> { isReels = true; reason = "pager+video_surface" }
             pager != null && pagerIsFullPage && hasActionRow -> {
                 isReels = true; reason = "fullpage_pager+action_row"
@@ -659,6 +667,14 @@ class ReelsDetectorV2(
     }
 
     private companion object {
+        val TIKTOK_PACKAGES = setOf(
+            "com.ss.android.ugc.trill",
+            "com.zhiliaoapp.musically",
+            "com.zhiliaoapp.musically.go",
+            "com.ss.android.ugc.aweme",
+            "com.ss.android.ugc.aweme.lite"
+        )
+
         val ACTION_UP_ID = AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_UP.id
         val ACTION_DOWN_ID = AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_DOWN.id
         val ACTION_LEFT_ID = AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_LEFT.id

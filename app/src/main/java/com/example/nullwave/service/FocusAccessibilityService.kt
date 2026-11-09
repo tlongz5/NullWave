@@ -202,7 +202,7 @@ class FocusAccessibilityService : AccessibilityService(), SavedStateRegistryOwne
                 return
             }
 
-            if (reelsViewed >= reelsLimit) {
+            if (reelsViewed > reelsLimit) {
                 Log.d(REELS_LOG_TAG, "[S6] LIMIT_REACHED: viewed=$reelsViewed limit=$reelsLimit -> blocking $pkg")
                 blockShortVideo(pkg)
             } else {

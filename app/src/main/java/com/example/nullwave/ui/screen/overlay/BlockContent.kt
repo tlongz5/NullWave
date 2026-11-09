@@ -366,7 +366,8 @@ private fun GlassCardContent(
 
 @Composable
 private fun UsageMeter(viewed: Int, limit: Int) {
-    val fraction = if (limit <= 0) 1f else (viewed.toFloat() / limit).coerceIn(0f, 1f)
+    val displayViewed = if (limit > 0) minOf(viewed, limit) else viewed
+    val fraction = if (limit <= 0) 1f else (displayViewed.toFloat() / limit).coerceIn(0f, 1f)
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -379,7 +380,7 @@ private fun UsageMeter(viewed: Int, limit: Int) {
                 color = GlassSecondaryLabel
             )
             Text(
-                text = stringResource(R.string.wb_block_overlay_count, viewed, limit),
+                text = stringResource(R.string.wb_block_overlay_count, displayViewed, limit),
                 style = MaterialTheme.typography.labelMedium,
                 color = GlassLabel,
                 fontWeight = FontWeight.Bold

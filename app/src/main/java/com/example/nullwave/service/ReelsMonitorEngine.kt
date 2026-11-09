@@ -190,7 +190,7 @@ class ReelsMonitorEngine(
             }
 
             source = scrollEvent?.source
-            val result = detector.scan(root, source, musicActiveProvider)
+            val result = detector.scan(root, source, musicActiveProvider, pkg)
             val now = SystemClock.elapsedRealtime()
             if (result.isPagerScroll && scrollEvent != null) {
                 policy.onPagerSwipe(pkg, now)

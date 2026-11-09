@@ -212,4 +212,30 @@
     <string name="wb_negotiate_add_views">+%1$d просмотров</string>
     <string name="wb_block_overlay_usage">Короткие видео сегодня</string>
     <string name="wb_block_overlay_count">%1$d / %2$d</string>
+    <string name="wb_wheel_eyebrow">КОЛЕСО УДАЧИ</string>
+    <string name="wb_wheel_max_badge">До +50 видео</string>
+    <string name="wb_wheel_daily_spins_label">Вращения в день (1 реклама = 1 попытка)</string>
+    <string name="wb_wheel_daily_spins_value">Использовано %1$d / %2$d · Готово: %3$d</string>
+    <string name="wb_wheel_watch_1ad_for_1spin">Смотреть рекламу за 1 попытку (%1$d/%2$d)</string>
+    <string name="wb_wheel_cooldown_wait">Подождите %1$d с до следующей рекламы…</string>
+    <string name="wb_wheel_use_spin_first">Сначала используйте вращение ниже!</string>
+    <string name="wb_wheel_daily_limit_reached">Дневной лимит исчерпан (%1$d/%1$d попыток)</string>
+    <string name="wb_wheel_loading_ad">Загрузка рекламы…</string>
+    <string name="wb_wheel_quick_test_grant">Быстрый тест: +1 попытка (ожидание 20 с)</string>
+    <string name="wb_wheel_legend_jackpot">★ +50 Джекпот</string>
+    <string name="wb_wheel_legend_high">✦ +20..+35 Суперприз</string>
+    <string name="wb_wheel_legend_normal">+2..+15 Бонус</string>
+    <string name="wb_wheel_center_spin">КРУТИТЬ</string>
+    <string name="wb_wheel_center_locked">РЕКЛАМА</string>
+    <string name="wb_wheel_spin_btn">Крутить сейчас (1 попытка)</string>
+    <string name="wb_wheel_spinning">Вращение…</string>
+    <string name="wb_wheel_won_jackpot_title">ДЖЕКПОТ! ГЛАВНЫЙ ПРИЗ!</string>
+    <string name="wb_wheel_won_big_title">Поздравляем! Большой выигрыш!</string>
+    <string name="wb_wheel_won_normal_title">Бонус разблокирован!</string>
+    <string name="wb_wheel_won_body">Вы получили +%1$d дополнительных просмотров на сегодня!</string>
+    <string name="wb_wheel_next_ad_hint">Следующая реклама доступна через %1$d с</string>
+    <string name="wb_streak_lost_badge_title">Серия прервана</string>
+    <string name="wb_streak_restore_ad_cta">Восстановить</string>
+    <string name="wb_streak_restored_success">✓ Серия в %1$d дней восстановлена</string>
+    <string name="wb_streak_simulate_loss">Повторить симуляцию сброса</string>
 </resources>

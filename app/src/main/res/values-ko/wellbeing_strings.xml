@@ -208,4 +208,30 @@
     <string name="wb_negotiate_add_views">+%1$d회</string>
     <string name="wb_block_overlay_usage">오늘 본 숏폼 영상</string>
     <string name="wb_block_overlay_count">%1$d / %2$d</string>
+    <string name="wb_wheel_eyebrow">행운의 추가 룰렛</string>
+    <string name="wb_wheel_max_badge">최대 +50회</string>
+    <string name="wb_wheel_daily_spins_label">오늘의 룰렛 (광고 1회 = 룰렛 1회)</string>
+    <string name="wb_wheel_daily_spins_value">%1$d / %2$d회 사용 · %3$d회 가능</string>
+    <string name="wb_wheel_watch_1ad_for_1spin">광고 1개 보고 룰렛 돌리기 (%1$d/%2$d)</string>
+    <string name="wb_wheel_cooldown_wait">다음 광고까지 %1$d초 남음…</string>
+    <string name="wb_wheel_use_spin_first">아래 룰렛을 먼저 돌려주세요!</string>
+    <string name="wb_wheel_daily_limit_reached">오늘 가능한 횟수를 모두 사용했습니다 (%1$d/%1$d회)</string>
+    <string name="wb_wheel_loading_ad">광고 불러오는 중…</string>
+    <string name="wb_wheel_quick_test_grant">빠른 테스트: +1회 (20초 대기)</string>
+    <string name="wb_wheel_legend_jackpot">★ +50 잭팟 대박</string>
+    <string name="wb_wheel_legend_high">✦ +20..+35 대박 당첨</string>
+    <string name="wb_wheel_legend_normal">+2..+15 보너스</string>
+    <string name="wb_wheel_center_spin">돌리기</string>
+    <string name="wb_wheel_center_locked">광고 시청</string>
+    <string name="wb_wheel_spin_btn">지금 돌리기 (1회 가능)</string>
+    <string name="wb_wheel_spinning">회전 중…</string>
+    <string name="wb_wheel_won_jackpot_title">잭팟! 특별 당첨!</string>
+    <string name="wb_wheel_won_big_title">축하합니다! 대박 당첨!</string>
+    <string name="wb_wheel_won_normal_title">추가 횟수 획득!</string>
+    <string name="wb_wheel_won_body">오늘 숏폼 영상을 +%1$d회 더 시청할 수 있습니다!</string>
+    <string name="wb_wheel_next_ad_hint">%1$d초 후 다음 광고 시청 가능</string>
+    <string name="wb_streak_lost_badge_title">스트릭 끊김</string>
+    <string name="wb_streak_restore_ad_cta">복구</string>
+    <string name="wb_streak_restored_success">✓ %1$d일 연속 스트릭이 복구되었습니다</string>
+    <string name="wb_streak_simulate_loss">스트릭 끊김 다시 테스트</string>
 </resources>

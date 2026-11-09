@@ -208,4 +208,30 @@
     <string name="wb_negotiate_add_views">+%1$d tayangan</string>
     <string name="wb_block_overlay_usage">Video pendek hari ini</string>
     <string name="wb_block_overlay_count">%1$d / %2$d</string>
+    <string name="wb_wheel_eyebrow">RODA KEBERUNTUNGAN</string>
+    <string name="wb_wheel_max_badge">Hingga +50 Reel</string>
+    <string name="wb_wheel_daily_spins_label">Putaran harian (1 Iklan = 1 Putaran)</string>
+    <string name="wb_wheel_daily_spins_value">%1$d / %2$d terpakai · %3$d siap</string>
+    <string name="wb_wheel_watch_1ad_for_1spin">Tonton 1 iklan untuk 1 putaran (%1$d/%2$d)</string>
+    <string name="wb_wheel_cooldown_wait">Tunggu %1$d dtk untuk iklan berikutnya…</string>
+    <string name="wb_wheel_use_spin_first">Putar roda di bawah terlebih dahulu!</string>
+    <string name="wb_wheel_daily_limit_reached">Batas harian tercapai (%1$d/%1$d putaran)</string>
+    <string name="wb_wheel_loading_ad">Memuat iklan…</string>
+    <string name="wb_wheel_quick_test_grant">Uji cepat: +1 Putaran (jeda 20 dtk)</string>
+    <string name="wb_wheel_legend_jackpot">★ +50 Jackpot Utama</string>
+    <string name="wb_wheel_legend_high">✦ +20..+35 Hadiah Besar</string>
+    <string name="wb_wheel_legend_normal">+2..+15 Bonus</string>
+    <string name="wb_wheel_center_spin">PUTAR</string>
+    <string name="wb_wheel_center_locked">LIHAT IKLAN</string>
+    <string name="wb_wheel_spin_btn">Putar Sekarang (1 Putaran Siap)</string>
+    <string name="wb_wheel_spinning">Memutar…</string>
+    <string name="wb_wheel_won_jackpot_title">JACKPOT! HADIAH UTAMA!</string>
+    <string name="wb_wheel_won_big_title">Selamat! Hadiah Besar!</string>
+    <string name="wb_wheel_won_normal_title">Bonus Terbuka!</string>
+    <string name="wb_wheel_won_body">Kamu mendapatkan +%1$d tayangan video pendek ekstra hari ini!</string>
+    <string name="wb_wheel_next_ad_hint">Iklan berikutnya terbuka dalam %1$d dtk</string>
+    <string name="wb_streak_lost_badge_title">Streak terputus</string>
+    <string name="wb_streak_restore_ad_cta">Pulihkan</string>
+    <string name="wb_streak_restored_success">✓ Streak %1$d hari berhasil dipulihkan</string>
+    <string name="wb_streak_simulate_loss">Simulasi kehilangan streak lagi</string>
 </resources>

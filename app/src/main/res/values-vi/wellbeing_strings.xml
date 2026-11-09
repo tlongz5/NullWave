@@ -228,4 +228,8 @@
     <string name="wb_wheel_won_normal_title">Nhận thêm lượt xem!</string>
     <string name="wb_wheel_won_body">Chúc mừng! Bạn đã quay trúng +%1$d lượt xem Reel hôm nay.</string>
     <string name="wb_wheel_next_ad_hint">Có thể xem quảng cáo tiếp theo sau %1$ds</string>
+    <string name="wb_streak_lost_badge_title">Mất chuỗi</string>
+    <string name="wb_streak_restore_ad_cta">Khôi phục</string>
+    <string name="wb_streak_restored_success">✓ Đã khôi phục chuỗi %1$d ngày</string>
+    <string name="wb_streak_simulate_loss">Test mất chuỗi lại</string>
 </resources>

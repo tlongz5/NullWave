@@ -230,4 +230,8 @@
     <string name="wb_wheel_won_normal_title">Bonus Unlocked!</string>
     <string name="wb_wheel_won_body">You won +%1$d extra Reel views for today!</string>
     <string name="wb_wheel_next_ad_hint">Next ad unlocks in %1$ds</string>
+    <string name="wb_streak_lost_badge_title">Lost streak</string>
+    <string name="wb_streak_restore_ad_cta">Restore</string>
+    <string name="wb_streak_restored_success">✓ %1$d-day streak restored</string>
+    <string name="wb_streak_simulate_loss">Simulate loss again</string>
 </resources>

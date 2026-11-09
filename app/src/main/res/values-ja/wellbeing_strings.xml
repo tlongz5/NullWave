@@ -208,4 +208,30 @@
     <string name="wb_negotiate_add_views">+%1$d 本</string>
     <string name="wb_block_overlay_usage">今日のショート動画</string>
     <string name="wb_block_overlay_count">%1$d / %2$d</string>
+    <string name="wb_wheel_eyebrow">ルーレットで追加</string>
+    <string name="wb_wheel_max_badge">最大 +50 本</string>
+    <string name="wb_wheel_daily_spins_label">今日のルーレット (広告1回 = 1回分)</string>
+    <string name="wb_wheel_daily_spins_value">%1$d / %2$d 回使用 · %3$d 回可能</string>
+    <string name="wb_wheel_watch_1ad_for_1spin">広告を1本見てルーレットを回す (%1$d/%2$d)</string>
+    <string name="wb_wheel_cooldown_wait">次の広告まであと %1$d 秒…</string>
+    <string name="wb_wheel_use_spin_first">まず下のルーレットを回してください！</string>
+    <string name="wb_wheel_daily_limit_reached">本日の上限に達しました (%1$d/%1$d 回)</string>
+    <string name="wb_wheel_loading_ad">広告を読み込み中…</string>
+    <string name="wb_wheel_quick_test_grant">クイックテスト: +1 回分 (20秒待機)</string>
+    <string name="wb_wheel_legend_jackpot">★ +50 特賞ジャックポット</string>
+    <string name="wb_wheel_legend_high">✦ +20..+35 大当たり</string>
+    <string name="wb_wheel_legend_normal">+2..+15 ボーナス</string>
+    <string name="wb_wheel_center_spin">回す</string>
+    <string name="wb_wheel_center_locked">広告を見る</string>
+    <string name="wb_wheel_spin_btn">今すぐ回す (残り 1 回)</string>
+    <string name="wb_wheel_spinning">回転中…</string>
+    <string name="wb_wheel_won_jackpot_title">特賞ジャックポット大当たり！</string>
+    <string name="wb_wheel_won_big_title">おめでとう！大当たり！</string>
+    <string name="wb_wheel_won_normal_title">追加視聴を獲得！</string>
+    <string name="wb_wheel_won_body">本日のショート動画が +%1$d 本追加されました！</string>
+    <string name="wb_wheel_next_ad_hint">あと %1$d 秒で次の広告を見られます</string>
+    <string name="wb_streak_lost_badge_title">ストリーク途切れ</string>
+    <string name="wb_streak_restore_ad_cta">復元</string>
+    <string name="wb_streak_restored_success">✓ %1$d 日連続ストリークを復元しました</string>
+    <string name="wb_streak_simulate_loss">ストリーク途切れを再テスト</string>
 </resources>

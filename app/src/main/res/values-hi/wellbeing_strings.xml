@@ -208,4 +208,30 @@
     <string name="wb_negotiate_add_views">+%1$d व्यूज़</string>
     <string name="wb_block_overlay_usage">आज के शॉर्ट वीडियो</string>
     <string name="wb_block_overlay_count">%1$d / %2$d</string>
+    <string name="wb_wheel_eyebrow">भाग्य चक्र</string>
+    <string name="wb_wheel_max_badge">+50 रील्स तक</string>
+    <string name="wb_wheel_daily_spins_label">दैनिक स्पिन (1 विज्ञापन = 1 स्पिन)</string>
+    <string name="wb_wheel_daily_spins_value">%1$d / %2$d उपयोग · %3$d तैयार</string>
+    <string name="wb_wheel_watch_1ad_for_1spin">1 स्पिन के लिए 1 विज्ञापन देखें (आज %1$d/%2$d)</string>
+    <string name="wb_wheel_cooldown_wait">अगले विज्ञापन के लिए %1$d सेकंड प्रतीक्षा करें…</string>
+    <string name="wb_wheel_use_spin_first">पहले नीचे दिया गया चक्र घुमाएं!</string>
+    <string name="wb_wheel_daily_limit_reached">दैनिक सीमा समाप्त (%1$d/%1$d स्पिन)</string>
+    <string name="wb_wheel_loading_ad">विज्ञापन लोड हो रहा है…</string>
+    <string name="wb_wheel_quick_test_grant">त्वरित परीक्षण: +1 स्पिन (20 सेकंड प्रतीक्षा)</string>
+    <string name="wb_wheel_legend_jackpot">★ +50 जैकपॉट</string>
+    <string name="wb_wheel_legend_high">✦ +20..+35 बड़ा इनाम</string>
+    <string name="wb_wheel_legend_normal">+2..+15 बोनस</string>
+    <string name="wb_wheel_center_spin">घुमाएं</string>
+    <string name="wb_wheel_center_locked">विज्ञापन देखें</string>
+    <string name="wb_wheel_spin_btn">अभी घुमाएं (1 स्पिन तैयार)</string>
+    <string name="wb_wheel_spinning">घूम रहा है…</string>
+    <string name="wb_wheel_won_jackpot_title">जैकपॉट! महा इनाम!</string>
+    <string name="wb_wheel_won_big_title">बधाई! बड़ा इनाम मिला!</string>
+    <string name="wb_wheel_won_normal_title">बोनस खुला!</string>
+    <string name="wb_wheel_won_body">आपको आज के लिए +%1$d अतिरिक्त रील व्यूज मिले हैं!</string>
+    <string name="wb_wheel_next_ad_hint">अगला विज्ञापन %1$d सेकंड में उपलब्ध होगा</string>
+    <string name="wb_streak_lost_badge_title">सिलसिला टूटा</string>
+    <string name="wb_streak_restore_ad_cta">बहाल करें</string>
+    <string name="wb_streak_restored_success">✓ %1$d-दिनों का सिलसिला बहाल किया गया</string>
+    <string name="wb_streak_simulate_loss">फिर से सिलसिला टूटना जांचें</string>
 </resources>

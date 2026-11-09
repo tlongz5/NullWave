@@ -7,4 +7,16 @@
     <string name="language_save_error">无法保存语言设置，请重试。</string>
     <string name="language_change">更改语言</string>
     <string name="language_hint">熟悉的语言，全新的开始。</string>
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_vietnamese" translatable="false">Tiếng Việt</string>
+    <string name="language_chinese" translatable="false">中文 (简体)</string>
+    <string name="language_spanish" translatable="false">Español</string>
+    <string name="language_portuguese" translatable="false">Português</string>
+    <string name="language_french" translatable="false">Français</string>
+    <string name="language_german" translatable="false">Deutsch</string>
+    <string name="language_japanese" translatable="false">日本語</string>
+    <string name="language_korean" translatable="false">한국어</string>
+    <string name="language_russian" translatable="false">Русский</string>
+    <string name="language_indonesian" translatable="false">Bahasa Indonesia</string>
+    <string name="language_hindi" translatable="false">हिन्दी</string>
 </resources>

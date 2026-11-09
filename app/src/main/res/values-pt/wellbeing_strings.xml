@@ -208,4 +208,30 @@
     <string name="wb_negotiate_add_views">+%1$d vídeos</string>
     <string name="wb_block_overlay_usage">Vídeos curtos hoje</string>
     <string name="wb_block_overlay_count">%1$d / %2$d</string>
+    <string name="wb_wheel_eyebrow">ROLETA DA SORTE</string>
+    <string name="wb_wheel_max_badge">Até +50 Reels</string>
+    <string name="wb_wheel_daily_spins_label">Giros diários (1 Anúncio = 1 Giro)</string>
+    <string name="wb_wheel_daily_spins_value">%1$d / %2$d usados · %3$d prontos</string>
+    <string name="wb_wheel_watch_1ad_for_1spin">Assista 1 anúncio para 1 giro (%1$d/%2$d hoje)</string>
+    <string name="wb_wheel_cooldown_wait">Aguarde %1$ds para o próximo anúncio…</string>
+    <string name="wb_wheel_use_spin_first">Gire a roleta abaixo primeiro!</string>
+    <string name="wb_wheel_daily_limit_reached">Limite diário atingido (%1$d/%1$d giros)</string>
+    <string name="wb_wheel_loading_ad">Carregando anúncio…</string>
+    <string name="wb_wheel_quick_test_grant">Teste rápido: +1 Giro (espera 20s)</string>
+    <string name="wb_wheel_legend_jackpot">★ +50 Grande Prêmio</string>
+    <string name="wb_wheel_legend_high">✦ +20..+35 Super Prêmio</string>
+    <string name="wb_wheel_legend_normal">+2..+15 Bônus</string>
+    <string name="wb_wheel_center_spin">GIRAR</string>
+    <string name="wb_wheel_center_locked">VER ANÚNCIO</string>
+    <string name="wb_wheel_spin_btn">Girar Agora (1 Giro Pronto)</string>
+    <string name="wb_wheel_spinning">Girando…</string>
+    <string name="wb_wheel_won_jackpot_title">JACKPOT! GRANDE PRÊMIO!</string>
+    <string name="wb_wheel_won_big_title">Que Sorte! Grande Prêmio!</string>
+    <string name="wb_wheel_won_normal_title">Bônus Desbloqueado!</string>
+    <string name="wb_wheel_won_body">Você ganhou +%1$d visualizações extras de Reels hoje!</string>
+    <string name="wb_wheel_next_ad_hint">Próximo anúncio em %1$ds</string>
+    <string name="wb_streak_lost_badge_title">Sequência perdida</string>
+    <string name="wb_streak_restore_ad_cta">Restaurar</string>
+    <string name="wb_streak_restored_success">✓ Sequência de %1$d dias restaurada</string>
+    <string name="wb_streak_simulate_loss">Simular perda de sequência</string>
 </resources>

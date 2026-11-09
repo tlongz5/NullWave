@@ -1,11 +1,28 @@
 package com.example.nullwave.ui.screen.wellbeing
 
+import android.app.Activity
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
@@ -15,20 +32,28 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.dropUnlessStarted
 import com.example.nullwave.R
+import com.example.nullwave.ads.RewardedAdManager
 import com.example.nullwave.ui.components.StreakFlame
 import com.example.nullwave.ui.components.StreakFlameTier
+import com.example.nullwave.utils.PreferenceUtils
 import com.example.nullwave.utils.rememberDebouncedClick
+import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -59,8 +84,23 @@ data class ReelsInsightsUi(
     val platforms: List<ReelsPlatformUi>,
     val currentStreak: Int? = null,
     val longestStreak: Int? = null,
+    val lostStreak: Int = 0,
     val calendarDays: List<ReelsDayUi> = emptyList()
 )
+
+object StreakRecoveryState {
+    private const val KEY_STREAK_RESTORED = "reels_streak_restored_v1"
+
+    fun isRestored(): Boolean = runCatching {
+        PreferenceUtils.getValue(KEY_STREAK_RESTORED, false)
+    }.getOrDefault(false)
+
+    fun setRestored(restored: Boolean) {
+        runCatching {
+            PreferenceUtils.setValue(KEY_STREAK_RESTORED, restored)
+        }
+    }
+}
 
 // Fixed illustrative dates, not a live usage history.
 private val SampleCalendarEnd = GregorianCalendar(2026, Calendar.NOVEMBER, 3, 12, 0).timeInMillis
@@ -93,7 +133,7 @@ internal val SampleReelsToday = ReelsInsightsUi(
         ReelsPlatformUi(PreviewApps[2].packageName, 6, 3),
         ReelsPlatformUi(PreviewApps[0].packageName, 4, 2)
     ),
-    currentStreak = 4, longestStreak = 9, calendarDays = SampleCalendarDays
+    currentStreak = 0, longestStreak = 9, lostStreak = 7, calendarDays = SampleCalendarDays
 )
 internal val SampleReelsWeek = ReelsInsightsUi(
     viewed = 222, dailyLimit = 50, excess = 8, increase = 54, daysOverLimit = 1,
@@ -103,7 +143,7 @@ internal val SampleReelsWeek = ReelsInsightsUi(
         ReelsPlatformUi(PreviewApps[2].packageName, 78, 34),
         ReelsPlatformUi(PreviewApps[0].packageName, 48, 22)
     ),
-    currentStreak = 4, longestStreak = 9, calendarDays = SampleCalendarDays
+    currentStreak = 0, longestStreak = 9, lostStreak = 7, calendarDays = SampleCalendarDays
 )
 
 @Composable
@@ -222,31 +262,316 @@ private fun reelsDayStatusLabel(day: ReelsDayUi): String {
 }
 
 @Composable
+internal fun ReelsStreakQuickCard(
+    lostStreakDays: Int = 7,
+    longestStreakDays: Int = 9
+) {
+    val context = LocalContext.current
+    val activity = context as? Activity
+    var isRestored by remember { mutableStateOf(StreakRecoveryState.isRestored()) }
+    var showAdSuggestion by remember { mutableStateOf(false) }
+    var isLoadingAd by remember { mutableStateOf(false) }
+
+    val effectiveStreak = if (isRestored) lostStreakDays else 0
+    val isStreakLostOver3Days = !isRestored && lostStreakDays > 3
+    val tier = StreakFlameTier.forDays(effectiveStreak)
+
+    // Show Ad Recovery Suggestion right next to the streak after ~3 seconds of entering the screen
+    LaunchedEffect(isStreakLostOver3Days) {
+        if (isStreakLostOver3Days) {
+            showAdSuggestion = false
+            delay(3000L)
+            showAdSuggestion = true
+        } else {
+            showAdSuggestion = false
+        }
+    }
+
+    FeatureCard {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Eyebrow(stringResource(R.string.wb_reels_streak_title), tier.accent)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        text = effectiveStreak.toString(),
+                        style = MaterialTheme.typography.displayLarge,
+                        color = C.White
+                    )
+                    // Ad suggestion appears right next to the streak after 3s when lostStreak > 3
+                    AnimatedVisibility(
+                        visible = showAdSuggestion && isStreakLostOver3Days,
+                        enter = fadeIn(tween(320)) + expandHorizontally(tween(360)) + scaleIn(
+                            initialScale = 0.85f,
+                            animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy)
+                        ),
+                        exit = fadeOut() + shrinkHorizontally()
+                    ) {
+                        StreakRecoveryCalloutBadge(
+                            isLoading = isLoadingAd,
+                            onRestoreClick = {
+                                if (isLoadingAd) return@StreakRecoveryCalloutBadge
+                                isLoadingAd = true
+                                RewardedAdManager.showRewardedAd(
+                                    activity = activity,
+                                    onRewardEarned = {
+                                        isLoadingAd = false
+                                        isRestored = true
+                                        StreakRecoveryState.setRestored(true)
+                                    },
+                                    onAdClosedWithoutReward = {
+                                        isLoadingAd = false
+                                    },
+                                    onFallbackRequired = {
+                                        isLoadingAd = false
+                                        isRestored = true
+                                        StreakRecoveryState.setRestored(true)
+                                    }
+                                )
+                            }
+                        )
+                    }
+                }
+                Text(
+                    text = stringResource(R.string.wb_streak_consecutive_days),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = C.Muted
+                )
+                Text(
+                    text = pluralStringResource(
+                        R.plurals.wb_reels_streak_best,
+                        longestStreakDays,
+                        longestStreakDays
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = tier.accent
+                )
+                if (isRestored) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.wb_streak_restored_success, lostStreakDays),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = C.Green
+                        )
+                        Text(
+                            text = stringResource(R.string.wb_streak_simulate_loss),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = C.Coral,
+                            modifier = Modifier.clickable {
+                                isRestored = false
+                                StreakRecoveryState.setRestored(false)
+                            }
+                        )
+                    }
+                }
+            }
+            StreakFlame(tier, Modifier.size(width = 96.dp, height = 128.dp))
+        }
+    }
+}
+
+@Composable
+private fun StreakRecoveryCalloutBadge(
+    isLoading: Boolean,
+    onRestoreClick: () -> Unit
+) {
+    val infinite = rememberInfiniteTransition(label = "StreakRestorePulse")
+    val pulseScale by infinite.animateFloat(
+        initialValue = 0.97f,
+        targetValue = 1.03f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(900, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "PulseScale"
+    )
+
+    Surface(
+        onClick = onRestoreClick,
+        enabled = !isLoading,
+        shape = RoundedCornerShape(16.dp),
+        color = Color(0xFF2B1C28),
+        border = BorderStroke(
+            width = 1.5.dp,
+            brush = Brush.horizontalGradient(
+                listOf(Color(0xFFFFB800), C.Coral)
+            )
+        ),
+        modifier = Modifier.graphicsLayer {
+            scaleX = pulseScale
+            scaleY = pulseScale
+        }
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Whatshot,
+                    contentDescription = null,
+                    tint = Color(0xFFFFB800),
+                    modifier = Modifier.size(15.dp)
+                )
+                Text(
+                    text = stringResource(R.string.wb_streak_lost_badge_title),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color(0xFFFFD700),
+                    fontWeight = FontWeight.ExtraBold
+                )
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(Color(0xFFFFB800))
+                    .padding(horizontal = 8.dp, vertical = 3.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.PlayCircleOutline,
+                    contentDescription = null,
+                    tint = Color(0xFF1A1200),
+                    modifier = Modifier.size(13.dp)
+                )
+                Text(
+                    text = if (isLoading) {
+                        stringResource(R.string.wb_wheel_loading_ad)
+                    } else {
+                        stringResource(R.string.wb_streak_restore_ad_cta)
+                    },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color(0xFF1A1200),
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 10.5.sp
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun ReelsStreakCalendar(data: ReelsInsightsUi) {
-    val tier = StreakFlameTier.forDays(data.currentStreak)
+    val context = LocalContext.current
+    val activity = context as? Activity
+    var isRestored by remember { mutableStateOf(StreakRecoveryState.isRestored()) }
+    var showAdSuggestion by remember { mutableStateOf(false) }
+    var isLoadingAd by remember { mutableStateOf(false) }
+
+    val effectiveStreak = if (isRestored && data.lostStreak > 0) {
+        data.lostStreak
+    } else {
+        data.currentStreak
+    }
+    val isStreakLostOver3Days = !isRestored && (effectiveStreak ?: 0) == 0 && data.lostStreak > 3
+
+    LaunchedEffect(isStreakLostOver3Days) {
+        if (isStreakLostOver3Days) {
+            showAdSuggestion = false
+            delay(3000L)
+            showAdSuggestion = true
+        } else {
+            showAdSuggestion = false
+        }
+    }
+
+    val tier = StreakFlameTier.forDays(effectiveStreak)
     val days = data.calendarDays.ifEmpty { data.days }.filter { it.dateMillis != null }.sortedBy { it.dateMillis }
     var selectedDate by rememberSaveable(days.firstOrNull()?.dateMillis, days.lastOrNull()?.dateMillis) {
         mutableStateOf(days.lastOrNull()?.dateMillis)
     }
     val selected = days.firstOrNull { it.dateMillis == selectedDate }
-    val next = StreakFlameTier.entries.firstOrNull { it.start > (data.currentStreak ?: 0) }
+    val next = StreakFlameTier.entries.firstOrNull { it.start > (effectiveStreak ?: 0) }
     FeatureCard {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Eyebrow(stringResource(R.string.wb_reels_streak_title), tier.accent)
-                Text(data.currentStreak?.toString() ?: "—", style = MaterialTheme.typography.displayLarge, color = C.White)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(effectiveStreak?.toString() ?: "—", style = MaterialTheme.typography.displayLarge, color = C.White)
+                    AnimatedVisibility(
+                        visible = showAdSuggestion && isStreakLostOver3Days,
+                        enter = fadeIn(tween(320)) + expandHorizontally(tween(360)) + scaleIn(
+                            initialScale = 0.85f,
+                            animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy)
+                        ),
+                        exit = fadeOut() + shrinkHorizontally()
+                    ) {
+                        StreakRecoveryCalloutBadge(
+                            isLoading = isLoadingAd,
+                            onRestoreClick = {
+                                if (isLoadingAd) return@StreakRecoveryCalloutBadge
+                                isLoadingAd = true
+                                RewardedAdManager.showRewardedAd(
+                                    activity = activity,
+                                    onRewardEarned = {
+                                        isLoadingAd = false
+                                        isRestored = true
+                                        StreakRecoveryState.setRestored(true)
+                                    },
+                                    onAdClosedWithoutReward = {
+                                        isLoadingAd = false
+                                    },
+                                    onFallbackRequired = {
+                                        isLoadingAd = false
+                                        isRestored = true
+                                        StreakRecoveryState.setRestored(true)
+                                    }
+                                )
+                            }
+                        )
+                    }
+                }
                 Text(stringResource(R.string.wb_streak_consecutive_days), style = MaterialTheme.typography.bodyMedium, color = C.Muted)
                 Text(
                     if (data.longestStreak != null) pluralStringResource(R.plurals.wb_reels_streak_best, data.longestStreak, data.longestStreak)
                     else stringResource(R.string.wb_reels_streak_best_unknown),
                     style = MaterialTheme.typography.bodySmall, color = tier.accent
                 )
+                if (isRestored && data.lostStreak > 3) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.wb_streak_restored_success, data.lostStreak),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = C.Green
+                        )
+                        Text(
+                            text = stringResource(R.string.wb_streak_simulate_loss),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = C.Coral,
+                            modifier = Modifier.clickable {
+                                isRestored = false
+                                StreakRecoveryState.setRestored(false)
+                            }
+                        )
+                    }
+                }
             }
-            StreakFlame(tier, Modifier.size(width = 112.dp, height = 148.dp))
+            StreakFlame(tier, Modifier.size(width = 104.dp, height = 140.dp))
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             StreakFlameTier.entries.filter { it != StreakFlameTier.QUIET }.forEach { level ->
-                val unlocked = (data.currentStreak ?: 0) >= level.start
+                val unlocked = (effectiveStreak ?: 0) >= level.start
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     Box(Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(if (unlocked) level.accent else C.Outline))
                     Text("${level.start}+", style = MaterialTheme.typography.bodySmall, color = if (unlocked) level.accent else C.Muted)
@@ -254,8 +579,8 @@ private fun ReelsStreakCalendar(data: ReelsInsightsUi) {
             }
         }
         Text(
-            if (data.currentStreak == null) stringResource(R.string.wb_reels_streak_unknown)
-            else if (next != null) stringResource(R.string.wb_streak_next_tier, next.start - data.currentStreak, next.start)
+            if (effectiveStreak == null) stringResource(R.string.wb_reels_streak_unknown)
+            else if (next != null) stringResource(R.string.wb_streak_next_tier, next.start - effectiveStreak, next.start)
             else stringResource(R.string.wb_streak_top_tier),
             style = MaterialTheme.typography.bodySmall, color = C.Muted
         )

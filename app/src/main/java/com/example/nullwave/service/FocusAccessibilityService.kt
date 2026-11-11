@@ -37,6 +37,7 @@ import com.example.nullwave.MainActivity
 import com.example.nullwave.ui.screen.overlay.ReelsBlockOverlay
 import com.example.nullwave.ui.screen.overlay.ReelsCounterOverlayView
 import com.example.nullwave.ui.theme.NullWaveBrandTheme
+import com.example.nullwave.data.ReelsQuotaStore
 import com.example.nullwave.utils.PreferenceUtils
 import com.example.nullwave.utils.detector.ReelsCountPolicy
 import com.example.nullwave.utils.detector.ReelsDetectorV2
@@ -52,37 +53,44 @@ private const val BLOCK_OVERLAY_DIM = 0.40f // black outside
 private const val BLOCK_CARD_ALPHA_BLURRED = 0.60f
 private const val BLOCK_CARD_ALPHA_SHARP = 0.82f
 private const val BLOCK_OVERLAY_BLUR_DP = 50
-private const val PREF_KEY_REELS_LIMIT = "reels_daily_limit_v2"
-private const val DEFAULT_REELS_LIMIT = 10
-
 object ReelsQuotaManager {
     const val EXTRA_NEGOTIATE_QUOTA = "extra_negotiate_quota"
 
-    private val _limit = MutableStateFlow( DEFAULT_REELS_LIMIT )
+    private val _limit = MutableStateFlow(ReelsQuotaStore.DEFAULT_BASE_LIMIT)
     val limit = _limit.asStateFlow()
 
     private val _viewed = MutableStateFlow(0)
     val viewed = _viewed.asStateFlow()
 
+    private val _baseLimit = MutableStateFlow(ReelsQuotaStore.DEFAULT_BASE_LIMIT)
+    val baseLimit = _baseLimit.asStateFlow()
+
+    private val _bonusViews = MutableStateFlow(0)
+    val bonusViews = _bonusViews.asStateFlow()
+
     fun syncFromPrefs() {
         runCatching {
-            _limit.value = PreferenceUtils.getValue(PREF_KEY_REELS_LIMIT, DEFAULT_REELS_LIMIT).coerceAtLeast(1)
+            ReelsQuotaStore.ensureDaySynced()
+            _baseLimit.value = ReelsQuotaStore.getBaseLimit()
+            _bonusViews.value = ReelsQuotaStore.getTodayBonus()
+            _limit.value = ReelsQuotaStore.getTotalLimit()
+            _viewed.value = ReelsQuotaStore.getTodayViewed()
         }
     }
 
-    // when user need more quota for access reels
+    fun updateBaseLimit(newBaseLimit: Int) {
+        ReelsQuotaStore.setBaseLimit(newBaseLimit)
+        syncFromPrefs()
+    }
+
+    fun addBonusQuota(extraViews: Int): Int {
+        val newTotal = ReelsQuotaStore.addBonusViews(extraViews)
+        syncFromPrefs()
+        return newTotal
+    }
+
     fun updateLimit(newLimit: Int) {
-        val coerced = newLimit.coerceAtLeast(1)
-        _limit.value = coerced
-        runCatching {
-            PreferenceUtils.setValue(PREF_KEY_REELS_LIMIT, coerced)
-        }
-    }
-
-    fun addBonusQuota(extraViews: Int) {
-        if (extraViews <= 0) return
-        val base = maxOf(_limit.value, _viewed.value)
-        updateLimit(base + extraViews)
+        updateBaseLimit(newLimit)
     }
 
     internal fun updateViewed(count: Int) {
@@ -193,8 +201,9 @@ class FocusAccessibilityService : AccessibilityService(), SavedStateRegistryOwne
             val stillForeground = foreground == null || foreground == pkg
 
             if (countedNewReel) {
-                reelsViewed++
-                ReelsQuotaManager.updateViewed(reelsViewed)
+                val newCount = ReelsQuotaStore.recordReelViewed()
+                reelsViewed = newCount
+                ReelsQuotaManager.updateViewed(newCount)
                 Log.d(REELS_LOG_TAG, "[S6] COUNT: pkg=$pkg viewed=$reelsViewed limit=$reelsLimit signature='$signature'")
             }
             if (!stillForeground) {
@@ -223,6 +232,7 @@ class FocusAccessibilityService : AccessibilityService(), SavedStateRegistryOwne
         savedStateController.performRestore(null)
         serviceLifecycle.currentState = Lifecycle.State.CREATED
         ReelsQuotaManager.syncFromPrefs()
+        reelsViewed = ReelsQuotaStore.getTodayViewed()
         ContextCompat.registerReceiver(
             this,
             screenLockReceiver,
@@ -240,6 +250,7 @@ class FocusAccessibilityService : AccessibilityService(), SavedStateRegistryOwne
         serviceLifecycle.currentState = Lifecycle.State.RESUMED
         overlayWindowManager = getSystemService(WindowManager::class.java)
         ReelsQuotaManager.syncFromPrefs()
+        reelsViewed = ReelsQuotaStore.getTodayViewed()
 
         val metrics = resources.displayMetrics
         val detector = ReelsDetectorV2(

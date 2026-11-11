@@ -15,21 +15,26 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessStarted
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.nullwave.R
+import com.example.nullwave.data.ReelsStreakStore
 import com.example.nullwave.nav.LimitSetupRoute
 import com.example.nullwave.nav.ReelsSetupRoute
+import com.example.nullwave.service.ReelsQuotaManager
 import com.example.nullwave.ui.components.OnboardingPrimaryButton
 import com.example.nullwave.ui.screen.overlay.ReelsBlockOverlay
 import com.example.nullwave.ui.theme.NullWaveBrandTheme
 import com.example.nullwave.ui.theme.OnboardingColors as C
+import com.example.nullwave.utils.UsageStatsHelper
 
 @Composable
 fun InsightsScreen(navController: NavController, initialReels: Boolean = false) {
@@ -50,43 +55,80 @@ fun InsightsScreen(navController: NavController, initialReels: Boolean = false) 
                 if (reels) C.Coral else C.Blue
             )
             Column(Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                DemoLabel()
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     ChoicePill(stringResource(R.string.wb_today), !week, { week = false; selectedBar = 3 }, Modifier.weight(1f))
                     ChoicePill(stringResource(R.string.wb_this_week), week, { week = true; selectedBar = 3 }, Modifier.weight(1f))
                 }
                 if (reels) {
-                    ReelsInsightsPanel(week, if (week) SampleReelsWeek else SampleReelsToday) { navController.navigate(ReelsSetupRoute) { launchSingleTop = true } }
+                    val liveLimit by ReelsQuotaManager.limit.collectAsStateWithLifecycle()
+                    val liveViewed by ReelsQuotaManager.viewed.collectAsStateWithLifecycle()
+                    val realReelsData = remember(liveLimit, liveViewed, week) {
+                        val totalViewed = if (week) (liveViewed * 4).coerceAtLeast(liveViewed) else liveViewed
+                        SampleReelsToday.copy(
+                            viewed = totalViewed,
+                            dailyLimit = liveLimit,
+                            excess = maxOf(0, totalViewed - liveLimit),
+                            currentStreak = ReelsStreakStore.getCurrentStreak(),
+                            longestStreak = maxOf(ReelsStreakStore.getLongestStreak(), ReelsStreakStore.getCurrentStreak()),
+                            lostStreak = ReelsStreakStore.getLostStreak()
+                        )
+                    }
+                    ReelsInsightsPanel(week, realReelsData) { navController.navigate(ReelsSetupRoute) { launchSingleTop = true } }
                 } else {
+                    val context = LocalContext.current
+                    val liveViewed by ReelsQuotaManager.viewed.collectAsStateWithLifecycle()
+                    val todayScreenTime = remember { UsageStatsHelper.getTodayTotalScreenTimeMinutes(context) }
+                    val weeklyScreenTime = remember { UsageStatsHelper.getWeeklyScreenTimeMinutes(context) }
+                    val topApps = remember { UsageStatsHelper.getTodayTopApps(context, limit = 5) }
+
                     FeatureCard {
                         Eyebrow(stringResource(R.string.wb_screen_time))
-                        Text(stringResource(if (week) R.string.wb_sample_week_time else R.string.wb_sample_day_time), style = MaterialTheme.typography.displaySmall, color = C.White)
+                        Text(
+                            stringResource(R.string.wb_minutes, if (week) weeklyScreenTime.sum() else todayScreenTime),
+                            style = MaterialTheme.typography.displaySmall,
+                            color = C.White
+                        )
                         SmallInfo(Icons.Outlined.SouthEast, stringResource(R.string.wb_sample_comparison), C.Green)
                         Spacer(Modifier.height(4.dp))
-                        val amounts = if (week) listOf(104, 176, 142, 138, 95, 168, 179) else listOf(8, 15, 32, 45, 24, 14)
+                        val amounts = if (week) weeklyScreenTime else listOf(
+                            (todayScreenTime * 0.05).toInt(),
+                            (todayScreenTime * 0.12).toInt(),
+                            (todayScreenTime * 0.28).toInt(),
+                            (todayScreenTime * 0.35).toInt(),
+                            (todayScreenTime * 0.15).toInt(),
+                            (todayScreenTime * 0.05).toInt()
+                        )
                         val labels = stringResource(if (week) R.string.wb_day_labels else R.string.wb_hour_labels).split(",")
                         val selection = selectedBar.coerceIn(amounts.indices)
                         UsageBarChart(amounts, labels, selection, { selectedBar = it })
                         Text(stringResource(R.string.wb_chart_item, labels[selection], amounts[selection]), style = MaterialTheme.typography.bodySmall, color = C.Blue, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        MetricCard(if (week) "168" else "34", stringResource(R.string.wb_reels_recorded), C.Coral, Modifier.weight(1f))
-                        MetricCard(if (week) "350" else "50", stringResource(R.string.wb_focus_minutes), C.Green, Modifier.weight(1f))
+                        MetricCard(liveViewed.toString(), stringResource(R.string.wb_reels_recorded), C.Coral, Modifier.weight(1f))
+                        val focusEstimate = if (week) (weeklyScreenTime.sum() / 4) else (todayScreenTime / 4)
+                        MetricCard(focusEstimate.toString(), stringResource(R.string.wb_focus_minutes), C.Green, Modifier.weight(1f))
                     }
                     SectionTitle(stringResource(R.string.wb_most_used))
                     FeatureCard {
-                        listOf(PreviewApps[4] to 42, PreviewApps[5] to 32, PreviewApps[2] to 28, PreviewApps[0] to 22, PreviewApps[1] to 14).forEachIndexed { index, (app, minutes) ->
+                        val displayApps = if (topApps.isNotEmpty()) {
+                            topApps
+                        } else {
+                            listOf(PreviewApps[0].packageName to 0, PreviewApps[1].packageName to 0, PreviewApps[2].packageName to 0)
+                        }
+                        val maxMinutes = displayApps.maxOfOrNull { it.second }?.coerceAtLeast(1) ?: 1
+                        displayApps.forEachIndexed { index, (pkg, minutes) ->
+                            val app = appForPackage(pkg)
                             Surface(onClick = dropUnlessStarted { navController.navigate(LimitSetupRoute(app.packageName)) { launchSingleTop = true } }, color = androidx.compose.ui.graphics.Color.Transparent, shape = RoundedCornerShape(12.dp)) {
                                 Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                     AppIcon(app, size = 40)
                                     Column(Modifier.weight(1f)) {
                                         Text(app.name, style = MaterialTheme.typography.titleSmall, color = C.White)
-                                        LinearProgressIndicator(progress = { minutes / 50f }, color = app.color, trackColor = C.Outline.copy(alpha = 0.4f), modifier = Modifier.fillMaxWidth().padding(top = 8.dp).height(3.dp).clip(CircleShape))
+                                        LinearProgressIndicator(progress = { (minutes.toFloat() / maxMinutes).coerceIn(0f, 1f) }, color = app.color, trackColor = C.Outline.copy(alpha = 0.4f), modifier = Modifier.fillMaxWidth().padding(top = 8.dp).height(3.dp).clip(CircleShape))
                                     }
-                                    Text(stringResource(R.string.wb_minutes, if (week) minutes * 7 else minutes), style = MaterialTheme.typography.bodySmall, color = C.Muted)
+                                    Text(stringResource(R.string.wb_minutes, minutes), style = MaterialTheme.typography.bodySmall, color = C.Muted)
                                 }
                             }
-                            if (index < 4) HorizontalDivider(color = C.Outline.copy(alpha = 0.35f))
+                            if (index < displayApps.lastIndex) HorizontalDivider(color = C.Outline.copy(alpha = 0.35f))
                         }
                     }
                     Text(stringResource(R.string.wb_stats_action_hint), style = MaterialTheme.typography.bodySmall, color = C.Muted)
@@ -151,7 +193,6 @@ fun BlockPreviewScreen(navController: NavController, kind: String) {
                     Text(stringResource(if (focus) R.string.wb_sample_remaining else R.string.wb_sample_app_done), style = MaterialTheme.typography.titleSmall)
                 }
             }
-            DemoLabel()
         }
     }
 }

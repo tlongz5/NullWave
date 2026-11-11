@@ -24,6 +24,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.abs
 
 private const val ENGINE_LOG_TAG = "ReelsDebug"
+private const val SNAPCHAT_PACKAGE = "com.snapchat.android"
 
 private const val CONTENT_ONLY_INTERVAL_ACTIVE_MS = 150L
 private const val CONTENT_ONLY_INTERVAL_STABLE_MS = 1_000L
@@ -84,7 +85,7 @@ class ReelsMonitorEngine(
 
         var scrollCopy: AccessibilityEvent? = null
         if (type == AccessibilityEvent.TYPE_VIEW_SCROLLED) {
-            if (isHorizontalScroll(event)) return
+            if (pkg != SNAPCHAT_PACKAGE && isHorizontalScroll(event)) return
             scrollCopy = copyEvent(event) // keeps source id so the worker can resolve it later
         }
 

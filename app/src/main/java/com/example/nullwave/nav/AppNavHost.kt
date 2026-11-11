@@ -13,6 +13,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.example.nullwave.data.PermissionSetupStore
+import com.example.nullwave.data.WellbeingStore
 import com.example.nullwave.ui.screen.accessibility.AccessibilityGuideScreen
 import com.example.nullwave.ui.screen.home.HomeScreen
 import com.example.nullwave.ui.screen.intro.IntroScreen
@@ -30,7 +31,12 @@ fun AppNavHost(
     openNegotiateQuota: Boolean = false,
     onNegotiateHandled: () -> Unit = {}
 ) {
-    val wellbeingUi = remember { WellbeingUiState() }
+    val focusPlan by WellbeingStore.focusPlan.collectAsStateWithLifecycle()
+    val appLimits by WellbeingStore.appLimits.collectAsStateWithLifecycle()
+    val reelsGoal by WellbeingStore.reelsGoal.collectAsStateWithLifecycle()
+    val wellbeingDrafts = remember(focusPlan, appLimits, reelsGoal) {
+        WellbeingDrafts(focus = focusPlan, limits = appLimits, reels = reelsGoal)
+    }
     val wellbeingViewModel: WellbeingViewModel = hiltViewModel()
     val appsState by wellbeingViewModel.appsState.collectAsStateWithLifecycle()
 
@@ -73,39 +79,35 @@ fun AppNavHost(
             AccessibilityGuideScreen(navController, modifier)
         }
         composable<FocusHubRoute> {
-            FocusHubScreen(navController, wellbeingUi.drafts.focus, appsState.apps)
+            FocusHubScreen(navController, focusPlan, appsState.apps)
         }
         composable<FocusSetupRoute> {
             FocusSetupScreen(
                 navController,
-                wellbeingUi.drafts.focus,
+                focusPlan,
                 catalog = appsState.apps,
                 isLoading = appsState.isLoading,
                 loadFailed = appsState.loadFailed,
                 isPreview = false,
                 onRetry = wellbeingViewModel::retryLoadApps
             ) { draft ->
-                wellbeingUi.drafts = wellbeingUi.drafts.copy(focus = draft)
+                WellbeingStore.saveFocusPlan(draft)
             }
         }
         composable<LimitsRoute> { entry ->
-            LimitsScreen(navController, wellbeingUi.drafts, entry.toRoute<LimitsRoute>().reels, appsState.apps)
+            LimitsScreen(navController, wellbeingDrafts, entry.toRoute<LimitsRoute>().reels, appsState.apps)
         }
         composable<LimitSetupRoute> { entry ->
             val pkg = entry.toRoute<LimitSetupRoute>().packageName
             LimitSetupScreen(
                 navController,
                 pkg,
-                wellbeingUi.drafts.limits.firstOrNull { it.packageName == pkg },
+                appLimits.firstOrNull { it.packageName == pkg },
                 onSaveDraft = { draft ->
-                    wellbeingUi.drafts = wellbeingUi.drafts.copy(
-                        limits = wellbeingUi.drafts.limits.filterNot { it.packageName == draft.packageName } + draft
-                    )
+                    WellbeingStore.saveDailyLimit(draft)
                 },
                 onRemoveDraft = { removed ->
-                    wellbeingUi.drafts = wellbeingUi.drafts.copy(
-                        limits = wellbeingUi.drafts.limits.filterNot { it.packageName == removed }
-                    )
+                    WellbeingStore.removeDailyLimit(removed)
                 },
                 catalog = appsState.apps,
                 isLoading = appsState.isLoading,
@@ -115,8 +117,8 @@ fun AppNavHost(
             )
         }
         composable<ReelsSetupRoute> {
-            ReelsSetupScreen(navController, wellbeingUi.drafts.reels) { draft ->
-                wellbeingUi.drafts = wellbeingUi.drafts.copy(reels = draft)
+            ReelsSetupScreen(navController, reelsGoal) { draft ->
+                WellbeingStore.saveReelsGoal(draft)
             }
         }
         composable<InsightsRoute> { entry ->

@@ -17,6 +17,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -24,10 +26,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessStarted
 import androidx.navigation.NavController
 import com.example.nullwave.R
+import com.example.nullwave.data.ReelsQuotaStore
+import com.example.nullwave.data.ReelsStreakStore
 import com.example.nullwave.nav.*
 import com.example.nullwave.service.ReelsQuotaManager
 import com.example.nullwave.ui.components.OnboardingPrimaryButton
 import com.example.nullwave.ui.theme.OnboardingColors as C
+import com.example.nullwave.utils.UsageStatsHelper
 import com.example.nullwave.utils.rememberDebouncedClick
 
 @Composable
@@ -53,9 +58,14 @@ fun LimitsScreen(navController: NavController, drafts: WellbeingDrafts, initialR
             )
             Column(Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 if (reels) {
-                    val goal = drafts.reels ?: ReelsGoalDraft()
-                    val sampleViews = minOf(12, goal.views)
-                    ReelsStreakQuickCard(lostStreakDays = 7, longestStreakDays = 9)
+                    val liveLimit by ReelsQuotaManager.limit.collectAsStateWithLifecycle()
+                    val liveViewed by ReelsQuotaManager.viewed.collectAsStateWithLifecycle()
+                    val goal = drafts.reels ?: ReelsGoalDraft(views = liveLimit)
+                    val displayLimit = maxOf(liveLimit, goal.views)
+                    val currentViewed = liveViewed
+                    val lostStreak = remember { ReelsStreakStore.getLostStreak() }
+                    val longestStreak = remember { maxOf(ReelsStreakStore.getLongestStreak(), ReelsStreakStore.getCurrentStreak()) }
+                    ReelsStreakQuickCard(lostStreakDays = lostStreak, longestStreakDays = longestStreak)
                     FeatureCard {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Eyebrow(stringResource(R.string.wb_your_daily_budget), C.Coral)
@@ -63,12 +73,16 @@ fun LimitsScreen(navController: NavController, drafts: WellbeingDrafts, initialR
                             Icon(Icons.Outlined.SlowMotionVideo, null, tint = C.Coral)
                         }
                         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(sampleViews.toString(), style = MaterialTheme.typography.displayLarge, color = C.White)
-                            Text(stringResource(R.string.wb_of_views, goal.views), style = MaterialTheme.typography.bodyMedium, color = C.Muted, modifier = Modifier.padding(bottom = 12.dp))
+                            Text(currentViewed.toString(), style = MaterialTheme.typography.displayLarge, color = C.White)
+                            Text(stringResource(R.string.wb_of_views, displayLimit), style = MaterialTheme.typography.bodyMedium, color = C.Muted, modifier = Modifier.padding(bottom = 12.dp))
                         }
-                        LinearProgressIndicator(progress = { sampleViews.toFloat() / goal.views }, modifier = Modifier.fillMaxWidth().height(7.dp).clip(CircleShape), color = C.Coral, trackColor = C.Outline)
+                        LinearProgressIndicator(
+                            progress = { if (displayLimit > 0) (currentViewed.toFloat() / displayLimit).coerceIn(0f, 1f) else 1f },
+                            modifier = Modifier.fillMaxWidth().height(7.dp).clip(CircleShape),
+                            color = C.Coral,
+                            trackColor = C.Outline
+                        )
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { goal.packages.forEach { AppIcon(appForPackage(it), size = 36) } }
-                        DemoLabel()
                         TextButton(onClick = dropUnlessStarted {
                             // This link explicitly opens Reels insights, rather than a saved tab.
                             navController.clearBackStack<InsightsRoute>()
@@ -88,12 +102,24 @@ fun LimitsScreen(navController: NavController, drafts: WellbeingDrafts, initialR
                         }
                     }
                 } else {
-                    val sample = drafts.limits.isEmpty()
-                    if (sample) DemoLabel() else DraftLabel()
-                    SectionTitle(stringResource(R.string.wb_daily_allowance))
-                    val limits = if (sample) listOf(DailyLimitDraft(PreviewApps[0].packageName, 30), DailyLimitDraft(PreviewApps[1].packageName, 20), DailyLimitDraft(PreviewApps[2].packageName, 45)) else drafts.limits
-                    limits.forEachIndexed { index, limit ->
-                        AppLimitRow(limit, if (sample) listOf(22, 14, 28)[index] else null, catalog) { navController.navigate(LimitSetupRoute(limit.packageName)) { launchSingleTop = true } }
+                    val context = LocalContext.current
+                    val limits = drafts.limits
+                    if (limits.isEmpty()) {
+                        FeatureCard {
+                            Icon(Icons.Outlined.Tune, null, tint = C.Blue, modifier = Modifier.size(28.dp))
+                            Text(stringResource(R.string.wb_no_limits_title), style = MaterialTheme.typography.titleMedium, color = C.White)
+                            Text(stringResource(R.string.wb_no_limits_body), style = MaterialTheme.typography.bodySmall, color = C.Muted)
+                        }
+                    } else {
+                        SectionTitle(stringResource(R.string.wb_daily_allowance))
+                        limits.forEach { limit ->
+                            val usedMinutes = remember(limit.packageName) {
+                                UsageStatsHelper.getTodayAppUsageMinutes(context, limit.packageName)
+                            }
+                            AppLimitRow(limit, usedMinutes, catalog) {
+                                navController.navigate(LimitSetupRoute(limit.packageName)) { launchSingleTop = true }
+                            }
+                        }
                     }
                     SmallInfo(Icons.Outlined.RestartAlt, stringResource(R.string.wb_daily_reset))
                 }
@@ -119,7 +145,7 @@ private fun AppLimitRow(limit: DailyLimitDraft, used: Int?, catalog: List<Select
             if (used != null) {
                 LinearProgressIndicator(progress = { used.toFloat() / limit.minutes }, modifier = Modifier.fillMaxWidth().height(5.dp).clip(CircleShape), color = app.color, trackColor = C.Outline)
                 Text(stringResource(R.string.wb_used_of, used, limit.minutes), style = MaterialTheme.typography.bodySmall, color = C.Muted)
-            } else Text(stringResource(R.string.wb_draft_saved), style = MaterialTheme.typography.bodySmall, color = C.Blue)
+            } else Text(stringResource(R.string.wb_active_status), style = MaterialTheme.typography.bodySmall, color = C.Green)
         }
     }
 }
@@ -137,7 +163,6 @@ fun LimitSetupScreen(navController: NavController, packageName: String, existing
                 navController.popBackStack()
             }
         }, enabled = selected.isNotEmpty() && catalog.isNotEmpty() && !isLoading && !loadFailed)
-        if (!choosing) { Spacer(Modifier.height(8.dp)); DraftLabel() }
     }) {
         FeatureHeader(stringResource(R.string.wb_daily_limit_title), onBack = { if (!choosing && packageName.isEmpty()) choosing = true else navController.popBackStack() })
         if (choosing) AppPickerContent(selected, { selected = it }, Modifier.weight(1f), single = true, catalog = catalog, isLoading = isLoading, loadFailed = loadFailed, isPreview = isPreview, onRetry = onRetry) {
@@ -170,17 +195,28 @@ fun ReelsSetupScreen(navController: NavController, initial: ReelsGoalDraft?, onS
     LaunchedEffect(Unit) { ReelsQuotaManager.syncFromPrefs() }
     val liveLimit by ReelsQuotaManager.limit.collectAsStateWithLifecycle()
     val liveViewed by ReelsQuotaManager.viewed.collectAsStateWithLifecycle()
+    val baseLimit by ReelsQuotaManager.baseLimit.collectAsStateWithLifecycle()
+    val bonusViews by ReelsQuotaManager.bonusViews.collectAsStateWithLifecycle()
+    var lockRemainingMs by remember { mutableLongStateOf(ReelsQuotaStore.getLockRemainingMs()) }
+    val isLocked = lockRemainingMs > 0L
+    val lockFormatted = remember(lockRemainingMs) { ReelsQuotaStore.formatLockRemainingTime(lockRemainingMs) }
+
     var platforms by rememberSaveable { mutableStateOf(initial?.packages ?: listOf(PreviewApps[1].packageName)) }
-    var views by rememberSaveable(liveLimit) { mutableIntStateOf(initial?.views ?: liveLimit) }
+    var baseViews by rememberSaveable { mutableIntStateOf(initial?.views ?: baseLimit) }
     var cap by rememberSaveable { mutableStateOf(initial?.minutes != 0) }
     var minutes by rememberSaveable { mutableIntStateOf(initial?.minutes?.takeIf { it > 0 } ?: 15) }
+
     FeatureScreen(navController, footer = {
-        OnboardingPrimaryButton(stringResource(R.string.wb_save_reels), {
-            ReelsQuotaManager.updateLimit(views)
-            onSaveDraft(ReelsGoalDraft(platforms, views, if (cap) minutes else 0))
-            navController.popBackStack()
-        }, enabled = platforms.isNotEmpty())
-        Spacer(Modifier.height(8.dp)); DraftLabel()
+        OnboardingPrimaryButton(
+            text = if (isLocked) stringResource(R.string.wb_reels_locked_btn, lockFormatted) else stringResource(R.string.wb_save_reels),
+            onClick = {
+                ReelsQuotaManager.updateBaseLimit(baseViews)
+                lockRemainingMs = ReelsQuotaStore.getLockRemainingMs()
+                onSaveDraft(ReelsGoalDraft(platforms, baseViews, if (cap) minutes else 0))
+                navController.popBackStack()
+            },
+            enabled = !isLocked && platforms.isNotEmpty()
+        )
     }) {
         FeatureHeader(stringResource(R.string.wb_short_videos), onBack = { navController.popBackStack() })
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(20.dp)) {
@@ -188,11 +224,9 @@ fun ReelsSetupScreen(navController: NavController, initial: ReelsGoalDraft?, onS
             Column(Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 ReelsQuotaWheelSection(
                     liveViewed = liveViewed,
-                    currentLimit = views,
+                    currentLimit = liveLimit,
                     onBonusGranted = { bonus ->
-                        val newTarget = (maxOf(views, liveViewed) + bonus).coerceAtMost(500)
-                        views = newTarget
-                        ReelsQuotaManager.updateLimit(newTarget)
+                        ReelsQuotaManager.addBonusQuota(bonus)
                     }
                 )
                 FeatureCard {
@@ -213,9 +247,84 @@ fun ReelsSetupScreen(navController: NavController, initial: ReelsGoalDraft?, onS
                 }
                 FeatureCard {
                     Eyebrow(stringResource(R.string.wb_total_daily_views))
-                    Text(stringResource(R.string.wb_views, views), style = MaterialTheme.typography.displaySmall, color = C.Coral)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf(10, 20, 30, 50).forEach { count -> ChoicePill("$count", views == count, { views = count }) } }
-                    Slider(views.coerceIn(5, 100).toFloat(), { views = (it.toInt() / 5 * 5).coerceIn(5, 100) }, valueRange = 5f..100f, steps = 18, colors = SliderDefaults.colors(thumbColor = C.Coral, activeTrackColor = C.Coral, inactiveTrackColor = C.Outline))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.Bottom
+                    ) {
+                        Text(
+                            stringResource(R.string.wb_views, baseViews),
+                            style = MaterialTheme.typography.displaySmall,
+                            color = C.Coral
+                        )
+                        if (bonusViews > 0) {
+                            Text(
+                                text = "+$bonusViews bonus",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = Color(0xFFFFD700),
+                                modifier = Modifier.padding(bottom = 6.dp)
+                            )
+                        }
+                    }
+
+                    if (isLocked) {
+                        Surface(
+                            color = C.Coral.copy(alpha = 0.12f),
+                            shape = RoundedCornerShape(14.dp),
+                            border = BorderStroke(1.dp, C.Coral.copy(alpha = 0.35f)),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Icon(Icons.Outlined.Lock, null, tint = C.Coral, modifier = Modifier.size(18.dp))
+                                    Text(
+                                        text = stringResource(R.string.wb_reels_locked_banner, lockFormatted),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = C.White
+                                    )
+                                }
+                                TextButton(
+                                    onClick = {
+                                        ReelsQuotaStore.unlockBaseLimitForTest()
+                                        lockRemainingMs = ReelsQuotaStore.getLockRemainingMs()
+                                    },
+                                    modifier = Modifier.align(Alignment.End),
+                                    contentPadding = PaddingValues(0.dp)
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.wb_reels_unlock_test),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = Color(0xFFFFB800)
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(10, 20, 30, 50, 100, 200).forEach { count ->
+                            ChoicePill(
+                                "$count",
+                                baseViews == count,
+                                { if (!isLocked) baseViews = count }
+                            )
+                        }
+                    }
+                    Slider(
+                        value = baseViews.coerceIn(5, 200).toFloat(),
+                        onValueChange = { if (!isLocked) baseViews = (it.toInt() / 5 * 5).coerceIn(5, 200) },
+                        enabled = !isLocked,
+                        valueRange = 5f..200f,
+                        steps = 38,
+                        colors = SliderDefaults.colors(
+                            thumbColor = if (isLocked) C.Muted else C.Coral,
+                            activeTrackColor = if (isLocked) C.Muted.copy(alpha = 0.5f) else C.Coral,
+                            inactiveTrackColor = C.Outline
+                        )
+                    )
                     Text(stringResource(R.string.wb_shared_budget), style = MaterialTheme.typography.bodySmall, color = C.Muted)
                 }
                 FeatureCard {

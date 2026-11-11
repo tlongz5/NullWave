@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.dropUnlessStarted
 import androidx.navigation.NavController
@@ -63,7 +64,19 @@ fun FocusHubScreen(navController: NavController, draft: FocusPlanDraft?, catalog
                         SmallInfo(Icons.Outlined.Apps, stringResource(if (draft.allowOnly) R.string.wb_allowed_count else R.string.wb_blocked_count, draft.packages.size))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { draft.packages.take(5).forEach { AppIcon(appForPackage(it, catalog), size = 36) } }
                         if (draft.scheduled) SmallInfo(Icons.Outlined.CalendarMonth, clockLabel(draft.startMinute), C.Blue)
-                        DraftLabel()
+                        Surface(
+                            color = C.Green.copy(alpha = 0.12f),
+                            shape = RoundedCornerShape(999.dp),
+                            border = BorderStroke(1.dp, C.Green.copy(alpha = 0.35f))
+                        ) {
+                            Text(
+                                text = stringResource(R.string.wb_active_status),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = C.Green,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            )
+                        }
                         OutlinedButton(onClick = dropUnlessStarted { navController.navigate(BlockPreviewRoute("focus")) { launchSingleTop = true } }, modifier = Modifier.fillMaxWidth(), border = BorderStroke(1.dp, C.Outline)) {
                             Text(stringResource(R.string.wb_preview_block), color = C.Green)
                         }
@@ -124,7 +137,6 @@ fun FocusSetupScreen(
                 }
             }, enabled = selected.isNotEmpty() && catalog.isNotEmpty() && !isLoading && !loadFailed && (!scheduled || days.isNotEmpty())
         )
-        if (step == 1) { Spacer(Modifier.height(8.dp)); DraftLabel() }
     }) {
         FeatureHeader(stringResource(R.string.wb_setup_focus), stringResource(R.string.wb_step, step + 1), onBack = back)
         Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

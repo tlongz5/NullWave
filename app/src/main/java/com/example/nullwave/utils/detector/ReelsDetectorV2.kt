@@ -50,8 +50,9 @@ class ReelsDetectorV2(
         pkg: String = root.packageName?.toString().orEmpty()
     ): ReelsScanResult {
         val startNs = SystemClock.elapsedRealtimeNanos()
-        // tiktok only rule
+        // tiktok and snapchat rules
         val isTikTok = pkg in TIKTOK_PACKAGES
+        val isSnapchat = pkg == SNAPCHAT_PACKAGE
         val w = screenWidth.toFloat()
         val h = screenHeight.toFloat()
         fun elapsed() = (SystemClock.elapsedRealtimeNanos() - startNs) / 1_000_000
@@ -94,26 +95,43 @@ class ReelsDetectorV2(
             actionItems.add(ActionItem(i, kind.first, kind.second, nd.centerX, nd.centerY))
         }
 
-        // check vertical page
+        // check vertical page (or horizontal for snapchat)
         var pagerIdx = -1
         var pagerActionScore = -1
         for (i in 0 until count) {
             val nd = nodes[i]
-            if (!nd.scrollable || !nd.verticalScroll || nd.horizontalOnly) continue
+            val eligibleScroll = if (isSnapchat) {
+                nd.scrollable
+            } else {
+                nd.scrollable && nd.verticalScroll && !nd.horizontalOnly
+            }
+            if (!eligibleScroll) continue
             if (isCaptionLikeId(nd.viewIdLower)) continue
             if (nd.top > h * 0.18f || nd.width < w * 0.85f || nd.height < h * 0.65f) continue
 
             var pages = 0
-            var maxPageHeight = 0
+            var maxPageSpan = 0
             for (j in i + 1 until count) {
                 val child = nodes[j]
                 if (child.parent != i) continue
-                if (child.width >= w * 0.8f && child.height >= nd.height * 0.1f) {
-                    pages++
-                    if (child.height > maxPageHeight) maxPageHeight = child.height
+                if (isSnapchat) {
+                    if (child.width >= w * 0.4f && child.height >= nd.height * 0.4f) {
+                        pages++
+                        if (child.width > maxPageSpan) maxPageSpan = child.width
+                    }
+                } else {
+                    if (child.width >= w * 0.8f && child.height >= nd.height * 0.1f) {
+                        pages++
+                        if (child.height > maxPageSpan) maxPageSpan = child.height
+                    }
                 }
             }
-            if (pages !in 1..2 || maxPageHeight < nd.height * 0.6f) continue
+            val validPages = if (isSnapchat) {
+                pages in 1..4 && maxPageSpan >= w * 0.6f
+            } else {
+                pages in 1..2 && maxPageSpan >= nd.height * 0.6f
+            }
+            if (!validPages) continue
 
             val mask = subtreeMask(nodes, listOf(i))
             val score = actionItems.count { mask[it.index] }
@@ -129,12 +147,18 @@ class ReelsDetectorV2(
         val pager = if (pagerIdx >= 0) nodes[pagerIdx] else null
 
         // Pages & settle state
+        val isHorizontalPager = pager != null && isSnapchat && (pager.horizontalOnly || !pager.verticalScroll)
         val pageIdxs = ArrayList<Int>(3)
         if (pager != null) {
             for (j in pagerIdx + 1 until count) {
                 val child = nodes[j]
-                if (child.parent == pagerIdx && child.width >= w * 0.6f && child.height >= pager.height * 0.1f) {
-                    pageIdxs.add(j)
+                if (child.parent == pagerIdx) {
+                    val isCandidate = if (isHorizontalPager) {
+                        child.width >= w * 0.4f && child.height >= pager.height * 0.4f
+                    } else {
+                        child.width >= w * 0.6f && child.height >= pager.height * 0.1f
+                    }
+                    if (isCandidate) pageIdxs.add(j)
                 }
             }
         }
@@ -144,20 +168,53 @@ class ReelsDetectorV2(
                 if (nd.viewId in KNOWN_REELS_PAGE_IDS && nd.height >= h * 0.1f) pageIdxs.add(i)
             }
         }
-        val refHeight = pager?.height ?: anchorMaxHeight
-        var dominantIdx = -1
-        for (idx in pageIdxs) {
-            if (dominantIdx == -1 || nodes[idx].height > nodes[dominantIdx].height) dominantIdx = idx
-        }
-        val settleState = when {
-            dominantIdx == -1 || refHeight <= 0 -> SettleState.UNKNOWN
-            else -> {
-                val dominant = nodes[dominantIdx]
-                val otherVisiblePage = pageIdxs.any { it != dominantIdx && nodes[it].height > refHeight * 0.08f }
-                if (dominant.height >= refHeight * 0.85f && !otherVisiblePage) SettleState.SETTLED else SettleState.MOVING
+        val dominantIdx: Int
+        val settleState: SettleState
+        if (isHorizontalPager) {
+            var bestIdx = -1
+            var maxVisW = -1
+            for (idx in pageIdxs) {
+                val child = nodes[idx]
+                val visW = maxOf(0, minOf(child.right, w.toInt()) - maxOf(child.left, 0))
+                if (visW > maxVisW) {
+                    maxVisW = visW
+                    bestIdx = idx
+                }
+            }
+            dominantIdx = bestIdx
+            val dominantVisW = if (dominantIdx >= 0) {
+                val d = nodes[dominantIdx]
+                maxOf(0, minOf(d.right, w.toInt()) - maxOf(d.left, 0))
+            } else 0
+            val otherVisW = pageIdxs.any {
+                it != dominantIdx && (maxOf(0, minOf(nodes[it].right, w.toInt()) - maxOf(nodes[it].left, 0))) > w * 0.15f
+            }
+            settleState = when {
+                dominantIdx == -1 -> SettleState.UNKNOWN
+                dominantVisW >= w * 0.80f && !otherVisW -> SettleState.SETTLED
+                else -> SettleState.MOVING
+            }
+        } else {
+            val refHeight = pager?.height ?: anchorMaxHeight
+            var bestIdx = -1
+            for (idx in pageIdxs) {
+                if (bestIdx == -1 || nodes[idx].height > nodes[bestIdx].height) bestIdx = idx
+            }
+            dominantIdx = bestIdx
+            settleState = when {
+                dominantIdx == -1 || refHeight <= 0 -> SettleState.UNKNOWN
+                else -> {
+                    val dominant = nodes[dominantIdx]
+                    val otherVisiblePage = pageIdxs.any { it != dominantIdx && nodes[it].height > refHeight * 0.08f }
+                    if (dominant.height >= refHeight * 0.85f && !otherVisiblePage) SettleState.SETTLED else SettleState.MOVING
+                }
             }
         }
-        val pagerIsFullPage = pager != null && dominantIdx >= 0 && nodes[dominantIdx].height >= pager.height * 0.85f
+        val pagerIsFullPage = if (isHorizontalPager) {
+            dominantIdx >= 0 && (minOf(nodes[dominantIdx].right, w.toInt()) - maxOf(nodes[dominantIdx].left, 0)) >= w * 0.80f
+        } else {
+            pager != null && dominantIdx >= 0 && nodes[dominantIdx].height >= pager.height * 0.85f
+        }
 
         // Subtree masks (BFS order guarantees parent index < child index)
         val reelsRoots = ArrayList<Int>(anchorIdxs)
@@ -181,20 +238,45 @@ class ReelsDetectorV2(
         val panelReason = findSubPanel(nodes, reelsMask, captionMask, pagerAncestors, pagerIdx, w, h)
 
         val hasActionColumn = hasVerticalActionColumn(actionItems, w, h)
+        val hasBottomDockActions = isTikTok && hasBottomActionDock(actionItems, w, h)
         val rowItems = if (pageMask != null) actionItems.filter { pageMask[it.index] } else actionItems
         val hasActionRow = hasHorizontalActionRow(rowItems, w, h)
+
+        val hasSnapchatTabs = isSnapchat && run {
+            var tabCount = 0
+            for (i in 0 until count) {
+                val nd = nodes[i]
+                if (nd.centerY >= h * 0.82f) {
+                    val t = nd.text.lowercase()
+                    val d = nd.desc.lowercase()
+                    if (SNAPCHAT_NAV_KEYWORDS.any { t.contains(it) || d.contains(it) }) {
+                        tabCount++
+                    }
+                }
+            }
+            tabCount >= 2
+        }
 
         // decision
         val reason: String
         val isReels: Boolean
         when {
             anchorIdxs.isNotEmpty() -> { isReels = true; reason = "known_container" }
-            pager != null && hasActionColumn -> { isReels = true; reason = "pager+action_column" }
-            // TikTok without the right-side action column = detail/article page, not the swipe feed.
-            isTikTok && !hasActionColumn -> {
+            // TikTok article/comment detail screen ("Xem thêm"): either lacks the right action column
+            // or pins the action buttons horizontally in the bottom dock bar next to "Add comment...".
+            isTikTok && (hasBottomDockActions || !hasActionColumn) -> {
                 isReels = false
-                reason = "tiktok_no_action_column(pager=${pager != null},row=$hasActionRow,video=$hasLargeVideo)"
+                reason = "tiktok_detail_page(dock=$hasBottomDockActions,col=$hasActionColumn)"
             }
+            isSnapchat && hasSnapchatTabs && !hasActionColumn -> {
+                isReels = false
+                reason = "snapchat_main_tabs"
+            }
+            isSnapchat && pager != null && (hasActionColumn || hasLargeVideo || hasActionRow || isHorizontalPager) -> {
+                isReels = true
+                reason = "snapchat_pager(col=$hasActionColumn,video=$hasLargeVideo,row=$hasActionRow,horiz=$isHorizontalPager)"
+            }
+            pager != null && hasActionColumn -> { isReels = true; reason = "pager+action_column" }
             pager != null && hasLargeVideo -> { isReels = true; reason = "pager+video_surface" }
             pager != null && pagerIsFullPage && hasActionRow -> {
                 isReels = true; reason = "fullpage_pager+action_row"
@@ -239,7 +321,7 @@ class ReelsDetectorV2(
         // ---------- 9. Signature of the dominant page ----------
         val actionNodeSet = HashSet<Int>(actionItems.size * 2)
         actionItems.forEach { actionNodeSet.add(it.index) }
-        val (signature, isAd) = extractSignature(nodes, pageMask, captionMask, actionNodeSet, dominantIdx, h)
+        val (signature, isAd) = extractSignature(nodes, pageMask, captionMask, actionNodeSet, dominantIdx, h, isSnapchat)
 
         val ms = elapsed()
         Log.d(
@@ -485,6 +567,19 @@ class ReelsDetectorV2(
         return (maxY - minY) >= h * 0.15f
     }
 
+    /**
+     * Detects TikTok's expanded post/comment detail dock bar at the bottom of the screen
+     * (e.g. `[Add comment...] [♡ 4,035] [💬 506] [🔖 340] [↗ 131]`), which remains pinned
+     * while the user scrolls through long descriptions and comments.
+     */
+    private fun hasBottomActionDock(items: List<ActionItem>, w: Float, h: Float): Boolean {
+        val dockItems = items.filter { it.cy >= h * 0.82f && it.cx >= w * 0.45f }
+        if (dockItems.size < 3) return false
+        val spreadX = dockItems.maxOf { it.cx } - dockItems.minOf { it.cx }
+        if (spreadX < w * 0.20f) return false
+        return hasEnoughDistinctActions(dockItems)
+    }
+
     private fun hasHorizontalActionRow(items: List<ActionItem>, w: Float, h: Float): Boolean {
         if (items.size < 3) return false
         val sorted = items.sortedBy { it.cy }
@@ -523,15 +618,17 @@ class ReelsDetectorV2(
         captionMask: BooleanArray,
         actionNodes: Set<Int>,
         dominantIdx: Int,
-        h: Float
+        h: Float,
+        isSnapchat: Boolean = false
     ): Pair<String, Boolean> {
         val candidates = ArrayList<Int>(32)
         val screenArea = nodes.firstOrNull()?.let { it.width.toLong() * it.height } ?: 0L
+        val minTopFraction = if (isSnapchat) 0.04f else 0.22f
         for (i in nodes.indices) {
             val nd = nodes[i]
             if (nd.width <= 0 || nd.height <= 0) continue
-            // Ignore top navigation chrome (y < 22%) and bottom tab/comment bars (y > 86%, e.g. Snapchat Map|Chat|Camera|Stories|Spotlight)
-            if (nd.centerY < h * 0.22f || nd.centerY > h * 0.86f) continue
+            // Ignore top navigation chrome (y < 22%, or y < 4% for Snapchat) and bottom tab/comment bars (y > 86%, e.g. Snapchat Map|Chat|Camera|Stories|Spotlight)
+            if (nd.centerY < h * minTopFraction || nd.centerY > h * 0.86f) continue
             val inRegion = pageMask?.get(i) ?: true
             if (!inRegion || captionMask[i] || i in actionNodes || i == dominantIdx) continue
             if (nd.text.isEmpty() && nd.desc.isEmpty()) continue
@@ -577,6 +674,7 @@ class ReelsDetectorV2(
             }
             texts.isNotEmpty() -> "t:" + texts.joinToString("|")
             dominantIdx >= 0 && nodes[dominantIdx].rowIndex >= 0 -> "row:${nodes[dominantIdx].rowIndex}"
+            isSnapchat && dominantIdx >= 0 && nodes[dominantIdx].viewId.isNotEmpty() -> "snap:${nodes[dominantIdx].viewId}"
             else -> ""
         }
         return sig to isAd
@@ -667,6 +765,12 @@ class ReelsDetectorV2(
     }
 
     private companion object {
+        const val SNAPCHAT_PACKAGE = "com.snapchat.android"
+
+        val SNAPCHAT_NAV_KEYWORDS = listOf(
+            "map", "bản đồ", "chat", "trò chuyện", "camera", "máy ảnh", "stories", "tin"
+        )
+
         val TIKTOK_PACKAGES = setOf(
             "com.ss.android.ugc.trill",
             "com.zhiliaoapp.musically",
@@ -739,7 +843,7 @@ class ReelsDetectorV2(
                 "нравится", "beğen", "إعجاب", "أعجبني", "पसंद", "सुंदर"
             ),
             "comment" to listOf(
-                "comment", "bình luận", "reply", "trả lời",
+                "comment", "bình luận",
                 "comentar", "comentario", "commenter", "commentaire", "kommentieren", "kommentar",
                 "commenta", "komentar", "ความคิดเห็น", "แสดงความคิดเห็น",
                 "评论", "評論", "留言", "コメント", "댓글", "коммент", "yorum", "تعليق", "टिप्पणी", "कमेंट"

@@ -9,6 +9,12 @@
     <string name="wb_demo_data">Preview · Sample data</string>
     <string name="wb_draft_note">UI preview · Blocking is not active</string>
     <string name="wb_draft_saved">Configured in this preview</string>
+    <string name="wb_no_limits_title">No app limits set</string>
+    <string name="wb_no_limits_body">Tap the button below to choose an app and set your daily allowance.</string>
+    <string name="wb_active_status">Active</string>
+    <string name="wb_reels_locked_banner">Locked for 3 days to build discipline. You can adjust your goal again in %1$s.</string>
+    <string name="wb_reels_locked_btn">Goal locked (%1$s)</string>
+    <string name="wb_reels_unlock_test">Test mode · Unlock now</string>
     <string name="wb_own_pace">Find your own rhythm.</string>
     <string name="wb_focus_eyebrow">A LITTLE SPACE TO FOCUS</string>
     <string name="wb_focus_hero">Your time.\nYour intention.</string>

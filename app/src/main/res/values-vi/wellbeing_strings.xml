@@ -9,6 +9,12 @@
     <string name="wb_demo_data">Bản xem trước · Dữ liệu minh họa</string>
     <string name="wb_draft_note">Thiết lập mẫu · Chưa bật chặn</string>
     <string name="wb_draft_saved">Đã thiết lập trong bản xem trước</string>
+    <string name="wb_no_limits_title">Chưa đặt giới hạn nào</string>
+    <string name="wb_no_limits_body">Nhấn nút bên dưới để chọn ứng dụng và đặt thời gian sử dụng mỗi ngày.</string>
+    <string name="wb_active_status">Đang hoạt động</string>
+    <string name="wb_reels_locked_banner">Mục tiêu đã khóa trong 3 ngày để rèn luyện kỷ luật. Có thể đổi lại sau %1$s.</string>
+    <string name="wb_reels_locked_btn">Mục tiêu đang khóa (%1$s)</string>
+    <string name="wb_reels_unlock_test">Thử nghiệm · Mở khóa ngay</string>
     <string name="wb_own_pace">Nhịp tập trung của riêng bạn.</string>
     <string name="wb_focus_eyebrow">MỘT KHOẢNG RIÊNG ĐỂ TẬP TRUNG</string>
     <string name="wb_focus_hero">Tập trung cho\nđiều bạn chọn.</string>

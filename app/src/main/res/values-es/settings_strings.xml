@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wb_settings">Ajustes</string>
+    <string name="wb_reels">Reels</string>
+    <string name="wb_reels_locked_banner">Bloqueado durante 3 días para fomentar la disciplina. Podrás modificar tu objetivo en %1$s.</string>
+    <string name="wb_reels_locked_btn">Objetivo bloqueado (%1$s)</string>
+    <string name="wb_reels_unlock_test">Modo de prueba · Desbloquear ahora</string>
+    <string name="wb_active_status">Activo</string>
+
+    <string name="settings_title">Ajustes y Ayuda</string>
+    <string name="settings_subtitle">Preferencias, comentarios y privacidad</string>
+    <string name="settings_section_feedback">Soporte y Comentarios</string>
+    <string name="settings_email_support_title">Preguntas y Soporte</string>
+    <string name="settings_email_support_desc">Envía preguntas o solicita ayuda por correo</string>
+    <string name="settings_email_feedback_title">Sugerencias de mejora</string>
+    <string name="settings_email_feedback_desc">Comparte ideas para mejorar NullWave</string>
+    <string name="settings_section_app">App y Experiencia</string>
+    <string name="settings_rate_title">Califícanos</string>
+    <string name="settings_rate_desc">Apóyanos con 5 estrellas en Google Play Store</string>
+    <string name="settings_privacy_title">Política de privacidad</string>
+    <string name="settings_privacy_desc">Procesamiento en el dispositivo y estricta privacidad</string>
+    <string name="settings_section_system">Sistema y Opciones</string>
+    <string name="settings_language_title">Idioma</string>
+    <string name="settings_permissions_title">Permisos del sistema</string>
+    <string name="settings_permissions_ready">Accesibilidad activa</string>
+    <string name="settings_permissions_needed">Permiso requerido</string>
+    <string name="settings_version_title">NullWave</string>
+    <string name="settings_version_body">v1.0.0 · Edición Reels</string>
+    <string name="settings_email_copied">Correo copiado al portapapeles: %1$s</string>
+    <string name="settings_privacy_dialog_title">Política de privacidad</string>
+    <string name="settings_privacy_close">Cerrar</string>
+
+    <string name="home_reels_today_label">PRESUPUESTO DE REELS DE HOY</string>
+    <string name="home_reels_adjust_button">Ajustar presupuesto</string>
+    <string name="home_reels_insights_button">Ver estadísticas</string>
+    <string name="home_settings_card_title">Ajustes y Ayuda</string>
+    <string name="home_settings_card_desc">Privacidad, valoración, preguntas y sugerencias por correo</string>
+    <string name="home_action_reels_title">Configuración Reels</string>
+    <string name="home_action_reels_body">Límite diario, plataformas y ruleta</string>
+    <string name="home_streak_tag">Racha de %1$d días</string>
+    <string name="home_status_protecting">Accesibilidad activa · Supervisando Reels</string>
+</resources>

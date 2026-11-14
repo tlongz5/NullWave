@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wb_settings">Einstellungen</string>
+    <string name="wb_reels">Reels</string>
+    <string name="wb_reels_locked_banner">3 Tage lang gesperrt, um Disziplin aufzubauen. Du kannst dein Ziel in %1$s wieder anpassen.</string>
+    <string name="wb_reels_locked_btn">Ziel gesperrt (%1$s)</string>
+    <string name="wb_reels_unlock_test">Testmodus · Jetzt entsperren</string>
+    <string name="wb_active_status">Aktiv</string>
+
+    <string name="settings_title">Einstellungen &amp; Hilfe</string>
+    <string name="settings_subtitle">Optionen, Feedback &amp; Datenschutz</string>
+    <string name="settings_section_feedback">Support &amp; Feedback</string>
+    <string name="settings_email_support_title">Fragen &amp; Support</string>
+    <string name="settings_email_support_desc">Sende Fragen oder bitte per E-Mail um Hilfe</string>
+    <string name="settings_email_feedback_title">Verbesserungsvorschläge</string>
+    <string name="settings_email_feedback_desc">Teile Ideen, um NullWave zu verbessern</string>
+    <string name="settings_section_app">App &amp; Erlebnis</string>
+    <string name="settings_rate_title">App bewerten</string>
+    <string name="settings_rate_desc">Unterstütze uns mit 5 Sternen im Google Play Store</string>
+    <string name="settings_privacy_title">Datenschutzerklärung</string>
+    <string name="settings_privacy_desc">Verarbeitung auf dem Gerät &amp; strikter Datenschutz</string>
+    <string name="settings_section_system">System &amp; Optionen</string>
+    <string name="settings_language_title">Sprache</string>
+    <string name="settings_permissions_title">Systemberechtigungen</string>
+    <string name="settings_permissions_ready">Bedienungshilfe ist aktiv</string>
+    <string name="settings_permissions_needed">Berechtigung erforderlich</string>
+    <string name="settings_version_title">NullWave</string>
+    <string name="settings_version_body">v1.0.0 · Reels-Fokus-Edition</string>
+    <string name="settings_email_copied">E-Mail in Zwischenablage kopiert: %1$s</string>
+    <string name="settings_privacy_dialog_title">Datenschutzerklärung</string>
+    <string name="settings_privacy_close">Schließen</string>
+
+    <string name="home_reels_today_label">HEUTIGES REELS-BUDGET</string>
+    <string name="home_reels_adjust_button">Budget anpassen</string>
+    <string name="home_reels_insights_button">Statistiken ansehen</string>
+    <string name="home_settings_card_title">Einstellungen &amp; Hilfe</string>
+    <string name="home_settings_card_desc">Datenschutz, Bewertung, Fragen &amp; Feedback per E-Mail</string>
+    <string name="home_action_reels_title">Reels-Setup</string>
+    <string name="home_action_reels_body">Tägliches Limit, Plattformen &amp; Glücksrad</string>
+    <string name="home_streak_tag">%1$d-Tage-Serie</string>
+    <string name="home_status_protecting">Bedienungshilfe aktiv · Überwacht Reels</string>
+</resources>

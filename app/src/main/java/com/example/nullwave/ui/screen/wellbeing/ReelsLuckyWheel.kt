@@ -389,7 +389,8 @@ fun ReelsQuotaWheelSection(
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.weight(1f).padding(end = 8.dp)
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Casino,
@@ -409,7 +410,9 @@ fun ReelsQuotaWheelSection(
                     style = MaterialTheme.typography.labelSmall,
                     color = C.Coral,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    maxLines = 1,
+                    softWrap = false
                 )
             }
         }
@@ -631,19 +634,34 @@ private fun DailySpinQuotaBar(
             Text(
                 text = stringResource(R.string.wb_wheel_daily_spins_label),
                 style = MaterialTheme.typography.labelMedium,
-                color = C.White
+                color = C.White,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 8.dp)
             )
-            Text(
-                text = stringResource(
-                    R.string.wb_wheel_daily_spins_value,
-                    spinsUsedToday,
-                    maxDailySpins,
-                    availableSpins
-                ),
-                style = MaterialTheme.typography.labelMedium,
-                color = if (availableSpins > 0) Color(0xFFFFD700) else C.Green,
-                fontWeight = FontWeight.Bold
-            )
+            Surface(
+                color = if (availableSpins > 0) Color(0xFFFFD700).copy(alpha = 0.15f) else C.Green.copy(alpha = 0.12f),
+                shape = RoundedCornerShape(8.dp),
+                border = BorderStroke(
+                    1.dp,
+                    if (availableSpins > 0) Color(0xFFFFD700).copy(alpha = 0.35f) else C.Green.copy(alpha = 0.3f)
+                )
+            ) {
+                Text(
+                    text = stringResource(
+                        R.string.wb_wheel_daily_spins_value,
+                        spinsUsedToday,
+                        maxDailySpins,
+                        availableSpins
+                    ),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (availableSpins > 0) Color(0xFFFFD700) else C.Green,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
         }
         Row(
             modifier = Modifier.fillMaxWidth(),

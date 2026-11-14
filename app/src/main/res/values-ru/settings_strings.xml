@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wb_settings">Настройки</string>
+    <string name="wb_reels">Reels</string>
+    <string name="wb_reels_locked_banner">Заблокировано на 3 дня для выработки дисциплины. Вы сможете изменить цель через %1$s.</string>
+    <string name="wb_reels_locked_btn">Цель заблокирована (%1$s)</string>
+    <string name="wb_reels_unlock_test">Тестовый режим · Разблокировать</string>
+    <string name="wb_active_status">Активно</string>
+
+    <string name="settings_title">Настройки и помощь</string>
+    <string name="settings_subtitle">Параметры, отзывы и конфиденциальность</string>
+    <string name="settings_section_feedback">Поддержка и отзывы</string>
+    <string name="settings_email_support_title">Вопросы и поддержка</string>
+    <string name="settings_email_support_desc">Отправьте вопрос или обратитесь за помощью по email</string>
+    <string name="settings_email_feedback_title">Предложения по улучшению</string>
+    <string name="settings_email_feedback_desc">Поделитесь идеями для улучшения NullWave</string>
+    <string name="settings_section_app">Приложение</string>
+    <string name="settings_rate_title">Оценить приложение</string>
+    <string name="settings_rate_desc">Поддержите нас 5 звездами в Google Play</string>
+    <string name="settings_privacy_title">Политика конфиденциальности</string>
+    <string name="settings_privacy_desc">Локальная обработка и строгая защита данных</string>
+    <string name="settings_section_system">Система и параметры</string>
+    <string name="settings_language_title">Язык</string>
+    <string name="settings_permissions_title">Системные разрешения</string>
+    <string name="settings_permissions_ready">Спец. возможности включены</string>
+    <string name="settings_permissions_needed">Требуется разрешение</string>
+    <string name="settings_version_title">NullWave</string>
+    <string name="settings_version_body">v1.0.0 · Reels Edition</string>
+    <string name="settings_email_copied">Email скопирован в буфер обмена: %1$s</string>
+    <string name="settings_privacy_dialog_title">Политика конфиденциальности</string>
+    <string name="settings_privacy_close">Закрыть</string>
+
+    <string name="home_reels_today_label">ЛИМИТ REELS НА СЕГОДНЯ</string>
+    <string name="home_reels_adjust_button">Настроить лимит</string>
+    <string name="home_reels_insights_button">Статистика</string>
+    <string name="home_settings_card_title">Настройки и помощь</string>
+    <string name="home_settings_card_desc">Конфиденциальность, оценка, вопросы и отзывы по email</string>
+    <string name="home_action_reels_title">Настройка Reels</string>
+    <string name="home_action_reels_body">Дневной лимит, платформы и колесо фортуны</string>
+    <string name="home_streak_tag">Серия: %1$d дн.</string>
+    <string name="home_status_protecting">Спец. возможности активны · Контроль Reels</string>
+</resources>

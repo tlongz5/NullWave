@@ -4,7 +4,7 @@
     <string name="permission_title_highlight">bảo vệ tập trung.</string>
     <string name="permission_intro">Chỉ cần 2 quyền chính để NullWave tự động chặn Reels và ứng dụng xao nhãng.</string>
     <string name="permission_more_toggle">Quyền bổ sung (Thông báo, Pin, Báo thức)</string>
-    <string name="permission_progress">Đã bật %1$d/2 quyền quan trọng</string>
+    <string name="permission_progress">Đã bật %1$d/1 quyền quan trọng</string>
     <string name="permission_for_blocking">QUAN TRỌNG</string>
     <string name="permission_recommended">TÙY CHỌN</string>
     <string name="permission_for_schedules">TÙY CHỌN</string>

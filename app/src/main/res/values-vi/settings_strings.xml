@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wb_settings">Cài đặt</string>
+    <string name="wb_reels">Reels</string>
+    <string name="settings_title">Cài đặt &amp; Trợ giúp</string>
+    <string name="settings_subtitle">Tùy chọn, phản hồi &amp; quyền riêng tư</string>
+    <string name="settings_section_feedback">Hỗ trợ &amp; Phản hồi</string>
+    <string name="settings_email_support_title">Thắc mắc &amp; Câu hỏi</string>
+    <string name="settings_email_support_desc">Gửi câu hỏi hoặc cần trợ giúp qua email</string>
+    <string name="settings_email_feedback_title">Gợi ý cải tiến ứng dụng</string>
+    <string name="settings_email_feedback_desc">Đóng góp ý tưởng, tính năng giúp NullWave tốt hơn</string>
+    <string name="settings_section_app">Ứng dụng &amp; Trải nghiệm</string>
+    <string name="settings_rate_title">Đánh giá ứng dụng</string>
+    <string name="settings_rate_desc">Ủng hộ nhà phát triển 5 sao trên Google Play Store</string>
+    <string name="settings_privacy_title">Chính sách quyền riêng tư</string>
+    <string name="settings_privacy_desc">Xử lý hoàn toàn trên thiết bị &amp; cam kết bảo mật</string>
+    <string name="settings_section_system">Hệ thống &amp; Tùy chọn</string>
+    <string name="settings_language_title">Ngôn ngữ</string>
+    <string name="settings_permissions_title">Quyền hệ thống</string>
+    <string name="settings_permissions_ready">Trợ năng đang hoạt động</string>
+    <string name="settings_permissions_needed">Cần cấp quyền để hoạt động</string>
+    <string name="settings_version_title">NullWave</string>
+    <string name="settings_version_body">v1.0.0 · Bản tập trung Reels</string>
+    <string name="settings_email_copied">Đã sao chép email vào bộ nhớ tạm: %1$s</string>
+    <string name="settings_privacy_dialog_title">Chính sách quyền riêng tư</string>
+    <string name="settings_privacy_close">Đóng</string>
+
+    <string name="home_reels_today_label">NGÂN SÁCH REELS HÔM NAY</string>
+    <string name="home_reels_adjust_button">Cài đặt ngân sách</string>
+    <string name="home_reels_insights_button">Xem thống kê</string>
+    <string name="home_settings_card_title">Cài đặt &amp; Trợ giúp</string>
+    <string name="home_settings_card_desc">Chính sách bảo mật, đánh giá 5★, gửi câu hỏi &amp; góp ý</string>
+    <string name="home_action_reels_title">Cài đặt Reels</string>
+    <string name="home_action_reels_body">Ngân sách ngày, nền tảng &amp; vòng quay</string>
+    <string name="home_streak_tag">Chuỗi %1$d ngày</string>
+    <string name="home_status_protecting">Trợ năng đã kích hoạt · Đang giám sát Reels</string>
+</resources>

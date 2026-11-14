@@ -234,23 +234,11 @@ private fun permissionDetails(permission: SetupPermission) = when (permission) {
         true,
         Icons.Outlined.AccessibilityNew
     )
-    SetupPermission.USAGE -> PermissionDetails(
-        R.string.permission_usage_title,
-        R.string.permission_usage_body,
-        true,
-        Icons.Outlined.BarChart
-    )
     SetupPermission.NOTIFICATIONS -> PermissionDetails(
         R.string.permission_notifications_title,
         R.string.permission_notifications_body,
         false,
         Icons.Outlined.NotificationsActive
-    )
-    SetupPermission.EXACT_ALARMS -> PermissionDetails(
-        R.string.permission_alarms_title,
-        R.string.permission_alarms_body,
-        false,
-        Icons.Outlined.Alarm
     )
     SetupPermission.BATTERY -> PermissionDetails(
         R.string.permission_battery_title,
@@ -270,7 +258,7 @@ private fun PermissionGuideContent(
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null
 ) {
-    val coreCount = listOf(status.accessibility, status.usage).count { it }
+    val coreCount = if (status.accessibility) 1 else 0
     OnboardingBackground(modifier) {
         Column(
             Modifier
@@ -382,7 +370,7 @@ private fun PermissionGuideContent(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     LinearProgressIndicator(
-                        progress = { coreCount / 2f },
+                        progress = { coreCount.toFloat() },
                         color = OnboardingColors.Green,
                         trackColor = OnboardingColors.Outline,
                         modifier = Modifier

@@ -36,7 +36,7 @@ import com.example.nullwave.ui.theme.OnboardingBackground
 import com.example.nullwave.ui.theme.OnboardingColors as C
 import com.example.nullwave.utils.rememberDebouncedClick
 
-enum class WellbeingTab { HOME, FOCUS, LIMITS, INSIGHTS }
+enum class WellbeingTab { HOME, REELS, INSIGHTS, SETTINGS }
 
 fun NavController.navigateWellbeingTab(tab: WellbeingTab) {
     if (tab == WellbeingTab.HOME) {
@@ -49,9 +49,9 @@ fun NavController.navigateWellbeingTab(tab: WellbeingTab) {
     }
     val route: Any = when (tab) {
         WellbeingTab.HOME -> HomeRoute
-        WellbeingTab.FOCUS -> FocusHubRoute
-        WellbeingTab.LIMITS -> LimitsRoute()
-        WellbeingTab.INSIGHTS -> InsightsRoute()
+        WellbeingTab.REELS -> ReelsSetupRoute
+        WellbeingTab.INSIGHTS -> InsightsRoute
+        WellbeingTab.SETTINGS -> SettingsRoute
     }
     navigate(route) {
         popUpTo<HomeRoute> { saveState = true }
@@ -69,9 +69,9 @@ fun WellbeingNavigation(selected: WellbeingTab, navController: NavController, mo
         ) {
             val items = listOf(
                 Triple(WellbeingTab.HOME, Icons.Outlined.Home, R.string.wb_home),
-                Triple(WellbeingTab.FOCUS, Icons.Outlined.CenterFocusStrong, R.string.wb_focus),
-                Triple(WellbeingTab.LIMITS, Icons.Outlined.Tune, R.string.wb_limits),
-                Triple(WellbeingTab.INSIGHTS, Icons.Outlined.BarChart, R.string.wb_insights)
+                Triple(WellbeingTab.REELS, Icons.Outlined.SlowMotionVideo, R.string.wb_reels),
+                Triple(WellbeingTab.INSIGHTS, Icons.Outlined.BarChart, R.string.wb_insights),
+                Triple(WellbeingTab.SETTINGS, Icons.Outlined.Settings, R.string.wb_settings)
             )
             items.forEach { (tab, icon, label) ->
                 val active = tab == selected
@@ -237,5 +237,24 @@ internal fun SegmentedControl(labels: List<String>, selected: Int, onSelect: (In
                 Text(label, style = MaterialTheme.typography.labelMedium, color = if (active) C.White else C.Muted, textAlign = TextAlign.Center)
             }
         }
+    }
+}
+
+@Composable
+internal fun DurationSelector(minutes: Int, onChange: (Int) -> Unit, range: IntRange = 5..120) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(15, 25, 50, 90).filter { it in range }.forEach { value ->
+            ChoicePill(stringResource(R.string.wb_minutes, value), minutes == value, { onChange(value) })
+        }
+    }
+    Slider(
+        value = minutes.toFloat(),
+        onValueChange = { onChange(it.toInt().coerceIn(range)) },
+        valueRange = range.first.toFloat()..range.last.toFloat(),
+        colors = SliderDefaults.colors(thumbColor = C.Green, activeTrackColor = C.Green, inactiveTrackColor = C.Outline)
+    )
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(stringResource(R.string.wb_minutes, range.first), style = MaterialTheme.typography.bodySmall, color = C.Muted)
+        Text(stringResource(R.string.wb_minutes, range.last), style = MaterialTheme.typography.bodySmall, color = C.Muted)
     }
 }

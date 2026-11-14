@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wb_settings">设置</string>
+    <string name="wb_reels">短视频</string>
+    <string name="wb_reels_locked_banner">已锁定 3 天以培养自律习惯。您可在 %1$s 后再次调整目标。</string>
+    <string name="wb_reels_locked_btn">目标已锁定 (%1$s)</string>
+    <string name="wb_reels_unlock_test">测试模式 · 立即解锁</string>
+    <string name="wb_active_status">生效中</string>
+
+    <string name="settings_title">设置与帮助</string>
+    <string name="settings_subtitle">偏好设置、反馈与隐私政策</string>
+    <string name="settings_section_feedback">支持与反馈</string>
+    <string name="settings_email_support_title">问题与技术支持</string>
+    <string name="settings_email_support_desc">通过电子邮件发送疑问或获取帮助</string>
+    <string name="settings_email_feedback_title">功能改进建议</string>
+    <string name="settings_email_feedback_desc">分享建议，让 NullWave 变得更好</string>
+    <string name="settings_section_app">应用与体验</string>
+    <string name="settings_rate_title">给我们评分</string>
+    <string name="settings_rate_desc">在 Google Play 给予 5 星好评支持我们</string>
+    <string name="settings_privacy_title">隐私政策</string>
+    <string name="settings_privacy_desc">仅在设备本地处理，严格保护用户隐私</string>
+    <string name="settings_section_system">系统与选项</string>
+    <string name="settings_language_title">语言</string>
+    <string name="settings_permissions_title">系统权限</string>
+    <string name="settings_permissions_ready">无障碍服务已开启</string>
+    <string name="settings_permissions_needed">需要授予权限</string>
+    <string name="settings_version_title">NullWave</string>
+    <string name="settings_version_body">v1.0.0 · 短视频专注版</string>
+    <string name="settings_email_copied">已复制邮箱到剪贴板：%1$s</string>
+    <string name="settings_privacy_dialog_title">隐私政策</string>
+    <string name="settings_privacy_close">关闭</string>
+
+    <string name="home_reels_today_label">今日短视频额度</string>
+    <string name="home_reels_adjust_button">调整额度</string>
+    <string name="home_reels_insights_button">查看统计</string>
+    <string name="home_settings_card_title">设置与帮助</string>
+    <string name="home_settings_card_desc">隐私政策、评分、邮件咨询与建议</string>
+    <string name="home_action_reels_title">短视频设置</string>
+    <string name="home_action_reels_body">每日上限、受限平台与幸运转盘</string>
+    <string name="home_streak_tag">连续 %1$d 天达标</string>
+    <string name="home_status_protecting">无障碍服务运行中 · 正在监控短视频</string>
+</resources>

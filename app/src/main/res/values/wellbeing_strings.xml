@@ -9,8 +9,6 @@
     <string name="wb_demo_data">Preview · Sample data</string>
     <string name="wb_draft_note">UI preview · Blocking is not active</string>
     <string name="wb_draft_saved">Configured in this preview</string>
-    <string name="wb_no_limits_title">No app limits set</string>
-    <string name="wb_no_limits_body">Tap the button below to choose an app and set your daily allowance.</string>
     <string name="wb_active_status">Active</string>
     <string name="wb_reels_locked_banner">Locked for 3 days to build discipline. You can adjust your goal again in %1$s.</string>
     <string name="wb_reels_locked_btn">Goal locked (%1$s)</string>

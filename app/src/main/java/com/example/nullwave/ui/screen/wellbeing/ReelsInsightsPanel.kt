@@ -147,7 +147,7 @@ internal val SampleReelsWeek = ReelsInsightsUi(
 )
 
 @Composable
-internal fun ReelsInsightsPanel(week: Boolean, data: ReelsInsightsUi, onEditGoal: () -> Unit) {
+internal fun ReelsInsightsPanel(week: Boolean, data: ReelsInsightsUi) {
     var selectedDay by rememberSaveable { mutableIntStateOf(6) }
     val weekdayLabels = stringResource(R.string.wb_day_labels).split(",")
     val labels = data.days.mapIndexed { index, day -> weekdayLabels.getOrElse(day.dateMillis?.let(::weekdayIndex) ?: index) { "—" } }
@@ -215,10 +215,6 @@ internal fun ReelsInsightsPanel(week: Boolean, data: ReelsInsightsUi, onEditGoal
             }
         }
         Text(stringResource(R.string.wb_reels_shared_goal_note), style = MaterialTheme.typography.bodySmall, color = C.Muted)
-    }
-    OutlinedButton(onClick = dropUnlessStarted(block = onEditGoal), modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, C.Coral.copy(alpha = 0.5f))) {
-        Icon(Icons.Outlined.Tune, null, tint = C.Coral, modifier = Modifier.size(18.dp))
-        Text(stringResource(R.string.wb_reels_adjust_goal), color = C.Coral, modifier = Modifier.padding(8.dp))
     }
 }
 
@@ -356,9 +352,9 @@ internal fun ReelsStreakQuickCard(
                     color = tier.accent
                 )
                 if (isRestored) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
                             text = stringResource(R.string.wb_streak_restored_success, lostStreakDays),
@@ -546,9 +542,9 @@ private fun ReelsStreakCalendar(data: ReelsInsightsUi) {
                     style = MaterialTheme.typography.bodySmall, color = tier.accent
                 )
                 if (isRestored && data.lostStreak > 3) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
                             text = stringResource(R.string.wb_streak_restored_success, data.lostStreak),

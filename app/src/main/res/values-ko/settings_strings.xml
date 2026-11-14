@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wb_settings">설정</string>
+    <string name="wb_reels">릴스</string>
+    <string name="wb_reels_locked_banner">규칙적인 습관 형성을 위해 3일간 고정됩니다. %1$s 후에 목표를 다시 변경할 수 있습니다.</string>
+    <string name="wb_reels_locked_btn">목표 고정 중 (%1$s)</string>
+    <string name="wb_reels_unlock_test">테스트 모드 · 지금 해제</string>
+    <string name="wb_active_status">활성</string>
+
+    <string name="settings_title">설정 및 지원</string>
+    <string name="settings_subtitle">환경설정, 피드백 및 개인정보처리방침</string>
+    <string name="settings_section_feedback">고객지원 및 의견</string>
+    <string name="settings_email_support_title">문의 및 지원</string>
+    <string name="settings_email_support_desc">이메일로 문의사항이나 질문 보내기</string>
+    <string name="settings_email_feedback_title">앱 개선 제안</string>
+    <string name="settings_email_feedback_desc">NullWave 발전을 위한 기능 아이디어 제안</string>
+    <string name="settings_section_app">앱 및 환경</string>
+    <string name="settings_rate_title">앱 평가하기</string>
+    <string name="settings_rate_desc">Google Play 스토어에서 별점 5점으로 응원해주세요</string>
+    <string name="settings_privacy_title">개인정보처리방침</string>
+    <string name="settings_privacy_desc">기기 내 로컬 처리 및 엄격한 개인정보 보호</string>
+    <string name="settings_section_system">시스템 및 설정</string>
+    <string name="settings_language_title">언어</string>
+    <string name="settings_permissions_title">시스템 권한</string>
+    <string name="settings_permissions_ready">접근성 서비스 사용 중</string>
+    <string name="settings_permissions_needed">권한 필요</string>
+    <string name="settings_version_title">NullWave</string>
+    <string name="settings_version_body">v1.0.0 · 숏폼 집중 에디션</string>
+    <string name="settings_email_copied">이메일 주소를 클립보드에 복사했습니다: %1$s</string>
+    <string name="settings_privacy_dialog_title">개인정보처리방침</string>
+    <string name="settings_privacy_close">닫기</string>
+
+    <string name="home_reels_today_label">오늘의 릴스 한도</string>
+    <string name="home_reels_adjust_button">한도 변경</string>
+    <string name="home_reels_insights_button">통계 보기</string>
+    <string name="home_settings_card_title">설정 및 지원</string>
+    <string name="home_settings_card_desc">개인정보방침, 평가, 이메일 문의 및 개선 제안</string>
+    <string name="home_action_reels_title">릴스 설정</string>
+    <string name="home_action_reels_body">일일 제한량, 적용 플랫폼 및 룰렛</string>
+    <string name="home_streak_tag">%1$d일 연속 달성</string>
+    <string name="home_status_protecting">접근성 활성 · 릴스 시청 감지 중</string>
+</resources>

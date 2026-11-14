@@ -4,7 +4,7 @@
     <string name="permission_title_highlight">protect your focus.</string>
     <string name="permission_intro">Turn on these 2 core permissions so NullWave can block Reels &amp; distractions.</string>
     <string name="permission_more_toggle">More permissions (Notifications, Battery)</string>
-    <string name="permission_progress">%1$d/2 core permissions enabled</string>
+    <string name="permission_progress">%1$d/1 core permission enabled</string>
     <string name="permission_for_blocking">REQUIRED</string>
     <string name="permission_recommended">OPTIONAL</string>
     <string name="permission_for_schedules">OPTIONAL</string>

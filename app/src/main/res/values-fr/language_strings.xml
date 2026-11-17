@@ -1,12 +1,9 @@
 <resources>
-    <string name="language_eyebrow">UN ESPACE QUI VOUS RESSEMBLE</string>
     <string name="language_title">Choisissez votre\nlangue.</string>
-    <string name="language_description">Sélectionnez la langue avec laquelle vous êtes le plus à l’aise. Vous pourrez la modifier plus tard depuis l’Accueil.</string>
     <string name="language_continue">Continuer</string>
     <string name="language_saving">Enregistrement…</string>
     <string name="language_save_error">Impossible d’enregistrer la langue. Veuillez réessayer.</string>
     <string name="language_change">Changer de langue</string>
-    <string name="language_hint">Une langue familière. Un nouveau départ.</string>
     <string name="language_english" translatable="false">English</string>
     <string name="language_vietnamese" translatable="false">Tiếng Việt</string>
     <string name="language_chinese" translatable="false">中文 (简体)</string>

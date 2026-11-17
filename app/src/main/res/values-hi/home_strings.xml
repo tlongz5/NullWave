@@ -35,7 +35,6 @@
     <string name="home_action_limits_title">सीमाएँ</string>
     <string name="home_action_limits_body">ऐप्स और रील्स के लिए दैनिक बजट</string>
     <string name="home_action_insights_title">आँकड़े</string>
-    <string name="home_action_insights_body">अपनी रोज़ की लय को समझें</string>
     <string name="home_limits_hint">ऐप्स &amp; शॉर्ट वीडियो</string>
     <string name="home_insights_hint">अपने दिन को समझें</string>
     <string name="home_timer_unit">मिनट का सुकून</string>

@@ -2,7 +2,6 @@
     <string name="permission_eyebrow">QUICK SETUP</string>
     <string name="permission_title">Enable access to</string>
     <string name="permission_title_highlight">protect your focus.</string>
-    <string name="permission_intro">Turn on these 2 core permissions so NullWave can block Reels &amp; distractions.</string>
     <string name="permission_more_toggle">More permissions (Notifications, Battery)</string>
     <string name="permission_progress">%1$d/1 core permission enabled</string>
     <string name="permission_for_blocking">REQUIRED</string>
@@ -13,20 +12,14 @@
     <string name="permission_enable">Enable</string>
     <string name="permission_manage">Done</string>
     <string name="permission_accessibility_title">Accessibility</string>
-    <string name="permission_accessibility_body">Auto-exit Reels &amp; block distracting apps.</string>
     <string name="permission_accessibility_disclosure">NullWave only detects active app windows on your device to block distractions. It never reads messages, passwords, or personal data.</string>
     <string name="permission_accessibility_steps">1. Tap Installed apps → NullWave\n2. Turn on the switch &amp; confirm</string>
-    <string name="permission_usage_title">Usage access</string>
-    <string name="permission_usage_body">Track daily app time &amp; screen limits.</string>
-    <string name="permission_usage_steps">Find NullWave and turn on “Allow usage access”.</string>
     <string name="permission_notifications_title">Notifications</string>
-    <string name="permission_notifications_body">Focus timer &amp; limit alerts.</string>
     <string name="permission_alarms_title">Exact alarms</string>
     <string name="permission_alarms_body">Run scheduled focus on time.</string>
     <string name="permission_alarms_steps">Allow NullWave to set exact alarms.</string>
     <string name="permission_battery_title">Unrestricted battery</string>
-    <string name="permission_battery_body">Keep protection active in the background.</string>
-    <string name="permission_battery_steps">Select “Unrestricted” or “Don’t optimize” for NullWave.</string>
+    <string name="permission_battery_steps">In NullWave’s app settings, open Battery and select “Unrestricted” or “Don’t optimize”. Labels may vary by device.</string>
     <string name="permission_battery_note">Helps keep background blocking reliable.</string>
     <string name="permission_battery_exempt">Done</string>
     <string name="permission_battery_not_exempt">Off</string>
@@ -38,10 +31,13 @@
     <string name="permission_settings_error">Couldn’t open Settings. Try Settings → Apps → NullWave.</string>
     <string name="permission_go_home">Start using NullWave</string>
     <string name="permission_timer_only">Skip for now</string>
-    <string name="permission_optional_note">100% on-device privacy.</string>
     <string name="permission_background_info">You can change these anytime in Settings.</string>
     <string name="permission_home_open">Permissions</string>
     <string name="permission_home_title">Enable app-blocking permissions</string>
-    <string name="permission_home_body">Tap to turn on Accessibility &amp; Usage access.</string>
+    <string name="permission_home_body">Tap to turn on Accessibility to count and pause reels.</string>
     <string name="permission_home_ready">Permissions enabled</string>
+    <string name="permission_reels_prompt_title">Limit saved! Enable Accessibility</string>
+    <string name="permission_reels_prompt_body">To count your %1$d daily reels and pause when you hit the limit, NullWave needs Accessibility access.</string>
+    <string name="permission_reels_prompt_full_guide">Full guide</string>
+    <string name="permission_reels_banner_missing">Accessibility is off — tap to enable reel counting &amp; protection.</string>
 </resources>

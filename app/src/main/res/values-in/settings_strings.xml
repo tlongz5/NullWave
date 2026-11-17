@@ -2,41 +2,43 @@
 <resources>
     <string name="wb_settings">Pengaturan</string>
     <string name="wb_reels">Reels</string>
-    <string name="wb_reels_locked_banner">Terkunci selama 3 hari untuk membangun disiplin. Anda dapat mengubah target lagi dalam %1$s.</string>
-    <string name="wb_reels_locked_btn">Target terkunci (%1$s)</string>
-    <string name="wb_reels_unlock_test">Mode uji · Buka kunci sekarang</string>
-    <string name="wb_active_status">Aktif</string>
 
     <string name="settings_title">Pengaturan &amp; Bantuan</string>
-    <string name="settings_subtitle">Preferensi, masukan &amp; privasi</string>
     <string name="settings_section_feedback">Dukungan &amp; Masukan</string>
     <string name="settings_email_support_title">Pertanyaan &amp; Bantuan</string>
-    <string name="settings_email_support_desc">Kirim pertanyaan atau minta bantuan lewat email</string>
     <string name="settings_email_feedback_title">Saran Peningkatan Aplikasi</string>
-    <string name="settings_email_feedback_desc">Bagikan ide fitur untuk membuat NullWave lebih baik</string>
     <string name="settings_section_app">Aplikasi &amp; Pengalaman</string>
     <string name="settings_rate_title">Beri Kami Nilai</string>
-    <string name="settings_rate_desc">Dukung kami dengan 5 bintang di Google Play Store</string>
     <string name="settings_privacy_title">Kebijakan Privasi</string>
-    <string name="settings_privacy_desc">Pemrosesan di perangkat &amp; komitmen privasi ketat</string>
     <string name="settings_section_system">Sistem &amp; Opsi</string>
     <string name="settings_language_title">Bahasa</string>
     <string name="settings_permissions_title">Izin Sistem</string>
     <string name="settings_permissions_ready">Aksesibilitas aktif</string>
     <string name="settings_permissions_needed">Izin diperlukan</string>
     <string name="settings_version_title">NullWave</string>
-    <string name="settings_version_body">v1.0.0 · Edisi Fokus Reels</string>
     <string name="settings_email_copied">Email disalin ke papan klip: %1$s</string>
     <string name="settings_privacy_dialog_title">Kebijakan Privasi</string>
     <string name="settings_privacy_close">Tutup</string>
 
     <string name="home_reels_today_label">ANGGARAN REELS HARI INI</string>
-    <string name="home_reels_adjust_button">Atur anggaran</string>
-    <string name="home_reels_insights_button">Lihat wawasan</string>
+    <string name="home_reels_adjust_button">Sesuaikan</string>
+    <string name="home_reels_insights_button">Statistik</string>
     <string name="home_settings_card_title">Pengaturan &amp; Bantuan</string>
-    <string name="home_settings_card_desc">Kebijakan privasi, rating, pertanyaan &amp; masukan email</string>
     <string name="home_action_reels_title">Pengaturan Reels</string>
-    <string name="home_action_reels_body">Batas harian, platform &amp; roda keberuntungan</string>
     <string name="home_streak_tag">Rangkaian %1$d hari</string>
     <string name="home_status_protecting">Aksesibilitas aktif · Mengawasi Reels</string>
+
+    <string name="settings_streak_preview_title">Api Rangkaian</string>
+    <string name="streak_preview_dialog_title">Tingkatan Api Rangkaian</string>
+    <string name="streak_preview_dialog_desc">Jaga konsistensi setiap hari untuk membuka nyala api yang lebih terang</string>
+    <string name="streak_preview_days_label">%1$d hari</string>
+    <string name="streak_preview_top_badge">Bilah atas</string>
+    <string name="streak_preview_unlocked">Terbuka</string>
+    <string name="streak_preview_locked_remaining">%1$d hari lagi untuk membuka</string>
+    <string name="streak_preview_close">Tutup</string>
+    <string name="streak_tier_quiet">Bara</string>
+    <string name="streak_tier_mint">Mint</string>
+    <string name="streak_tier_blue">Kobalt</string>
+    <string name="streak_tier_coral">Koral</string>
+    <string name="streak_tier_aurora">Aurora</string>
 </resources>

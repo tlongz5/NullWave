@@ -2,9 +2,8 @@
     <string name="permission_eyebrow">त्वरित सेटअप</string>
     <string name="permission_title">अपना फ़ोकस सुरक्षित रखने के लिए</string>
     <string name="permission_title_highlight">एक्सेस चालू करें।</string>
-    <string name="permission_intro">ये 2 मुख्य अनुमतियाँ चालू करें ताकि NullWave Reels &amp; ध्यान भटकाने वाले ऐप्स को रोक सके।</string>
     <string name="permission_more_toggle">अन्य अनुमतियाँ (नोटिफ़िकेशन, बैटरी)</string>
-    <string name="permission_progress">%1$d/2 मुख्य अनुमतियाँ चालू हैं</string>
+    <string name="permission_progress">%1$d/1 मुख्य अनुमति चालू है</string>
     <string name="permission_for_blocking">आवश्यक</string>
     <string name="permission_recommended">वैकल्पिक</string>
     <string name="permission_for_schedules">वैकल्पिक</string>
@@ -13,19 +12,13 @@
     <string name="permission_enable">चालू करें</string>
     <string name="permission_manage">पूर्ण</string>
     <string name="permission_accessibility_title">एक्सेसिबिलिटी (Accessibility)</string>
-    <string name="permission_accessibility_body">Reels से ऑटो-एग्ज़िट करें &amp; ध्यान भटकाने वाले ऐप्स ब्लॉक करें।</string>
     <string name="permission_accessibility_disclosure">NullWave ध्यान भटकाने वाली चीज़ों को रोकने के लिए आपके डिवाइस पर केवल सक्रिय ऐप विंडो की पहचान करता है। यह कभी भी आपके संदेश, पासवर्ड या व्यक्तिगत डेटा नहीं पढ़ता है।</string>
     <string name="permission_accessibility_steps">1. इंस्टॉल किए गए ऐप्स → NullWave पर टैप करें\n2. स्विच चालू करें &amp; पुष्टि करें</string>
-    <string name="permission_usage_title">उपयोग एक्सेस (Usage access)</string>
-    <string name="permission_usage_body">रोज़ाना ऐप समय &amp; स्क्रीन सीमाओं को ट्रैक करें।</string>
-    <string name="permission_usage_steps">NullWave खोजें और “उपयोग एक्सेस की अनुमति दें” चालू करें।</string>
     <string name="permission_notifications_title">नोटिफ़िकेशन</string>
-    <string name="permission_notifications_body">फ़ोकस टाइमर &amp; सीमा अलर्ट।</string>
     <string name="permission_alarms_title">सटीक अलार्म</string>
     <string name="permission_alarms_body">शेड्यूल किए गए फ़ोकस को ठीक समय पर चलाएँ।</string>
     <string name="permission_alarms_steps">NullWave को सटीक अलार्म सेट करने की अनुमति दें।</string>
     <string name="permission_battery_title">असीमित बैटरी</string>
-    <string name="permission_battery_body">बैकग्राउंड में सुरक्षा को सक्रिय रखें।</string>
     <string name="permission_battery_steps">NullWave के लिए “असीमित” (Unrestricted) या “ऑप्टिमाइज़ न करें” चुनें।</string>
     <string name="permission_battery_note">बैकग्राउंड ब्लॉकिंग को भरोसेमंद बनाए रखने में मदद करता है।</string>
     <string name="permission_battery_exempt">पूर्ण</string>
@@ -38,10 +31,13 @@
     <string name="permission_settings_error">सेटिंग्स नहीं खुल सकीं। सेटिंग्स → ऐप्स → NullWave आज़माएँ।</string>
     <string name="permission_go_home">NullWave शुरू करें</string>
     <string name="permission_timer_only">अभी के लिए छोड़ें</string>
-    <string name="permission_optional_note">100% ऑन-डिवाइस गोपनीयता।</string>
     <string name="permission_background_info">आप इन्हें कभी भी सेटिंग्स में जाकर बदल सकते हैं।</string>
     <string name="permission_home_open">अनुमतियाँ</string>
     <string name="permission_home_title">ऐप-ब्लॉकिंग अनुमतियाँ चालू करें</string>
-    <string name="permission_home_body">एक्सेसिबिलिटी &amp; उपयोग एक्सेस चालू करने के लिए टैप करें।</string>
+    <string name="permission_home_body">रील्स गिनने और रोकने के लिए एक्सेसिबिलिटी चालू करने हेतु टैप करें।</string>
     <string name="permission_home_ready">अनुमतियाँ चालू हैं</string>
+    <string name="permission_reels_prompt_title">सीमा सहेजी गई! एक्सेसिबिलिटी चालू करें</string>
+    <string name="permission_reels_prompt_body">आपकी दैनिक %1$d रील्स गिनने और सीमा पूरी होने पर रोकने के लिए NullWave को एक्सेसिबिलिटी अनुमति चाहिए।</string>
+    <string name="permission_reels_prompt_full_guide">पूरा गाइड देखें</string>
+    <string name="permission_reels_banner_missing">एक्सेसिबिलिटी बंद है — रील्स गिनती और सुरक्षा चालू करने के लिए टैप करें।</string>
 </resources>

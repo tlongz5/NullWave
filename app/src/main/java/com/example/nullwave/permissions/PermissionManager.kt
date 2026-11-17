@@ -56,7 +56,9 @@ class PermissionManager(private val context: Context) {
             SetupPermission.NOTIFICATIONS -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
             } else return openAppDetails()
-            SetupPermission.BATTERY -> Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+            // Open this app directly so the user does not have to find it in a device-wide list
+            SetupPermission.BATTERY -> return openAppDetails() ||
+                launch(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
         }
         return launch(intent) || openAppDetails()
     }

@@ -3,7 +3,7 @@
     <string name="quiz_later">稍后</string>
     <string name="quiz_progress">%1$d / %2$d</string>
     <string name="quiz_intro_label">专注习惯小调查</string>
-    <string name="quiz_duration">4 个问题 · 约 30 秒</string>
+    <string name="quiz_duration">4 个问题</string>
     <string name="quiz_tap_hint">点击选项以继续</string>
     <string name="quiz_moment_title">你通常在什么时候容易陷入刷屏？</string>
     <string name="quiz_moment_hint">选择一个最符合你日常情况的时刻。</string>

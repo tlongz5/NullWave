@@ -2,7 +2,6 @@
     <string name="permission_eyebrow">THIẾT LẬP NHANH</string>
     <string name="permission_title">Bật quyền để</string>
     <string name="permission_title_highlight">bảo vệ tập trung.</string>
-    <string name="permission_intro">Chỉ cần 2 quyền chính để NullWave tự động chặn Reels và ứng dụng xao nhãng.</string>
     <string name="permission_more_toggle">Quyền bổ sung (Thông báo, Pin, Báo thức)</string>
     <string name="permission_progress">Đã bật %1$d/1 quyền quan trọng</string>
     <string name="permission_for_blocking">QUAN TRỌNG</string>
@@ -13,21 +12,15 @@
     <string name="permission_enable">Bật</string>
     <string name="permission_manage">Đã bật</string>
     <string name="permission_accessibility_title">Trợ năng</string>
-    <string name="permission_accessibility_body">Tự thoát Reels/Shorts &amp; chặn app xao nhãng.</string>
     <string name="permission_accessibility_disclosure">Chỉ dùng để nhận biết ứng dụng đang mở ngay trên máy. Không đọc tin nhắn, mật khẩu hay thu thập dữ liệu cá nhân.</string>
     <string name="permission_accessibility_steps">1. Chọn Ứng dụng đã cài đặt → NullWave\n2. Gạt công tắc bật &amp; Xác nhận</string>
-    <string name="permission_usage_title">Thống kê sử dụng</string>
-    <string name="permission_usage_body">Đo thời gian dùng app &amp; giới hạn mỗi ngày.</string>
-    <string name="permission_usage_steps">Tìm NullWave và bật “Cho phép truy cập dữ liệu sử dụng”.</string>
     <string name="permission_notifications_title">Thông báo</string>
-    <string name="permission_notifications_body">Nhắc phiên tập trung &amp; cảnh báo giới hạn.</string>
     <string name="permission_alarms_title">Báo thức chính xác</string>
     <string name="permission_alarms_body">Kích hoạt lịch tập trung đúng giờ.</string>
     <string name="permission_alarms_steps">Cho phép NullWave đặt báo thức và lời nhắc.</string>
     <string name="permission_battery_title">Chạy nền không hạn chế</string>
-    <string name="permission_battery_body">Giữ tính năng chặn hoạt động ổn định.</string>
-    <string name="permission_battery_steps">Chọn “Không tối ưu hóa” hoặc “Không hạn chế” cho NullWave.</string>
-    <string name="permission_battery_note">Giúp dịch vụ chặn không bị hệ thống tắt ngầm.</string>
+    <string name="permission_battery_steps">Trong cài đặt ứng dụng NullWave, chọn Pin → “Không hạn chế” hoặc “Không tối ưu hóa”. Tên mục có thể khác tùy máy.</string>
+    <string name="permission_battery_note">Giúp giảm hạn chế chạy nền do tiết kiệm pin.</string>
     <string name="permission_battery_exempt">Đã bật</string>
     <string name="permission_battery_not_exempt">Chưa bật</string>
     <string name="permission_saver_on">Đang bật tiết kiệm pin.</string>
@@ -38,10 +31,13 @@
     <string name="permission_settings_error">Chưa mở được. Hãy vào Cài đặt → Ứng dụng → NullWave.</string>
     <string name="permission_go_home">Bắt đầu ngay</string>
     <string name="permission_timer_only">Bỏ qua lúc này</string>
-    <string name="permission_optional_note">Xử lý 100% trên thiết bị • An toàn quyền riêng tư</string>
     <string name="permission_background_info">Bạn có thể bật/tắt lại bất cứ lúc nào trong Cài đặt.</string>
     <string name="permission_home_open">Quyền truy cập</string>
     <string name="permission_home_title">Bật quyền chặn ứng dụng</string>
-    <string name="permission_home_body">Chạm để bật Trợ năng &amp; Thống kê sử dụng.</string>
+    <string name="permission_home_body">Chạm để bật Trợ năng giúp đếm và tạm dừng Reels.</string>
     <string name="permission_home_ready">Đã cấp đủ quyền chính</string>
+    <string name="permission_reels_prompt_title">Đã lưu giới hạn! Hãy bật Trợ năng</string>
+    <string name="permission_reels_prompt_body">Để đếm đủ %1$d video mỗi ngày và tự động tạm dừng khi chạm hạn mức, NullWave cần quyền Trợ năng.</string>
+    <string name="permission_reels_prompt_full_guide">Xem hướng dẫn</string>
+    <string name="permission_reels_banner_missing">Chưa bật Trợ năng — chạm để kích hoạt đếm và bảo vệ Reels.</string>
 </resources>

@@ -35,7 +35,6 @@
     <string name="home_action_limits_title">Лимиты</string>
     <string name="home_action_limits_body">Дневные лимиты для приложений и коротких видео</string>
     <string name="home_action_insights_title">Статистика</string>
-    <string name="home_action_insights_body">Поймите свой дневной ритм</string>
     <string name="home_limits_hint">Приложения &amp; короткие видео</string>
     <string name="home_insights_hint">Ваш день наглядно</string>
     <string name="home_timer_unit">минут спокойствия</string>

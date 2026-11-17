@@ -159,12 +159,8 @@ private fun LanguageContent(
                     )
                 }
                 Spacer(Modifier.height(16.dp))
-                Text(stringResource(R.string.language_eyebrow), style = MaterialTheme.typography.labelSmall, color = OnboardingColors.Coral, textAlign = TextAlign.Center)
-                Spacer(Modifier.height(12.dp))
                 Text(stringResource(R.string.language_title), style = MaterialTheme.typography.headlineLarge, color = OnboardingColors.White, textAlign = TextAlign.Center)
-                Spacer(Modifier.height(14.dp))
-                Text(stringResource(R.string.language_description), style = MaterialTheme.typography.bodyMedium, color = OnboardingColors.Muted, textAlign = TextAlign.Center)
-                Spacer(Modifier.height(28.dp))
+                Spacer(Modifier.height(24.dp))
                 Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     val languageOptions = listOf(
                         "vi" to R.string.language_vietnamese,
@@ -206,8 +202,6 @@ private fun LanguageContent(
                         }
                     }
                 )
-                Spacer(Modifier.height(16.dp))
-                Text(stringResource(R.string.language_hint), style = MaterialTheme.typography.bodySmall, color = OnboardingColors.Muted, textAlign = TextAlign.Center)
             }
         }
     }

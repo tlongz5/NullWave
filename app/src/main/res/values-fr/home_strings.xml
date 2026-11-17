@@ -35,7 +35,6 @@
     <string name="home_action_limits_title">Limites</string>
     <string name="home_action_limits_body">Quotas quotidiens pour les applis et les Reels</string>
     <string name="home_action_insights_title">Statistiques</string>
-    <string name="home_action_insights_body">Comprenez votre rythme quotidien</string>
     <string name="home_limits_hint">Applis &amp; vidéos courtes</string>
     <string name="home_insights_hint">Comprenez votre journée</string>
     <string name="home_timer_unit">minutes de calme</string>

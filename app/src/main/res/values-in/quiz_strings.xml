@@ -3,7 +3,7 @@
     <string name="quiz_later">Nanti</string>
     <string name="quiz_progress">%1$d dari %2$d</string>
     <string name="quiz_intro_label">CHECK-IN FOKUSMU</string>
-    <string name="quiz_duration">4 pertanyaan · sekitar 30 detik</string>
+    <string name="quiz_duration">4 pertanyaan</string>
     <string name="quiz_tap_hint">Ketuk jawaban untuk melanjutkan</string>
     <string name="quiz_moment_title">Kapan scrolling paling sering menarik perhatianmu?</string>
     <string name="quiz_moment_hint">Pilih momen yang terasa paling akrab.</string>

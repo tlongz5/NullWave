@@ -2,9 +2,8 @@
     <string name="permission_eyebrow">CONFIGURATION RAPIDE</string>
     <string name="permission_title">Activez l’accès pour</string>
     <string name="permission_title_highlight">protéger votre concentration.</string>
-    <string name="permission_intro">Activez ces 2 autorisations essentielles pour que NullWave puisse bloquer les Reels et les distractions.</string>
     <string name="permission_more_toggle">Plus d’autorisations (Notifications, Batterie)</string>
-    <string name="permission_progress">%1$d/2 autorisations essentielles activées</string>
+    <string name="permission_progress">%1$d/1 autorisation essentielle activée</string>
     <string name="permission_for_blocking">REQUIS</string>
     <string name="permission_recommended">FACULTATIF</string>
     <string name="permission_for_schedules">FACULTATIF</string>
@@ -13,19 +12,13 @@
     <string name="permission_enable">Activer</string>
     <string name="permission_manage">Activé</string>
     <string name="permission_accessibility_title">Accessibilité</string>
-    <string name="permission_accessibility_body">Quittez automatiquement les Reels et bloquez les applis distrayantes.</string>
     <string name="permission_accessibility_disclosure">NullWave détecte uniquement les fenêtres d’applications actives sur votre appareil pour bloquer les distractions. Il ne lit jamais vos messages, mots de passe ou données personnelles.</string>
     <string name="permission_accessibility_steps">1. Appuyez sur Applications installées → NullWave\n2. Activez l’interrupteur et confirmez</string>
-    <string name="permission_usage_title">Accès aux données d’utilisation</string>
-    <string name="permission_usage_body">Suivez le temps quotidien passé sur les applis et les limites d’écran.</string>
-    <string name="permission_usage_steps">Trouvez NullWave et activez « Autoriser l’accès aux données d’utilisation ».</string>
     <string name="permission_notifications_title">Notifications</string>
-    <string name="permission_notifications_body">Alertes de limites et du minuteur de concentration.</string>
     <string name="permission_alarms_title">Alarmes exactes</string>
     <string name="permission_alarms_body">Lancez les sessions programmées à l’heure.</string>
     <string name="permission_alarms_steps">Autorisez NullWave à programmer des alarmes exactes.</string>
     <string name="permission_battery_title">Batterie sans restriction</string>
-    <string name="permission_battery_body">Maintenez la protection active en arrière-plan.</string>
     <string name="permission_battery_steps">Sélectionnez « Sans restriction » ou « Ne pas optimiser » pour NullWave.</string>
     <string name="permission_battery_note">Aide à maintenir un blocage fiable en arrière-plan.</string>
     <string name="permission_battery_exempt">Activé</string>
@@ -38,10 +31,13 @@
     <string name="permission_settings_error">Impossible d’ouvrir les Paramètres. Essayez Paramètres → Applications → NullWave.</string>
     <string name="permission_go_home">Commencer à utiliser NullWave</string>
     <string name="permission_timer_only">Passer pour l’instant</string>
-    <string name="permission_optional_note">Confidentialité 100 % sur votre appareil.</string>
     <string name="permission_background_info">Vous pouvez modifier ces options à tout moment dans les Paramètres.</string>
     <string name="permission_home_open">Autorisations</string>
     <string name="permission_home_title">Activer les autorisations de blocage</string>
-    <string name="permission_home_body">Appuyez pour activer l’Accessibilité et l’Accès à l’utilisation.</string>
+    <string name="permission_home_body">Appuyez pour activer l’Accessibilité afin de compter et mettre en pause les reels.</string>
     <string name="permission_home_ready">Autorisations activées</string>
+    <string name="permission_reels_prompt_title">Limite enregistrée ! Activez l’Accessibilité</string>
+    <string name="permission_reels_prompt_body">Pour compter vos %1$d reels par jour et mettre en pause à la limite, NullWave a besoin de l’Accessibilité.</string>
+    <string name="permission_reels_prompt_full_guide">Guide complet</string>
+    <string name="permission_reels_banner_missing">Accessibilité désactivée — touchez pour activer le suivi des Reels.</string>
 </resources>

@@ -1,12 +1,9 @@
 <resources>
-    <string name="language_eyebrow">GANZ NACH DEINEM GEFÜHL</string>
     <string name="language_title">Wähle deine\nSprache.</string>
-    <string name="language_description">Wähle die Sprache, mit der du dich am wohlsten fühlst. Du kannst sie später auf der Startseite ändern.</string>
     <string name="language_continue">Weiter</string>
     <string name="language_saving">Wird gespeichert…</string>
     <string name="language_save_error">Sprache konnte nicht gespeichert werden. Bitte versuche es erneut.</string>
     <string name="language_change">Sprache ändern</string>
-    <string name="language_hint">Eine vertraute Sprache. Ein frischer Start.</string>
     <string name="language_english" translatable="false">English</string>
     <string name="language_vietnamese" translatable="false">Tiếng Việt</string>
     <string name="language_chinese" translatable="false">中文 (简体)</string>

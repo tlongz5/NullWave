@@ -3,7 +3,7 @@
     <string name="quiz_later">나중에</string>
     <string name="quiz_progress">%1$d / %2$d</string>
     <string name="quiz_intro_label">집중 습관 체크인</string>
-    <string name="quiz_duration">질문 4개 · 약 30초 소요</string>
+    <string name="quiz_duration">질문 4개</string>
     <string name="quiz_tap_hint">답변을 탭하여 계속하기</string>
     <string name="quiz_moment_title">주로 언제 스크롤에 빠져들게 되나요?</string>
     <string name="quiz_moment_hint">가장 익숙하게 느껴지는 순간을 골라보세요.</string>

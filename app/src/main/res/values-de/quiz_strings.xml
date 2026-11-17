@@ -3,7 +3,7 @@
     <string name="quiz_later">Später</string>
     <string name="quiz_progress">%1$d von %2$d</string>
     <string name="quiz_intro_label">DEIN FOKUS-CHECK-IN</string>
-    <string name="quiz_duration">4 Fragen · etwa 30 Sekunden</string>
+    <string name="quiz_duration">4 Fragen</string>
     <string name="quiz_tap_hint">Tippe auf eine Antwort, um fortzufahren</string>
     <string name="quiz_moment_title">Wann zieht dich das Scrollen in seinen Bann?</string>
     <string name="quiz_moment_hint">Wähle den Moment, der dir am vertrautesten vorkommt.</string>

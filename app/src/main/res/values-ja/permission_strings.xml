@@ -2,9 +2,8 @@
     <string name="permission_eyebrow">かんたん初期設定</string>
     <string name="permission_title">集中を守るために</string>
     <string name="permission_title_highlight">権限をオンにしましょう。</string>
-    <string name="permission_intro">NullWave がショート動画や気が散るアプリをブロックできるよう、2つの基本権限をオンにしてください。</string>
     <string name="permission_more_toggle">その他の権限（通知、バッテリー）</string>
-    <string name="permission_progress">基本権限 %1$d/2 件が有効</string>
+    <string name="permission_progress">基本権限 %1$d/1 件が有効</string>
     <string name="permission_for_blocking">必須</string>
     <string name="permission_recommended">任意</string>
     <string name="permission_for_schedules">任意</string>
@@ -13,19 +12,13 @@
     <string name="permission_enable">オンにする</string>
     <string name="permission_manage">設定済み</string>
     <string name="permission_accessibility_title">ユーザー補助</string>
-    <string name="permission_accessibility_body">ショート動画の自動終了とアプリのブロックに使用します。</string>
     <string name="permission_accessibility_disclosure">NullWave は気が散るアプリをブロックするために現在開いている画面のみを検知します。メッセージやパスワード、個人データを読み取ることは一切ありません。</string>
     <string name="permission_accessibility_steps">1.「インストール済みのアプリ」→「NullWave」をタップ\n2. スイッチをオンにして確認</string>
-    <string name="permission_usage_title">使用状況へのアクセス</string>
-    <string name="permission_usage_body">1日のアプリ利用時間と上限を記録します。</string>
-    <string name="permission_usage_steps">NullWave を選び、「使用状況へのアクセスを許可」をオンにしてください。</string>
     <string name="permission_notifications_title">通知</string>
-    <string name="permission_notifications_body">集中タイマーや上限のお知らせを受け取ります。</string>
     <string name="permission_alarms_title">正確なアラーム</string>
     <string name="permission_alarms_body">スケジュールした集中モードを時間通りに開始します。</string>
     <string name="permission_alarms_steps">NullWave に正確なアラームの設定を許可してください。</string>
     <string name="permission_battery_title">バッテリーの制限なし</string>
-    <string name="permission_battery_body">バックグラウンドでも保護機能を安定して動かします。</string>
     <string name="permission_battery_steps">NullWave のバッテリー設定で「制限なし」または「最適化しない」を選択してください。</string>
     <string name="permission_battery_note">バックグラウンドでのブロックを安定させるのに役立ちます。</string>
     <string name="permission_battery_exempt">設定済み</string>
@@ -38,10 +31,13 @@
     <string name="permission_settings_error">設定を開けませんでした。「設定 → アプリ → NullWave」からお試しください。</string>
     <string name="permission_go_home">NullWave をはじめる</string>
     <string name="permission_timer_only">今はスキップ</string>
-    <string name="permission_optional_note">100% 端末内で処理され、プライバシーを守ります。</string>
     <string name="permission_background_info">これらはいつでも設定から変更できます。</string>
     <string name="permission_home_open">権限設定</string>
     <string name="permission_home_title">アプリブロックの権限を有効にする</string>
-    <string name="permission_home_body">タップしてユーザー補助と使用状況へのアクセスをオンにします。</string>
+    <string name="permission_home_body">タップしてユーザー補助を有効にし、ショート動画のカウントと停止を行います。</string>
     <string name="permission_home_ready">権限は有効です</string>
+    <string name="permission_reels_prompt_title">上限を保存しました！ユーザー補助をオンに</string>
+    <string name="permission_reels_prompt_body">1日 %1$d 本のショート動画をカウントして上限時に一時停止するため、ユーザー補助の権限が必要です。</string>
+    <string name="permission_reels_prompt_full_guide">手順を見る</string>
+    <string name="permission_reels_banner_missing">ユーザー補助がオフです — タップしてカウントと保護を有効にします。</string>
 </resources>

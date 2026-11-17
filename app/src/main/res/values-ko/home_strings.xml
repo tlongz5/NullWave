@@ -35,7 +35,6 @@
     <string name="home_action_limits_title">제한 설정</string>
     <string name="home_action_limits_body">앱 및 숏폼 영상의 일일 예산</string>
     <string name="home_action_insights_title">인사이트</string>
-    <string name="home_action_insights_body">하루의 리듬 이해하기</string>
     <string name="home_limits_hint">앱 및 숏폼 영상</string>
     <string name="home_insights_hint">나의 하루 돌아보기</string>
     <string name="home_timer_unit">분간의 평온함</string>

@@ -2,9 +2,8 @@
     <string name="permission_eyebrow">PENGATURAN CEPAT</string>
     <string name="permission_title">Aktifkan akses untuk</string>
     <string name="permission_title_highlight">menjaga fokusmu.</string>
-    <string name="permission_intro">Aktifkan 2 izin utama ini agar NullWave dapat memblokir Reels &amp; distraksi.</string>
     <string name="permission_more_toggle">Izin lainnya (Notifikasi, Baterai)</string>
-    <string name="permission_progress">%1$d/2 izin utama diaktifkan</string>
+    <string name="permission_progress">%1$d/1 izin utama diaktifkan</string>
     <string name="permission_for_blocking">WAJIB</string>
     <string name="permission_recommended">OPSIONAL</string>
     <string name="permission_for_schedules">OPSIONAL</string>
@@ -13,19 +12,13 @@
     <string name="permission_enable">Aktifkan</string>
     <string name="permission_manage">Selesai</string>
     <string name="permission_accessibility_title">Aksesibilitas</string>
-    <string name="permission_accessibility_body">Keluar otomatis dari Reels &amp; blokir aplikasi pengganggu.</string>
     <string name="permission_accessibility_disclosure">NullWave hanya mendeteksi jendela aplikasi aktif di perangkatmu untuk memblokir distraksi. NullWave tidak pernah membaca pesan, kata sandi, atau data pribadi.</string>
     <string name="permission_accessibility_steps">1. Ketuk Aplikasi terinstal → NullWave\n2. Nyalakan sakelar &amp; konfirmasi</string>
-    <string name="permission_usage_title">Akses penggunaan</string>
-    <string name="permission_usage_body">Lacak waktu aplikasi harian &amp; batas layar.</string>
-    <string name="permission_usage_steps">Cari NullWave lalu aktifkan “Izinkan akses penggunaan”.</string>
     <string name="permission_notifications_title">Notifikasi</string>
-    <string name="permission_notifications_body">Timer fokus &amp; pengingat batas.</string>
     <string name="permission_alarms_title">Alarm tepat waktu</string>
     <string name="permission_alarms_body">Jalankan jadwal fokus tepat waktu.</string>
     <string name="permission_alarms_steps">Izinkan NullWave menyetel alarm tepat waktu.</string>
     <string name="permission_battery_title">Baterai tanpa batas</string>
-    <string name="permission_battery_body">Jaga perlindungan tetap aktif di latar belakang.</string>
     <string name="permission_battery_steps">Pilih “Tidak dibatasi” atau “Jangan optimalkan” untuk NullWave.</string>
     <string name="permission_battery_note">Membantu pemblokiran latar belakang tetap andal.</string>
     <string name="permission_battery_exempt">Selesai</string>
@@ -38,10 +31,13 @@
     <string name="permission_settings_error">Tidak dapat membuka Setelan. Coba Setelan → Aplikasi → NullWave.</string>
     <string name="permission_go_home">Mulai gunakan NullWave</string>
     <string name="permission_timer_only">Lewati untuk sekarang</string>
-    <string name="permission_optional_note">100% privasi di perangkat.</string>
     <string name="permission_background_info">Kamu dapat mengubahnya kapan saja di Setelan.</string>
     <string name="permission_home_open">Izin</string>
     <string name="permission_home_title">Aktifkan izin pemblokiran aplikasi</string>
-    <string name="permission_home_body">Ketuk untuk mengaktifkan Aksesibilitas &amp; Akses penggunaan.</string>
+    <string name="permission_home_body">Ketuk untuk mengaktifkan Aksesibilitas guna menghitung dan menjeda reels.</string>
     <string name="permission_home_ready">Izin telah aktif</string>
+    <string name="permission_reels_prompt_title">Batas disimpan! Aktifkan Aksesibilitas</string>
+    <string name="permission_reels_prompt_body">Untuk menghitung %1$d reels harian dan menjeda saat batas tercapai, NullWave memerlukan izin Aksesibilitas.</string>
+    <string name="permission_reels_prompt_full_guide">Panduan lengkap</string>
+    <string name="permission_reels_banner_missing">Aksesibilitas nonaktif — ketuk untuk mengaktifkan penghitung &amp; perlindungan Reels.</string>
 </resources>

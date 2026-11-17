@@ -35,7 +35,6 @@
     <string name="home_action_limits_title">Batas</string>
     <string name="home_action_limits_body">Kuota harian untuk aplikasi dan video pendek</string>
     <string name="home_action_insights_title">Statistik</string>
-    <string name="home_action_insights_body">Pahami ritme harianmu</string>
     <string name="home_limits_hint">Aplikasi &amp; video pendek</string>
     <string name="home_insights_hint">Pahami harimu</string>
     <string name="home_timer_unit">menit ketenangan</string>

@@ -2,41 +2,43 @@
 <resources>
     <string name="wb_settings">सेटिंग्स</string>
     <string name="wb_reels">रील्स</string>
-    <string name="wb_reels_locked_banner">अनुशासन बनाने के लिए 3 दिनों के लिए लॉक है। आप %1$s में अपना लक्ष्य फिर से बदल सकते हैं।</string>
-    <string name="wb_reels_locked_btn">लक्ष्य लॉक है (%1$s)</string>
-    <string name="wb_reels_unlock_test">परीक्षण मोड · अभी अनलॉक करें</string>
-    <string name="wb_active_status">सक्रिय</string>
 
     <string name="settings_title">सेटिंग्स और सहायता</string>
-    <string name="settings_subtitle">प्राथमिकताएं, प्रतिक्रिया और गोपनीयता</string>
     <string name="settings_section_feedback">सहायता और प्रतिक्रिया</string>
     <string name="settings_email_support_title">प्रश्न और सहायता</string>
-    <string name="settings_email_support_desc">ईमेल द्वारा प्रश्न भेजें या सहायता प्राप्त करें</string>
     <string name="settings_email_feedback_title">ऐप सुधार के सुझाव</string>
-    <string name="settings_email_feedback_desc">NullWave को बेहतर बनाने के लिए विचार साझा करें</string>
     <string name="settings_section_app">ऐप और अनुभव</string>
     <string name="settings_rate_title">हमें रेटिंग दें</string>
-    <string name="settings_rate_desc">Google Play Store पर 5 स्टार देकर हमारा समर्थन करें</string>
     <string name="settings_privacy_title">गोपनीयता नीति</string>
-    <string name="settings_privacy_desc">डिवाइस पर स्थानीय प्रोसेसिंग और सख्त गोपनीयता</string>
     <string name="settings_section_system">सिस्टम और विकल्प</string>
     <string name="settings_language_title">भाषा</string>
     <string name="settings_permissions_title">सिस्टम अनुमतियां</string>
     <string name="settings_permissions_ready">पहुंच-योग्यता (Accessibility) चालू है</string>
     <string name="settings_permissions_needed">अनुमति आवश्यक है</string>
     <string name="settings_version_title">NullWave</string>
-    <string name="settings_version_body">v1.0.0 · रील्स फोकस संस्करण</string>
     <string name="settings_email_copied">ईमेल क्लिपबोर्ड पर कॉपी किया गया: %1$s</string>
     <string name="settings_privacy_dialog_title">गोपनीयता नीति</string>
     <string name="settings_privacy_close">बंद करें</string>
 
     <string name="home_reels_today_label">आज का रील्स बजट</string>
-    <string name="home_reels_adjust_button">बजट बदलें</string>
-    <string name="home_reels_insights_button">आंकड़े देखें</string>
+    <string name="home_reels_adjust_button">समायोजित करें</string>
+    <string name="home_reels_insights_button">आँकड़े</string>
     <string name="home_settings_card_title">सेटिंग्स और सहायता</string>
-    <string name="home_settings_card_desc">गोपनीयता नीति, रेटिंग, ईमेल द्वारा प्रश्न और सुझाव</string>
     <string name="home_action_reels_title">रील्स सेटिंग्स</string>
-    <string name="home_action_reels_body">दैनिक सीमा, प्लेटफॉर्म और लकी व्हील</string>
     <string name="home_streak_tag">%1$d-दिन की स्ट्रीक</string>
     <string name="home_status_protecting">पहुंच-योग्यता सक्रिय · रील्स पर नज़र रखी जा रही है</string>
+
+    <string name="settings_streak_preview_title">स्ट्रीक फ्लेम्स</string>
+    <string name="streak_preview_dialog_title">स्ट्रीक फ्लेम स्तर</string>
+    <string name="streak_preview_dialog_desc">अधिक चमकदार फ्लेम स्तर अनलॉक करने के लिए रोज़ाना लक्ष्य बनाए रखें</string>
+    <string name="streak_preview_days_label">%1$d दिन</string>
+    <string name="streak_preview_top_badge">शीर्ष बार</string>
+    <string name="streak_preview_unlocked">अनलॉक हो गया</string>
+    <string name="streak_preview_locked_remaining">अनलॉक करने के लिए %1$d दिन और</string>
+    <string name="streak_preview_close">बंद करें</string>
+    <string name="streak_tier_quiet">चिंगारी</string>
+    <string name="streak_tier_mint">मिंट</string>
+    <string name="streak_tier_blue">कोबाल्ट</string>
+    <string name="streak_tier_coral">कोरल</string>
+    <string name="streak_tier_aurora">ऑरोरा</string>
 </resources>

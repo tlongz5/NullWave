@@ -3,7 +3,7 @@
     <string name="quiz_later">Plus tard</string>
     <string name="quiz_progress">%1$d sur %2$d</string>
     <string name="quiz_intro_label">VOTRE BILAN DE CONCENTRATION</string>
-    <string name="quiz_duration">4 questions · environ 30 secondes</string>
+    <string name="quiz_duration">4 questions</string>
     <string name="quiz_tap_hint">Appuyez sur une réponse pour continuer</string>
     <string name="quiz_moment_title">Quand le défilement vous attire-t-il ?</string>
     <string name="quiz_moment_hint">Choisissez le moment qui vous semble le plus familier.</string>

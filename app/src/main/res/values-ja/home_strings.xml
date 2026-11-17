@@ -35,7 +35,6 @@
     <string name="home_action_limits_title">上限設定</string>
     <string name="home_action_limits_body">アプリとショート動画の1日の目安</string>
     <string name="home_action_insights_title">インサイト</string>
-    <string name="home_action_insights_body">日々のリズムを把握する</string>
     <string name="home_limits_hint">アプリとショート動画</string>
     <string name="home_insights_hint">1日の使い方を振り返る</string>
     <string name="home_timer_unit">分間の穏やかな時間</string>

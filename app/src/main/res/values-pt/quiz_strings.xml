@@ -3,7 +3,7 @@
     <string name="quiz_later">Mais tarde</string>
     <string name="quiz_progress">%1$d de %2$d</string>
     <string name="quiz_intro_label">SEU CHECK-IN DE FOCO</string>
-    <string name="quiz_duration">4 perguntas · cerca de 30 segundos</string>
+    <string name="quiz_duration">4 perguntas</string>
     <string name="quiz_tap_hint">Toque em uma resposta para continuar</string>
     <string name="quiz_moment_title">Quando a rolagem de tela prende você?</string>
     <string name="quiz_moment_hint">Escolha o momento que parece mais familiar.</string>

@@ -3,7 +3,7 @@
     <string name="quiz_later">Más tarde</string>
     <string name="quiz_progress">%1$d de %2$d</string>
     <string name="quiz_intro_label">EVALUACIÓN DE CONCENTRACIÓN</string>
-    <string name="quiz_duration">4 preguntas · unos 30 segundos</string>
+    <string name="quiz_duration">4 preguntas</string>
     <string name="quiz_tap_hint">Toca una respuesta para continuar</string>
     <string name="quiz_moment_title">¿Cuándo te atrapa el scroll?</string>
     <string name="quiz_moment_hint">Elige el momento que te resulte más familiar.</string>

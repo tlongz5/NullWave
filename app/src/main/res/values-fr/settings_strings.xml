@@ -2,41 +2,43 @@
 <resources>
     <string name="wb_settings">Paramètres</string>
     <string name="wb_reels">Reels</string>
-    <string name="wb_reels_locked_banner">Verrouillé pendant 3 jours pour favoriser la discipline. Vous pourrez ajuster votre objectif dans %1$s.</string>
-    <string name="wb_reels_locked_btn">Objectif verrouillé (%1$s)</string>
-    <string name="wb_reels_unlock_test">Mode test · Déverrouiller maintenant</string>
-    <string name="wb_active_status">Actif</string>
 
     <string name="settings_title">Paramètres &amp; Aide</string>
-    <string name="settings_subtitle">Préférences, retours &amp; confidentialité</string>
     <string name="settings_section_feedback">Assistance &amp; Avis</string>
     <string name="settings_email_support_title">Questions &amp; Assistance</string>
-    <string name="settings_email_support_desc">Posez vos questions ou demandez de l’aide par e-mail</string>
     <string name="settings_email_feedback_title">Suggestions d’amélioration</string>
-    <string name="settings_email_feedback_desc">Partagez vos idées pour améliorer NullWave</string>
     <string name="settings_section_app">Application &amp; Expérience</string>
     <string name="settings_rate_title">Évaluer l’application</string>
-    <string name="settings_rate_desc">Soutenez-nous avec 5 étoiles sur le Google Play Store</string>
     <string name="settings_privacy_title">Politique de confidentialité</string>
-    <string name="settings_privacy_desc">Traitement sur l’appareil &amp; engagement strict</string>
     <string name="settings_section_system">Système &amp; Options</string>
     <string name="settings_language_title">Langue</string>
     <string name="settings_permissions_title">Autorisations système</string>
     <string name="settings_permissions_ready">Accessibilité active</string>
     <string name="settings_permissions_needed">Autorisation requise</string>
     <string name="settings_version_title">NullWave</string>
-    <string name="settings_version_body">v1.0.0 · Édition Reels</string>
     <string name="settings_email_copied">E-mail copié dans le presse-papiers : %1$s</string>
     <string name="settings_privacy_dialog_title">Politique de confidentialité</string>
     <string name="settings_privacy_close">Fermer</string>
 
     <string name="home_reels_today_label">BUDGET REELS DU JOUR</string>
-    <string name="home_reels_adjust_button">Modifier le budget</string>
-    <string name="home_reels_insights_button">Voir les statistiques</string>
+    <string name="home_reels_adjust_button">Ajuster</string>
+    <string name="home_reels_insights_button">Statistiques</string>
     <string name="home_settings_card_title">Paramètres &amp; Aide</string>
-    <string name="home_settings_card_desc">Confidentialité, avis, questions et suggestions par e-mail</string>
     <string name="home_action_reels_title">Configuration Reels</string>
-    <string name="home_action_reels_body">Limite quotidienne, plateformes &amp; roue bonus</string>
     <string name="home_streak_tag">Série de %1$d jours</string>
     <string name="home_status_protecting">Accessibilité active · Surveillance des Reels</string>
+
+    <string name="settings_streak_preview_title">Flammes de série</string>
+    <string name="streak_preview_dialog_title">Niveaux de flamme de série</string>
+    <string name="streak_preview_dialog_desc">Restez régulier chaque jour pour débloquer des flammes plus vives</string>
+    <string name="streak_preview_days_label">%1$d jours</string>
+    <string name="streak_preview_top_badge">Barre supérieure</string>
+    <string name="streak_preview_unlocked">Débloqué</string>
+    <string name="streak_preview_locked_remaining">Encore %1$d jours pour débloquer</string>
+    <string name="streak_preview_close">Fermer</string>
+    <string name="streak_tier_quiet">Braise</string>
+    <string name="streak_tier_mint">Menthe</string>
+    <string name="streak_tier_blue">Cobalt</string>
+    <string name="streak_tier_coral">Corail</string>
+    <string name="streak_tier_aurora">Aurore</string>
 </resources>

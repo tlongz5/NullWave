@@ -2,9 +2,8 @@
     <string name="permission_eyebrow">CONFIGURAÇÃO RÁPIDA</string>
     <string name="permission_title">Ative o acesso para</string>
     <string name="permission_title_highlight">proteger seu foco.</string>
-    <string name="permission_intro">Ative estas 2 permissões essenciais para que o NullWave possa bloquear Reels e distrações.</string>
     <string name="permission_more_toggle">Mais permissões (Notificações, Bateria)</string>
-    <string name="permission_progress">%1$d/2 permissões essenciais ativadas</string>
+    <string name="permission_progress">%1$d/1 permissão essencial ativada</string>
     <string name="permission_for_blocking">OBRIGATÓRIO</string>
     <string name="permission_recommended">OPCIONAL</string>
     <string name="permission_for_schedules">OPCIONAL</string>
@@ -13,19 +12,13 @@
     <string name="permission_enable">Ativar</string>
     <string name="permission_manage">Concluído</string>
     <string name="permission_accessibility_title">Acessibilidade</string>
-    <string name="permission_accessibility_body">Saia automaticamente dos Reels e bloqueie apps que distraem.</string>
     <string name="permission_accessibility_disclosure">O NullWave detecta apenas as janelas de aplicativos ativos no seu dispositivo para bloquear distrações. Ele nunca lê mensagens, senhas ou dados pessoais.</string>
     <string name="permission_accessibility_steps">1. Toque em Apps instalados → NullWave\n2. Ative a chave e confirme</string>
-    <string name="permission_usage_title">Acesso de uso</string>
-    <string name="permission_usage_body">Acompanhe o tempo diário nos apps e os limites de tela.</string>
-    <string name="permission_usage_steps">Encontre o NullWave e ative “Permitir acesso de uso”.</string>
     <string name="permission_notifications_title">Notificações</string>
-    <string name="permission_notifications_body">Alertas de limite e timer de foco.</string>
     <string name="permission_alarms_title">Alarmes exatos</string>
     <string name="permission_alarms_body">Inicie o foco programado no horário certo.</string>
     <string name="permission_alarms_steps">Permita que o NullWave defina alarmes exatos.</string>
     <string name="permission_battery_title">Bateria sem restrições</string>
-    <string name="permission_battery_body">Mantenha a proteção ativa em segundo plano.</string>
     <string name="permission_battery_steps">Selecione “Sem restrições” ou “Não otimizar” para o NullWave.</string>
     <string name="permission_battery_note">Ajuda a manter o bloqueio em segundo plano confiável.</string>
     <string name="permission_battery_exempt">Concluído</string>
@@ -38,10 +31,13 @@
     <string name="permission_settings_error">Não foi possível abrir as Configurações. Tente Configurações → Aplicativos → NullWave.</string>
     <string name="permission_go_home">Começar a usar o NullWave</string>
     <string name="permission_timer_only">Pular por enquanto</string>
-    <string name="permission_optional_note">Privacidade 100% no dispositivo.</string>
     <string name="permission_background_info">Você pode alterar isso a qualquer momento nas Configurações.</string>
     <string name="permission_home_open">Permissões</string>
     <string name="permission_home_title">Ativar permissões de bloqueio de apps</string>
-    <string name="permission_home_body">Toque para ativar Acessibilidade e Acesso de uso.</string>
+    <string name="permission_home_body">Toque para ativar a Acessibilidade para contar e pausar reels.</string>
     <string name="permission_home_ready">Permissões ativadas</string>
+    <string name="permission_reels_prompt_title">Limite salvo! Ative a Acessibilidade</string>
+    <string name="permission_reels_prompt_body">Para contar seus %1$d reels diários e pausar ao atingir o limite, o NullWave precisa da Acessibilidade.</string>
+    <string name="permission_reels_prompt_full_guide">Ver guia</string>
+    <string name="permission_reels_banner_missing">Acessibilidade desativada — toque para ativar a proteção de Reels.</string>
 </resources>

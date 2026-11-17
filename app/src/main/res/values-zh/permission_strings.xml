@@ -2,9 +2,8 @@
     <string name="permission_eyebrow">快速设置</string>
     <string name="permission_title">开启权限，</string>
     <string name="permission_title_highlight">守护你的专注。</string>
-    <string name="permission_intro">开启这两项核心权限，以便 NullWave 拦截短视频与分心应用。</string>
     <string name="permission_more_toggle">更多权限（通知、电池）</string>
-    <string name="permission_progress">已开启 %1$d/2 项核心权限</string>
+    <string name="permission_progress">已开启 %1$d/1 项核心权限</string>
     <string name="permission_for_blocking">必需</string>
     <string name="permission_recommended">可选</string>
     <string name="permission_for_schedules">可选</string>
@@ -13,19 +12,13 @@
     <string name="permission_enable">去开启</string>
     <string name="permission_manage">已完成</string>
     <string name="permission_accessibility_title">无障碍服务</string>
-    <string name="permission_accessibility_body">自动退出短视频并拦截分心应用。</string>
     <string name="permission_accessibility_disclosure">NullWave 仅检测设备上当前活动的应用窗口以拦截分心内容，绝不会读取消息、密码或个人数据。</string>
     <string name="permission_accessibility_steps">1. 点击“已安装的应用” → NullWave\n2. 打开开关并确认</string>
-    <string name="permission_usage_title">使用情况访问权限</string>
-    <string name="permission_usage_body">统计每日应用时长与屏幕限额。</string>
-    <string name="permission_usage_steps">找到 NullWave 并开启“允许访问使用记录”。</string>
     <string name="permission_notifications_title">通知权限</string>
-    <string name="permission_notifications_body">接收专注计时器与限额提醒。</string>
     <string name="permission_alarms_title">精确闹钟</string>
     <string name="permission_alarms_body">按时启动预设的专注计划。</string>
     <string name="permission_alarms_steps">允许 NullWave 设置精确闹钟。</string>
     <string name="permission_battery_title">无限制电池使用</string>
-    <string name="permission_battery_body">保持后台守护持续稳定运行。</string>
     <string name="permission_battery_steps">为 NullWave 选择“无限制”或“不优化”。</string>
     <string name="permission_battery_note">有助于保持后台拦截功能稳定可靠。</string>
     <string name="permission_battery_exempt">已完成</string>
@@ -38,10 +31,13 @@
     <string name="permission_settings_error">无法打开设置。请尝试前往“设置 → 应用 → NullWave”。</string>
     <string name="permission_go_home">开始使用 NullWave</string>
     <string name="permission_timer_only">暂时跳过</string>
-    <string name="permission_optional_note">100% 本地处理，守护隐私。</string>
     <string name="permission_background_info">你可以随时在系统设置中更改这些权限。</string>
     <string name="permission_home_open">权限设置</string>
     <string name="permission_home_title">开启应用拦截权限</string>
-    <string name="permission_home_body">点击开启无障碍服务与使用情况访问权限。</string>
+    <string name="permission_home_body">点击开启无障碍服务以统计并暂停短视频。</string>
     <string name="permission_home_ready">权限已开启</string>
+    <string name="permission_reels_prompt_title">限额已保存！请开启无障碍权限</string>
+    <string name="permission_reels_prompt_body">为了统计每日 %1$d 条短视频并在达到上限时暂停，NullWave 需要开启无障碍服务。</string>
+    <string name="permission_reels_prompt_full_guide">查看完整指南</string>
+    <string name="permission_reels_banner_missing">无障碍服务未开启 — 点击立即开启短视频计数与拦截保护。</string>
 </resources>

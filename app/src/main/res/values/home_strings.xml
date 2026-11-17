@@ -35,7 +35,6 @@
     <string name="home_action_limits_title">Limits</string>
     <string name="home_action_limits_body">Daily budgets for apps and reels</string>
     <string name="home_action_insights_title">Insights</string>
-    <string name="home_action_insights_body">Understand your daily rhythm</string>
     <string name="home_limits_hint">Apps &amp; short videos</string>
     <string name="home_insights_hint">Understand your day</string>
     <string name="home_timer_unit">minutes of calm</string>

@@ -35,7 +35,6 @@
     <string name="home_action_limits_title">限额</string>
     <string name="home_action_limits_body">应用与短视频的每日预算</string>
     <string name="home_action_insights_title">洞察</string>
-    <string name="home_action_insights_body">了解你的日常节奏</string>
     <string name="home_limits_hint">应用与短视频</string>
     <string name="home_insights_hint">了解你的一天</string>
     <string name="home_timer_unit">分钟的宁静</string>

@@ -2,41 +2,43 @@
 <resources>
     <string name="wb_settings">設定</string>
     <string name="wb_reels">リール</string>
-    <string name="wb_reels_locked_banner">習慣づくりのため3日間固定されます。目標は %1$s 後に変更できます。</string>
-    <string name="wb_reels_locked_btn">目標ロック中 (%1$s)</string>
-    <string name="wb_reels_unlock_test">テストモード · 今すぐロック解除</string>
-    <string name="wb_active_status">有効</string>
 
     <string name="settings_title">設定とサポート</string>
-    <string name="settings_subtitle">設定、フィードバック、プライバシー</string>
     <string name="settings_section_feedback">サポートとフィードバック</string>
     <string name="settings_email_support_title">ご質問・サポート</string>
-    <string name="settings_email_support_desc">メールで質問やサポートを問い合わせる</string>
     <string name="settings_email_feedback_title">アプリ改善のご提案</string>
-    <string name="settings_email_feedback_desc">NullWave を良くするためのご意見を共有</string>
     <string name="settings_section_app">アプリについて</string>
     <string name="settings_rate_title">評価する</string>
-    <string name="settings_rate_desc">Google Play で星5つの評価をお願いします</string>
     <string name="settings_privacy_title">プライバシーポリシー</string>
-    <string name="settings_privacy_desc">端末内処理と厳格なプライバシー保護</string>
     <string name="settings_section_system">システムと設定</string>
     <string name="settings_language_title">言語</string>
     <string name="settings_permissions_title">システム権限</string>
     <string name="settings_permissions_ready">ユーザー補助が有効です</string>
     <string name="settings_permissions_needed">権限が必要です</string>
     <string name="settings_version_title">NullWave</string>
-    <string name="settings_version_body">v1.0.0 · ショート動画フォーカス版</string>
     <string name="settings_email_copied">メールアドレスをクリップボードにコピーしました: %1$s</string>
     <string name="settings_privacy_dialog_title">プライバシーポリシー</string>
     <string name="settings_privacy_close">閉じる</string>
 
     <string name="home_reels_today_label">今日のリール予算</string>
-    <string name="home_reels_adjust_button">目標を変更</string>
-    <string name="home_reels_insights_button">統計を見る</string>
+    <string name="home_reels_adjust_button">調整</string>
+    <string name="home_reels_insights_button">統計</string>
     <string name="home_settings_card_title">設定とサポート</string>
-    <string name="home_settings_card_desc">プライバシー、評価、質問・ご意見の送信</string>
     <string name="home_action_reels_title">リール設定</string>
-    <string name="home_action_reels_body">1日の上限、対象アプリとルーレット</string>
     <string name="home_streak_tag">%1$d日連続</string>
     <string name="home_status_protecting">ユーザー補助有効 · リールを監視中</string>
+
+    <string name="settings_streak_preview_title">連続記録の炎</string>
+    <string name="streak_preview_dialog_title">連続記録の炎ランク</string>
+    <string name="streak_preview_dialog_desc">毎日続けてより輝く炎のランクをアンロックしましょう</string>
+    <string name="streak_preview_days_label">%1$d日</string>
+    <string name="streak_preview_top_badge">上部バー</string>
+    <string name="streak_preview_unlocked">アンロック済み</string>
+    <string name="streak_preview_locked_remaining">解放まであと%1$d日</string>
+    <string name="streak_preview_close">閉じる</string>
+    <string name="streak_tier_quiet">残り火</string>
+    <string name="streak_tier_mint">ミント</string>
+    <string name="streak_tier_blue">コバルト</string>
+    <string name="streak_tier_coral">コーラル</string>
+    <string name="streak_tier_aurora">オーロラ</string>
 </resources>

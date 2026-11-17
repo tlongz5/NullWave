@@ -3,7 +3,7 @@
     <string name="quiz_later">बाद में</string>
     <string name="quiz_progress">%2$d में से %1$d</string>
     <string name="quiz_intro_label">आपका फ़ोकस चेक-इन</string>
-    <string name="quiz_duration">4 सवाल · लगभग 30 सेकंड</string>
+    <string name="quiz_duration">4 सवाल</string>
     <string name="quiz_tap_hint">आगे बढ़ने के लिए किसी उत्तर पर टैप करें</string>
     <string name="quiz_moment_title">स्क्रॉलिंग आपको कब अपनी ओर खींचती है?</string>
     <string name="quiz_moment_hint">वह पल चुनें जो सबसे ज़्यादा जाना-पहचाना लगे।</string>

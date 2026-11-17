@@ -3,7 +3,7 @@
     <string name="quiz_later">あとで</string>
     <string name="quiz_progress">%1$d / %2$d</string>
     <string name="quiz_intro_label">集中チェックイン</string>
-    <string name="quiz_duration">4つの質問 · 約30秒</string>
+    <string name="quiz_duration">4つの質問</string>
     <string name="quiz_tap_hint">回答をタップして次へ</string>
     <string name="quiz_moment_title">どんなときにスクロールが止まらなくなりますか？</string>
     <string name="quiz_moment_hint">一番よく当てはまる瞬間を選んでください。</string>

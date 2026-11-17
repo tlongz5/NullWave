@@ -3,7 +3,7 @@
     <string name="quiz_later">Позже</string>
     <string name="quiz_progress">%1$d из %2$d</string>
     <string name="quiz_intro_label">ПРОВЕРКА ФОКУСА</string>
-    <string name="quiz_duration">4 вопроса · около 30 секунд</string>
+    <string name="quiz_duration">4 вопроса</string>
     <string name="quiz_tap_hint">Нажмите на ответ, чтобы продолжить</string>
     <string name="quiz_moment_title">Когда скроллинг затягивает вас чаще всего?</string>
     <string name="quiz_moment_hint">Выберите момент, который кажется наиболее знакомым.</string>

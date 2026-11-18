@@ -13,7 +13,6 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import android.util.Log
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
@@ -37,11 +36,14 @@ import com.example.nullwave.MainActivity
 import com.example.nullwave.ui.screen.overlay.ReelsBlockOverlay
 import com.example.nullwave.ui.screen.overlay.ReelsCounterOverlayView
 import com.example.nullwave.ui.theme.NullWaveBrandTheme
+import com.example.nullwave.data.ReelsHistoryStore
 import com.example.nullwave.data.ReelsQuotaStore
 import com.example.nullwave.utils.PreferenceUtils
 import com.example.nullwave.utils.detector.ReelsCountPolicy
 import com.example.nullwave.utils.detector.ReelsDetectorV2
 import com.example.nullwave.utils.logd
+import com.example.nullwave.utils.loge
+import com.example.nullwave.utils.logw
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlin.math.roundToInt
@@ -68,18 +70,25 @@ object ReelsQuotaManager {
     private val _bonusViews = MutableStateFlow(0)
     val bonusViews = _bonusViews.asStateFlow()
 
-    fun syncFromPrefs() {
+    fun syncFromPrefs(): Boolean {
+        var dayReset = false
         runCatching {
-            ReelsQuotaStore.ensureDaySynced()
+            dayReset = ReelsQuotaStore.ensureDaySynced()
             _baseLimit.value = ReelsQuotaStore.getBaseLimit()
             _bonusViews.value = ReelsQuotaStore.getTodayBonus()
             _limit.value = ReelsQuotaStore.getTotalLimit()
             _viewed.value = ReelsQuotaStore.getTodayViewed()
+            ReelsHistoryStore.syncDaySnapshot(
+                dateKey = ReelsHistoryStore.todayKey(),
+                viewed = _viewed.value,
+                limit = _limit.value
+            )
         }
+        return dayReset
     }
 
-    fun updateBaseLimit(newBaseLimit: Int) {
-        ReelsQuotaStore.setBaseLimit(newBaseLimit)
+    fun updateBaseLimit(newBaseLimit: Int, lockCommitment: Boolean = true) {
+        ReelsQuotaStore.setBaseLimit(newBaseLimit, lockCommitment = lockCommitment)
         syncFromPrefs()
     }
 
@@ -120,15 +129,13 @@ class FocusAccessibilityService : AccessibilityService(), SavedStateRegistryOwne
         "com.ss.android.ugc.aweme.lite",
         "com.lemon.lvoverseas",
         "com.bd.nproject",
-        // Meta (Instagram, Facebook, Messenger, Threads)
+        // Meta (Instagram, Facebook, Threads) — standalone messaging apps (Messenger/Zalo) excluded in v1
         "com.instagram.android",
         "com.instagram.lite",
         "com.instagram.barcelona",
         "com.facebook.katana",
         "com.facebook.lite",
-        "com.facebook.orca",
-        // Zalo & Other Social Platforms (Snapchat Spotlight, X, Reddit)
-        "com.zing.zalo",
+        // Other Social Platforms (Snapchat Spotlight, X, Reddit)
         "com.snapchat.android",
         "com.twitter.android",
         "com.reddit.frontpage"
@@ -172,23 +179,71 @@ class FocusAccessibilityService : AccessibilityService(), SavedStateRegistryOwne
     private val mainHandler = Handler(Looper.getMainLooper())
     private val counterHideFallbackRunnable = Runnable {
         if (!isOverlayVisible && counterView != null) {
-            Log.d(REELS_LOG_TAG, "[OVERLAY] hide fallback triggered -> removing counter view")
+            logd(REELS_LOG_TAG) { "[OVERLAY] hide fallback triggered -> removing counter view" }
             removeCounterViewImmediately()
         }
     }
 
-    private var reelsViewed by mutableIntStateOf(0)
+    private val reelsViewed: Int
+        get() = ReelsQuotaManager.viewed.value
     private var isOverlayVisible = false
     private val reelsLimit: Int
         get() = ReelsQuotaManager.limit.value
     private var lastBlockActionElapsedMs = 0L
+    private var activeReelsPkg: String? = null
+    private var activeReelsStartElapsedMs = 0L
 
-    // Hide overlays when screen turns off; show again only after the user unlocks (ACTION_USER_PRESENT)
-    private val screenLockReceiver = object : BroadcastReceiver() {
+    private fun flushActiveReelsWatchTime(clearPkg: Boolean = true) {
+        val pkg = activeReelsPkg
+        val start = activeReelsStartElapsedMs
+        val now = SystemClock.elapsedRealtime()
+        if (clearPkg) {
+            activeReelsPkg = null
+            activeReelsStartElapsedMs = 0L
+        } else if (pkg != null) {
+            activeReelsStartElapsedMs = now
+        }
+        if (pkg != null && start > 0L) {
+            val elapsedSeconds = ((now - start) / 1000L).toInt().coerceIn(0, 3600)
+            if (elapsedSeconds >= 1) {
+                ReelsHistoryStore.recordWatchSeconds(
+                    dateKey = ReelsHistoryStore.todayKey(),
+                    pkg = pkg,
+                    seconds = elapsedSeconds,
+                    totalLimitToday = reelsLimit
+                )
+            }
+        }
+    }
+
+    // Receives date/time changes and screen state so quota automatically resets across midnight
+    private val timeAndScreenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
-            val vis = if (intent?.action == Intent.ACTION_SCREEN_OFF) View.GONE else View.VISIBLE
-            blockOverlayView?.visibility = vis
-            counterView?.visibility = vis
+            when (intent?.action) {
+                Intent.ACTION_SCREEN_OFF -> {
+                    flushActiveReelsWatchTime(clearPkg = true)
+                    blockOverlayView?.visibility = View.GONE
+                    counterView?.visibility = View.GONE
+                }
+                Intent.ACTION_USER_PRESENT,
+                Intent.ACTION_SCREEN_ON -> {
+                    blockOverlayView?.visibility = View.VISIBLE
+                    counterView?.visibility = View.VISIBLE
+                    val dayReset = ReelsQuotaManager.syncFromPrefs()
+                    if (dayReset && isBlockOverlayVisible && reelsViewed <= reelsLimit) {
+                        hideBlockOverlay()
+                    }
+                }
+                Intent.ACTION_DATE_CHANGED,
+                Intent.ACTION_TIME_CHANGED,
+                Intent.ACTION_TIMEZONE_CHANGED -> {
+                    logd(REELS_LOG_TAG) { "[RECEIVER] date/time changed (${intent.action}) -> syncing quota" }
+                    val dayReset = ReelsQuotaManager.syncFromPrefs()
+                    if (dayReset && isBlockOverlayVisible && reelsViewed <= reelsLimit) {
+                        hideBlockOverlay()
+                    }
+                }
+            }
         }
     }
 
@@ -200,49 +255,73 @@ class FocusAccessibilityService : AccessibilityService(), SavedStateRegistryOwne
             val foreground = foregroundPackage
             val stillForeground = foreground == null || foreground == pkg
 
+            // Always ensure day rollover has taken effect before checking quota or counting
+            val dayReset = ReelsQuotaManager.syncFromPrefs()
+            if (dayReset && isBlockOverlayVisible && reelsViewed <= reelsLimit) {
+                hideBlockOverlay()
+            }
+
             if (countedNewReel) {
-                val newCount = ReelsQuotaStore.recordReelViewed()
-                reelsViewed = newCount
+                val newCount = ReelsQuotaStore.recordReelViewed(pkg)
                 ReelsQuotaManager.updateViewed(newCount)
-                Log.d(REELS_LOG_TAG, "[S6] COUNT: pkg=$pkg viewed=$reelsViewed limit=$reelsLimit signature='$signature'")
+                logd(REELS_LOG_TAG) { "[S6] COUNT: pkg=$pkg viewed=$reelsViewed limit=$reelsLimit signature='$signature'" }
             }
             if (!stillForeground) {
-                Log.d(REELS_LOG_TAG, "[S5] SKIP_SHOW: stale result pkg=$pkg foreground=$foreground")
+                logd(REELS_LOG_TAG) { "[S5] SKIP_SHOW: stale result pkg=$pkg foreground=$foreground" }
                 return
             }
 
             if (reelsViewed > reelsLimit) {
-                Log.d(REELS_LOG_TAG, "[S6] LIMIT_REACHED: viewed=$reelsViewed limit=$reelsLimit -> blocking $pkg")
+                flushActiveReelsWatchTime(clearPkg = true)
+                logd(REELS_LOG_TAG) { "[S6] LIMIT_REACHED: viewed=$reelsViewed limit=$reelsLimit -> blocking $pkg" }
                 blockShortVideo(pkg)
             } else {
+                val now = SystemClock.elapsedRealtime()
+                when {
+                    activeReelsPkg != pkg -> {
+                        flushActiveReelsWatchTime(clearPkg = true)
+                        activeReelsPkg = pkg
+                        activeReelsStartElapsedMs = now
+                    }
+                    activeReelsStartElapsedMs > 0L && (now - activeReelsStartElapsedMs) >= 15_000L -> {
+                        flushActiveReelsWatchTime(clearPkg = false)
+                    }
+                    activeReelsStartElapsedMs == 0L -> {
+                        activeReelsStartElapsedMs = now
+                    }
+                }
                 showCounter(animateBounce = countedNewReel)
             }
         }
 
         override fun onReelsHidden(pkg: String) {
-            Log.d(REELS_LOG_TAG, "[S4] HIDE: not_in_reels pkg=$pkg")
+            flushActiveReelsWatchTime(clearPkg = true)
+            logd(REELS_LOG_TAG) { "[S4] HIDE: not_in_reels pkg=$pkg" }
             hideCounter()
         }
     }
 
     override fun onCreate() {
         super.onCreate()
-        Log.d(REELS_LOG_TAG, "[LIFECYCLE] onCreate: preparing Compose owners")
+        logd(REELS_LOG_TAG) { "[LIFECYCLE] onCreate: preparing Compose owners" }
         savedStateController.performAttach()
         savedStateController.performRestore(null)
         serviceLifecycle.currentState = Lifecycle.State.CREATED
         ReelsQuotaManager.syncFromPrefs()
-        reelsViewed = ReelsQuotaStore.getTodayViewed()
         ContextCompat.registerReceiver(
             this,
-            screenLockReceiver,
+            timeAndScreenReceiver,
             IntentFilter().apply {
                 addAction(Intent.ACTION_SCREEN_OFF)
+                addAction(Intent.ACTION_SCREEN_ON)
                 addAction(Intent.ACTION_USER_PRESENT)
+                addAction(Intent.ACTION_DATE_CHANGED)
+                addAction(Intent.ACTION_TIME_CHANGED)
+                addAction(Intent.ACTION_TIMEZONE_CHANGED)
             },
             ContextCompat.RECEIVER_NOT_EXPORTED
         )
-        Log.d(REELS_LOG_TAG, "[LIFECYCLE] onCreate: state=${serviceLifecycle.currentState}")
+        logd(REELS_LOG_TAG) { "[LIFECYCLE] onCreate: state=${serviceLifecycle.currentState}" }
     }
 
     override fun onServiceConnected() {
@@ -250,7 +329,6 @@ class FocusAccessibilityService : AccessibilityService(), SavedStateRegistryOwne
         serviceLifecycle.currentState = Lifecycle.State.RESUMED
         overlayWindowManager = getSystemService(WindowManager::class.java)
         ReelsQuotaManager.syncFromPrefs()
-        reelsViewed = ReelsQuotaStore.getTodayViewed()
 
         val metrics = resources.displayMetrics
         val detector = ReelsDetectorV2(
@@ -269,10 +347,9 @@ class FocusAccessibilityService : AccessibilityService(), SavedStateRegistryOwne
             listener = engineListener
         ).also { it.start() }
 
-        Log.d(
-            REELS_LOG_TAG,
+        logd(REELS_LOG_TAG) {
             "[LIFECYCLE] connected: detector ready, screen=${metrics.widthPixels}x${metrics.heightPixels}"
-        )
+        }
         logd("FocusAccessibilityService connected")
     }
 
@@ -280,10 +357,7 @@ class FocusAccessibilityService : AccessibilityService(), SavedStateRegistryOwne
         super.onConfigurationChanged(newConfig)
         val (w, h) = currentScreenSize()
         reelsDetector?.updateScreenSize(w, h)
-        Log.d(
-            REELS_LOG_TAG,
-            "[LIFECYCLE] onConfigurationChanged: screen=${w}x${h}"
-        )
+        logd(REELS_LOG_TAG) { "[LIFECYCLE] onConfigurationChanged: screen=${w}x${h}" }
     }
 
     private fun currentScreenSize(): Pair<Int, Int> {
@@ -298,7 +372,7 @@ class FocusAccessibilityService : AccessibilityService(), SavedStateRegistryOwne
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        if (event == null) return
+        if (event == null || event.isPassword) return
 
         val eventType = event.eventType
         if (eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
@@ -318,11 +392,16 @@ class FocusAccessibilityService : AccessibilityService(), SavedStateRegistryOwne
         if (eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
             WindowPackageMonitor.update(pkg)
             foregroundPackage = pkg
+            val dayReset = ReelsQuotaManager.syncFromPrefs()
+            if (dayReset && isBlockOverlayVisible && reelsViewed <= reelsLimit) {
+                hideBlockOverlay()
+            }
         }
 
         if (!isSupportedApp(pkg)) {
             if (eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
-                Log.d(REELS_LOG_TAG, "[S2] LEAVE_SUPPORTED_APP: switched to pkg=$pkg -> hiding counter")
+                logd(REELS_LOG_TAG) { "[S2] LEAVE_SUPPORTED_APP: switched to pkg=$pkg -> hiding counter" }
+                flushActiveReelsWatchTime(clearPkg = true)
                 hideCounter()
                 monitorEngine?.onLeftSupportedApps()
             }
@@ -356,7 +435,7 @@ class FocusAccessibilityService : AccessibilityService(), SavedStateRegistryOwne
             existing.show()
             return
         }
-        Log.d(REELS_LOG_TAG, "[OVERLAY] creating ReelsCounterOverlayView, viewed=$reelsViewed limit=$reelsLimit")
+        logd(REELS_LOG_TAG) { "[OVERLAY] creating ReelsCounterOverlayView, viewed=$reelsViewed limit=$reelsLimit" }
 
         val screenHeight = resources.displayMetrics.heightPixels
         if (overlayYOffsetPx < 0) {
@@ -395,9 +474,9 @@ class FocusAccessibilityService : AccessibilityService(), SavedStateRegistryOwne
             counterView = view
             counterLayoutParams = params
             view.show()
-            Log.d(REELS_LOG_TAG, "[OVERLAY] attached: x=${params.x} y=${params.y}")
+            logd(REELS_LOG_TAG) { "[OVERLAY] attached: x=${params.x} y=${params.y}" }
         }.onFailure { e ->
-            Log.e(REELS_LOG_TAG, "[OVERLAY] failed to attach overlay", e)
+            loge(REELS_LOG_TAG, e) { "[OVERLAY] failed to attach overlay" }
         }
     }
 
@@ -431,10 +510,10 @@ class FocusAccessibilityService : AccessibilityService(), SavedStateRegistryOwne
         removeCounterViewImmediately()
 
         if (pkg in homeFirstShortVideoPackages) {
-            Log.d(REELS_LOG_TAG, "[BLOCK] requesting HOME for pkg=$pkg")
+            logd(REELS_LOG_TAG) { "[BLOCK] requesting HOME for pkg=$pkg" }
             performGlobalAction(GLOBAL_ACTION_HOME)
         } else {
-            Log.d(REELS_LOG_TAG, "[BLOCK] requesting BACK for pkg=$pkg")
+            logd(REELS_LOG_TAG) { "[BLOCK] requesting BACK for pkg=$pkg" }
             performGlobalAction(GLOBAL_ACTION_BACK)
         }
 
@@ -449,7 +528,7 @@ class FocusAccessibilityService : AccessibilityService(), SavedStateRegistryOwne
         if (blockOverlayView != null) {
             return
         }
-        Log.d(REELS_LOG_TAG, "[BLOCK_OVERLAY] showing pause overlay viewed=$reelsViewed limit=$reelsLimit")
+        logd(REELS_LOG_TAG) { "[BLOCK_OVERLAY] showing pause overlay viewed=$reelsViewed limit=$reelsLimit" }
         // Live OS blur of the screen behind (API 31+, when the device has it enabled). Nothing is captured.
         val osBlurAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
             overlayWindowManager.isCrossWindowBlurEnabled
@@ -460,10 +539,11 @@ class FocusAccessibilityService : AccessibilityService(), SavedStateRegistryOwne
 
             setContent {
                 val currentLimit by ReelsQuotaManager.limit.collectAsState()
+                val currentViewed by ReelsQuotaManager.viewed.collectAsState()
                 NullWaveBrandTheme {
                     ReelsBlockOverlay(
                         isVisible = isBlockOverlayVisible,
-                        viewed = reelsViewed,
+                        viewed = currentViewed,
                         limit = currentLimit,
                         onNegotiateQuota = {
                             openAppForQuotaNegotiation()
@@ -523,7 +603,7 @@ class FocusAccessibilityService : AccessibilityService(), SavedStateRegistryOwne
                 }
             }
         }.onFailure { e ->
-            Log.e(REELS_LOG_TAG, "[BLOCK_OVERLAY] failed to attach block overlay", e)
+            loge(REELS_LOG_TAG, e) { "[BLOCK_OVERLAY] failed to attach block overlay" }
         }
     }
 
@@ -551,12 +631,12 @@ class FocusAccessibilityService : AccessibilityService(), SavedStateRegistryOwne
         runCatching {
             overlayWindowManager.removeView(view)
         }.onFailure { e ->
-            Log.w(REELS_LOG_TAG, "[BLOCK_OVERLAY] removeView warning", e)
+            logw(REELS_LOG_TAG, e) { "[BLOCK_OVERLAY] removeView warning" }
         }
         runCatching {
             view.disposeComposition()
         }
-        Log.d(REELS_LOG_TAG, "[BLOCK_OVERLAY] removed and composition disposed")
+        logd(REELS_LOG_TAG) { "[BLOCK_OVERLAY] removed and composition disposed" }
     }
 
     private fun openAppForQuotaNegotiation() {
@@ -572,7 +652,7 @@ class FocusAccessibilityService : AccessibilityService(), SavedStateRegistryOwne
         runCatching {
             startActivity(intent)
         }.onFailure { e ->
-            Log.e(REELS_LOG_TAG, "[BLOCK_OVERLAY] failed to launch MainActivity", e)
+            loge(REELS_LOG_TAG, e) { "[BLOCK_OVERLAY] failed to launch MainActivity" }
         }
     }
 
@@ -585,7 +665,7 @@ class FocusAccessibilityService : AccessibilityService(), SavedStateRegistryOwne
     }
 
     override fun onInterrupt() {
-        Log.d(REELS_LOG_TAG, "[LIFECYCLE] onInterrupt")
+        logd(REELS_LOG_TAG) { "[LIFECYCLE] onInterrupt" }
     }
 
     private fun hideCounter() {
@@ -607,13 +687,14 @@ class FocusAccessibilityService : AccessibilityService(), SavedStateRegistryOwne
         runCatching {
             overlayWindowManager.removeView(view)
         }.onFailure { e ->
-            Log.w(REELS_LOG_TAG, "[OVERLAY] removeView warning", e)
+            logw(REELS_LOG_TAG, e) { "[OVERLAY] removeView warning" }
         }
-        Log.d(REELS_LOG_TAG, "[OVERLAY] removed counter view")
+        logd(REELS_LOG_TAG) { "[OVERLAY] removed counter view" }
     }
 
     override fun onUnbind(intent: Intent?): Boolean {
-        Log.d(REELS_LOG_TAG, "[LIFECYCLE] onUnbind")
+        logd(REELS_LOG_TAG) { "[LIFECYCLE] onUnbind" }
+        flushActiveReelsWatchTime(clearPkg = true)
         mainHandler.removeCallbacksAndMessages(null)
         monitorEngine?.stop()
         monitorEngine = null
@@ -624,8 +705,9 @@ class FocusAccessibilityService : AccessibilityService(), SavedStateRegistryOwne
     }
 
     override fun onDestroy() {
-        Log.d(REELS_LOG_TAG, "[LIFECYCLE] onDestroy")
-        runCatching { unregisterReceiver(screenLockReceiver) }
+        logd(REELS_LOG_TAG) { "[LIFECYCLE] onDestroy" }
+        flushActiveReelsWatchTime(clearPkg = true)
+        runCatching { unregisterReceiver(timeAndScreenReceiver) }
         mainHandler.removeCallbacksAndMessages(null)
         monitorEngine?.stop()
         monitorEngine = null

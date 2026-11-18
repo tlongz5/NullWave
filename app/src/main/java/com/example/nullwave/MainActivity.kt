@@ -5,16 +5,22 @@ import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.example.nullwave.nav.AppNavHost
 import com.example.nullwave.service.ReelsQuotaManager
+import com.example.nullwave.ui.screen.overlay.InAppCharacterPreviewController
+import com.example.nullwave.ui.screen.overlay.InAppCharacterPreviewOverlay
 import com.example.nullwave.ui.theme.NullWaveTheme
 import dagger.hilt.android.AndroidEntryPoint
+import com.example.nullwave.ads.RewardedAdManager
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
@@ -22,18 +28,32 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        RewardedAdManager.initWithConsent(this)
         enableEdgeToEdge()
         WindowCompat.setDecorFitsSystemWindows(window, false)
         hideSystemBars()
         handleQuotaIntent(intent)
         setContent {
             NullWaveTheme {
-                AppNavHost(
-                    openNegotiateQuota = openNegotiateQuota,
-                    onNegotiateHandled = { openNegotiateQuota = false }
-                )
+                Box(Modifier.fillMaxSize()) {
+                    AppNavHost(
+                        openNegotiateQuota = openNegotiateQuota,
+                        onNegotiateHandled = { openNegotiateQuota = false }
+                    )
+                    InAppCharacterPreviewOverlay()
+                }
             }
         }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        InAppCharacterPreviewController.hideImmediately()
+    }
+
+    override fun onDestroy() {
+        InAppCharacterPreviewController.hideImmediately()
+        super.onDestroy()
     }
 
     override fun onNewIntent(intent: Intent) {

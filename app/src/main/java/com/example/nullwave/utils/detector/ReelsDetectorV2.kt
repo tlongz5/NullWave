@@ -2,8 +2,8 @@ package com.example.nullwave.utils.detector
 
 import android.graphics.Rect
 import android.os.SystemClock
-import android.util.Log
 import android.view.accessibility.AccessibilityNodeInfo
+import com.example.nullwave.utils.logd
 import kotlin.math.abs
 
 private const val V2_LOG_TAG = "ReelsDebug"
@@ -50,8 +50,10 @@ class ReelsDetectorV2(
         pkg: String = root.packageName?.toString().orEmpty()
     ): ReelsScanResult {
         val startNs = SystemClock.elapsedRealtimeNanos()
-        // tiktok and snapchat rules
+        // tiktok, instagram, facebook, and snapchat rules
         val isTikTok = pkg in TIKTOK_PACKAGES
+        val isInstagram = pkg in INSTAGRAM_PACKAGES
+        val isFacebook = pkg in FACEBOOK_PACKAGES
         val isSnapchat = pkg == SNAPCHAT_PACKAGE
         val w = screenWidth.toFloat()
         val h = screenHeight.toFloat()
@@ -107,7 +109,8 @@ class ReelsDetectorV2(
             }
             if (!eligibleScroll) continue
             if (isCaptionLikeId(nd.viewIdLower)) continue
-            if (nd.top > h * 0.18f || nd.width < w * 0.85f || nd.height < h * 0.65f) continue
+            val maxTop = if (isSnapchat) h * 0.25f else h * 0.18f
+            if (nd.top > maxTop || nd.width < w * 0.85f || nd.height < h * 0.65f) continue
 
             var pages = 0
             var maxPageSpan = 0
@@ -115,9 +118,10 @@ class ReelsDetectorV2(
                 val child = nodes[j]
                 if (child.parent != i) continue
                 if (isSnapchat) {
-                    if (child.width >= w * 0.4f && child.height >= nd.height * 0.4f) {
+                    if (child.width >= w * 0.4f && child.height >= nd.height * 0.1f) {
                         pages++
-                        if (child.width > maxPageSpan) maxPageSpan = child.width
+                        val span = maxOf(child.width, child.height)
+                        if (span > maxPageSpan) maxPageSpan = span
                     }
                 } else {
                     if (child.width >= w * 0.8f && child.height >= nd.height * 0.1f) {
@@ -126,8 +130,20 @@ class ReelsDetectorV2(
                     }
                 }
             }
+            if (isSnapchat && pages == 0) {
+                for (j in i + 1 until count) {
+                    val child = nodes[j]
+                    val p = child.parent
+                    if (p < 0 || nodes[p].parent != i) continue
+                    if (child.width >= w * 0.4f && child.height >= nd.height * 0.1f) {
+                        pages++
+                        val span = maxOf(child.width, child.height)
+                        if (span > maxPageSpan) maxPageSpan = span
+                    }
+                }
+            }
             val validPages = if (isSnapchat) {
-                pages in 1..4 && maxPageSpan >= w * 0.6f
+                pages in 1..8 && maxPageSpan >= w * 0.6f
             } else {
                 pages in 1..2 && maxPageSpan >= nd.height * 0.6f
             }
@@ -159,6 +175,20 @@ class ReelsDetectorV2(
                         child.width >= w * 0.6f && child.height >= pager.height * 0.1f
                     }
                     if (isCandidate) pageIdxs.add(j)
+                }
+            }
+            if (isSnapchat && pageIdxs.isEmpty()) {
+                for (j in pagerIdx + 1 until count) {
+                    val child = nodes[j]
+                    val p = child.parent
+                    if (p >= 0 && nodes[p].parent == pagerIdx) {
+                        val isCandidate = if (isHorizontalPager) {
+                            child.width >= w * 0.4f && child.height >= pager.height * 0.4f
+                        } else {
+                            child.width >= w * 0.6f && child.height >= pager.height * 0.1f
+                        }
+                        if (isCandidate) pageIdxs.add(j)
+                    }
                 }
             }
         }
@@ -235,12 +265,49 @@ class ReelsDetectorV2(
             }
         }
 
-        val panelReason = findSubPanel(nodes, reelsMask, captionMask, pagerAncestors, pagerIdx, w, h)
+        val panelReason = findSubPanel(nodes, reelsMask, captionMask, pagerAncestors, pagerIdx, w, h, isSnapchat)
 
         val hasActionColumn = hasVerticalActionColumn(actionItems, w, h)
         val hasBottomDockActions = isTikTok && hasBottomActionDock(actionItems, w, h)
         val rowItems = if (pageMask != null) actionItems.filter { pageMask[it.index] } else actionItems
         val hasActionRow = hasHorizontalActionRow(rowItems, w, h)
+
+        // Instagram Home/Profile/Explore normal post feeds use row_feed_* viewIds, Stories reel_tray,
+        // selected feed_tab, or a horizontal [Like][Comment][Repost][Share]...[Save] bar below media.
+        val hasInstagramFeedChrome = isInstagram && run {
+            var hasFeedId = false
+            var feedTabSelected = false
+            var clipsTabSelected = false
+            for (i in 0 until count) {
+                val nd = nodes[i]
+                val id = nd.viewIdLower
+                if (id.contains("row_feed_") || id.contains("reel_tray") || id.contains("stories_tray")) {
+                    hasFeedId = true
+                }
+                if (id.endsWith(":id/feed_tab") && nd.selected) feedTabSelected = true
+                if (id.endsWith(":id/clips_tab") && nd.selected) clipsTabSelected = true
+            }
+            hasFeedId || (feedTabSelected && !clipsTabSelected)
+        }
+
+        // Facebook Home/Watch/Profile/Group feeds use a feed composer, news_feed/feed_story ids,
+        // or a horizontal [Like][Comment][Share] bar beneath each post card instead of a right Reels column.
+        val hasFacebookFeedChrome = isFacebook && run {
+            if (hasHorizontalActionRow(actionItems, w, h)) return@run true
+            for (i in 0 until count) {
+                val nd = nodes[i]
+                val id = nd.viewIdLower
+                if (id.contains("news_feed") || id.contains("feed_story") || id.contains("feed_composer")) {
+                    return@run true
+                }
+                val textLower = nd.text.lowercase()
+                val descLower = nd.desc.lowercase()
+                if (FACEBOOK_FEED_KEYWORDS.any { textLower.contains(it) || descLower.contains(it) }) {
+                    return@run true
+                }
+            }
+            false
+        }
 
         val hasSnapchatTabs = isSnapchat && run {
             var tabCount = 0
@@ -262,6 +329,14 @@ class ReelsDetectorV2(
         val isReels: Boolean
         when {
             anchorIdxs.isNotEmpty() -> { isReels = true; reason = "known_container" }
+            isInstagram && (hasInstagramFeedChrome || !hasActionColumn) -> {
+                isReels = false
+                reason = "instagram_normal_feed(feedChrome=$hasInstagramFeedChrome,row=$hasActionRow,col=$hasActionColumn)"
+            }
+            isFacebook && (hasFacebookFeedChrome || hasActionRow || !hasActionColumn) -> {
+                isReels = false
+                reason = "facebook_normal_feed(feedChrome=$hasFacebookFeedChrome,row=$hasActionRow,col=$hasActionColumn)"
+            }
             // TikTok article/comment detail screen ("Xem thêm"): either lacks the right action column
             // or pins the action buttons horizontally in the bottom dock bar next to "Add comment...".
             isTikTok && (hasBottomDockActions || !hasActionColumn) -> {
@@ -272,9 +347,9 @@ class ReelsDetectorV2(
                 isReels = false
                 reason = "snapchat_main_tabs"
             }
-            isSnapchat && pager != null && (hasActionColumn || hasLargeVideo || hasActionRow || isHorizontalPager) -> {
+            isSnapchat && (hasActionColumn || (pager != null && (hasLargeVideo || hasActionRow || isHorizontalPager))) -> {
                 isReels = true
-                reason = "snapchat_pager(col=$hasActionColumn,video=$hasLargeVideo,row=$hasActionRow,horiz=$isHorizontalPager)"
+                reason = "snapchat_reels(col=$hasActionColumn,pager=${pager != null},video=$hasLargeVideo,row=$hasActionRow,horiz=$isHorizontalPager)"
             }
             pager != null && hasActionColumn -> { isReels = true; reason = "pager+action_column" }
             pager != null && hasLargeVideo -> { isReels = true; reason = "pager+video_surface" }
@@ -290,26 +365,30 @@ class ReelsDetectorV2(
             }
         }
 
-        val pagerScroll = isScrollFromPager(scrollSource, pager, w, h)
+        val pagerScroll = isScrollFromPager(scrollSource, pager, w, h, isSnapchat)
+        val effSettleState = if (isSnapchat && settleState == SettleState.UNKNOWN && hasActionColumn) {
+            SettleState.SETTLED
+        } else {
+            settleState
+        }
 
         if (!isReels) {
             val ms = elapsed()
-            Log.d(
-                V2_LOG_TAG,
+            logd(V2_LOG_TAG) {
                 "[V2] NOT_REELS reason=$reason nodes=$count took=${ms}ms ipc=${lastSnapshotIpcStats} " +
                     "actions=${actionItems.take(8).joinToString { "${it.kind}@${it.cx},${it.cy}" }}"
-            )
+            }
             return notReels(reason, count, ms, pagerScroll)
         }
 
         if (panelReason != null) {
             val ms = elapsed()
-            Log.d(V2_LOG_TAG, "[V2] SUB_PANEL $panelReason nodes=$count took=${ms}ms")
+            logd(V2_LOG_TAG) { "[V2] SUB_PANEL $panelReason nodes=$count took=${ms}ms" }
             return ReelsScanResult(
                 isReelsDetected = true,
                 videoSignature = "",
                 isSubPanelOpen = true,
-                settleState = settleState,
+                settleState = effSettleState,
                 isPagerScroll = false,
                 isAd = false,
                 reason = "$reason|panel:$panelReason",
@@ -321,18 +400,28 @@ class ReelsDetectorV2(
         // ---------- 9. Signature of the dominant page ----------
         val actionNodeSet = HashSet<Int>(actionItems.size * 2)
         actionItems.forEach { actionNodeSet.add(it.index) }
-        val (signature, isAd) = extractSignature(nodes, pageMask, captionMask, actionNodeSet, dominantIdx, h, isSnapchat)
+        val (signature, isAd) = extractSignature(
+            nodes = nodes,
+            pageMask = pageMask,
+            captionMask = captionMask,
+            actionNodes = actionNodeSet,
+            actionItems = actionItems,
+            dominantIdx = dominantIdx,
+            w = w,
+            h = h,
+            isSnapchat = isSnapchat,
+            hasSnapchatTabs = hasSnapchatTabs
+        )
 
         val ms = elapsed()
-        Log.d(
-            V2_LOG_TAG,
-            "[V2] REELS reason=$reason settle=$settleState pagerScroll=$pagerScroll ad=$isAd sig='$signature' nodes=$count took=${ms}ms ipc=$lastSnapshotIpcStats"
-        )
+        logd(V2_LOG_TAG) {
+            "[V2] REELS reason=$reason settle=$effSettleState pagerScroll=$pagerScroll ad=$isAd sig='$signature' nodes=$count took=${ms}ms ipc=$lastSnapshotIpcStats"
+        }
         return ReelsScanResult(
             isReelsDetected = true,
             videoSignature = signature,
             isSubPanelOpen = false,
-            settleState = settleState,
+            settleState = effSettleState,
             isPagerScroll = pagerScroll,
             isAd = isAd,
             reason = reason,
@@ -357,6 +446,7 @@ class ReelsDetectorV2(
         val right: Int,
         val bottom: Int,
         val scrollable: Boolean,
+        val selected: Boolean,
         val editable: Boolean,
         val hasRange: Boolean,
         val rowIndex: Int,
@@ -381,35 +471,41 @@ class ReelsDetectorV2(
         var childNsTotal = 0L
         var childNsMax = 0L
 
-        while (queue.isNotEmpty() && out.size < MAX_SNAPSHOT_NODES) {
-            val item = queue.removeFirst()
-            val node = item.node
-            try {
-                if (item.parent != -1 && !node.isVisibleToUser) continue
-                node.getBoundsInScreen(rect)
-                val index = out.size
-                out.add(copyNode(node, item.parent, item.depth, rect))
+        try {
+            while (queue.isNotEmpty() && out.size < MAX_SNAPSHOT_NODES) {
+                val item = queue.removeFirst()
+                val node = item.node
+                try {
+                    if (item.parent != -1 && !node.isVisibleToUser) continue
+                    node.getBoundsInScreen(rect)
+                    val index = out.size
+                    out.add(copyNode(node, item.parent, item.depth, rect))
 
-                if (item.depth < MAX_SNAPSHOT_DEPTH) {
-                    val childCount = node.childCount
-                    for (i in 0 until childCount) {
-                        val t0 = SystemClock.elapsedRealtimeNanos()
-                        val child = node.getChild(i)
-                        val dt = SystemClock.elapsedRealtimeNanos() - t0
-                        childCalls++
-                        childNsTotal += dt
-                        if (dt > childNsMax) childNsMax = dt
-                        if (child == null) continue
-                        queue.addLast(QueueItem(child, index, item.depth + 1))
+                    if (item.depth < MAX_SNAPSHOT_DEPTH) {
+                        val childCount = node.childCount
+                        for (i in 0 until childCount) {
+                            // Bound IPC calls and queued nodes too, not just the output list.
+                            if (childCalls >= MAX_SNAPSHOT_NODES - 1) break
+                            val t0 = SystemClock.elapsedRealtimeNanos()
+                            val child = node.getChild(i)
+                            val dt = SystemClock.elapsedRealtimeNanos() - t0
+                            childCalls++
+                            childNsTotal += dt
+                            if (dt > childNsMax) childNsMax = dt
+                            if (child == null) continue
+                            queue.addLast(QueueItem(child, index, item.depth + 1))
+                        }
                     }
+                } finally {
+                    if (node !== root) recycleNode(node)
                 }
-            } finally {
-                if (node !== root) recycleNode(node)
             }
-        }
-        while (queue.isNotEmpty()) {
-            val leftover = queue.removeFirst().node
-            if (leftover !== root) recycleNode(leftover)
+        } finally {
+            // A stale node can throw mid-traversal; release all nodes already acquired.
+            while (queue.isNotEmpty()) {
+                val leftover = queue.removeFirst().node
+                if (leftover !== root) recycleNode(leftover)
+            }
         }
         lastSnapshotIpcStats = "calls=$childCalls total=${childNsTotal / 1_000_000}ms max=${childNsMax / 1_000_000}ms"
         return out
@@ -434,20 +530,24 @@ class ReelsDetectorV2(
             verticalScroll = hasUpDown || hasForwardBackward
             horizontalOnly = hasLeftRight && !hasUpDown
         }
+        val isPassword = node.isPassword
+        val isEditable = node.isEditable
+        val skipSensitiveText = isPassword || isEditable
         return SNode(
             parent = parent,
             depth = depth,
             className = node.className?.toString().orEmpty(),
             viewId = viewId,
             viewIdLower = viewId.lowercase(),
-            text = node.text?.toString()?.trim()?.take(MAX_TEXT_LENGTH).orEmpty(),
-            desc = node.contentDescription?.toString()?.trim()?.take(MAX_TEXT_LENGTH).orEmpty(),
+            text = if (skipSensitiveText) "" else node.text?.toString()?.trim()?.take(MAX_TEXT_LENGTH).orEmpty(),
+            desc = if (skipSensitiveText) "" else node.contentDescription?.toString()?.trim()?.take(MAX_TEXT_LENGTH).orEmpty(),
             left = rect.left,
             top = rect.top,
             right = rect.right,
             bottom = rect.bottom,
             scrollable = scrollable,
-            editable = node.isEditable,
+            selected = node.isSelected,
+            editable = isEditable,
             hasRange = node.rangeInfo != null,
             rowIndex = node.collectionItemInfo?.rowIndex ?: -1,
             verticalScroll = verticalScroll,
@@ -481,7 +581,8 @@ class ReelsDetectorV2(
         pagerAncestors: Set<Int>,
         pagerIdx: Int,
         w: Float,
-        h: Float
+        h: Float,
+        isSnapchat: Boolean = false
     ): String? {
         for (i in nodes.indices) {
             val nd = nodes[i]
@@ -494,19 +595,39 @@ class ReelsDetectorV2(
                 !nd.viewIdLower.contains("camera_container") &&
                 !reelsMask[i] && i !in pagerAncestors &&
                 nd.top >= h * 0.15f &&
-                nd.bottom >= h * 0.85f &&
+                nd.bottom >= h * 0.72f &&
                 nd.height >= h * 0.20f && nd.height <= h * 0.85f && nd.width >= w * 0.5f
             ) {
                 return "bottom_sheet_id:${nd.viewId}"
             }
 
+            // Comment panels/lists (e.g. comment_list, comments_sheet, comment_container) covering the lower screen
+            if (nd.viewIdLower.contains("comment") &&
+                i != pagerIdx && i !in pagerAncestors &&
+                nd.top >= h * 0.10f &&
+                nd.bottom >= h * 0.70f &&
+                nd.height >= h * 0.20f && nd.height <= h * 0.88f && nd.width >= w * 0.5f
+            ) {
+                return "comment_panel:${nd.viewId}"
+            }
+
+            // Expanded scrollable caption ("Xem thêm" / "See more" long description scroll box)
+            if (captionMask[i] && nd.scrollable && nd.verticalScroll && !nd.horizontalOnly &&
+                nd.height >= h * 0.18f && nd.height <= h * 0.85f && nd.width >= w * 0.5f
+            ) {
+                return "expanded_caption:${nd.viewId}:${nd.top}-${nd.bottom}"
+            }
+
             if (!nd.scrollable || i == pagerIdx || reelsMask[i] || captionMask[i] || i in pagerAncestors) continue
+            val minSheetTop = if (isSnapchat) h * 0.25f else h * 0.15f
+            val maxSheetHeight = if (isSnapchat) h * 0.75f else h * 0.85f
+            // Comment lists sit above the "Add comment..." input box + emoji bar, so nd.bottom is often ~0.72h..0.90h
             val isBottomSheet =
-                nd.top >= h * 0.15f &&
+                nd.top >= minSheetTop &&
                     nd.height >= h * 0.20f &&
-                    nd.height <= h * 0.85f &&
+                    nd.height <= maxSheetHeight &&
                     nd.width >= w * 0.5f &&
-                    nd.bottom >= h * 0.90f
+                    nd.bottom >= h * 0.72f
             if (isBottomSheet) {
                 return "generic:${nd.className}:${nd.viewId}:${nd.top}-${nd.bottom}"
             }
@@ -617,20 +738,27 @@ class ReelsDetectorV2(
         pageMask: BooleanArray?,
         captionMask: BooleanArray,
         actionNodes: Set<Int>,
+        actionItems: List<ActionItem> = emptyList(),
         dominantIdx: Int,
+        w: Float = 0f,
         h: Float,
-        isSnapchat: Boolean = false
+        isSnapchat: Boolean = false,
+        hasSnapchatTabs: Boolean = false
     ): Pair<String, Boolean> {
         val candidates = ArrayList<Int>(32)
         val screenArea = nodes.firstOrNull()?.let { it.width.toLong() * it.height } ?: 0L
         val minTopFraction = if (isSnapchat) 0.04f else 0.22f
+        val maxBottomFraction = if (isSnapchat && !hasSnapchatTabs) 0.94f else 0.86f
         for (i in nodes.indices) {
             val nd = nodes[i]
             if (nd.width <= 0 || nd.height <= 0) continue
-            // Ignore top navigation chrome (y < 22%, or y < 4% for Snapchat) and bottom tab/comment bars (y > 86%, e.g. Snapchat Map|Chat|Camera|Stories|Spotlight)
-            if (nd.centerY < h * minTopFraction || nd.centerY > h * 0.86f) continue
-            val inRegion = pageMask?.get(i) ?: true
-            if (!inRegion || captionMask[i] || i in actionNodes || i == dominantIdx) continue
+            // Ignore top navigation chrome (y < 22%, or y < 4% for Snapchat) and bottom tab/comment bars
+            if (nd.centerY < h * minTopFraction || nd.centerY > h * maxBottomFraction) continue
+            // On Snapchat Spotlight, ignore right-edge action column buttons (avatar '+', '...', music icon)
+            if (isSnapchat && w > 0f && nd.left >= w * 0.75f) continue
+            val inRegion = if (isSnapchat) true else (pageMask?.get(i) ?: true)
+            val skipCaption = !isSnapchat && captionMask[i]
+            if (!inRegion || skipCaption || i in actionNodes || i == dominantIdx) continue
             if (nd.text.isEmpty() && nd.desc.isEmpty()) continue
             // Page/container labels such as TikTok's long_press_layout desc="Video" are identical on every page.
             if (screenArea > 0 && nd.width.toLong() * nd.height > screenArea * 0.4f) continue
@@ -641,7 +769,8 @@ class ReelsDetectorV2(
 
         var handle: String? = null
         var isAd = false
-        val texts = ArrayList<String>(3)
+        val texts = ArrayList<String>(4)
+        var topLeftAuthorOrFirstLine: String? = null
         for (i in candidates) {
             val nd = nodes[i]
             for (raw in arrayOf(nd.text, nd.desc)) {
@@ -658,21 +787,41 @@ class ReelsDetectorV2(
                 }
             }
             if (nd.hasRange || nd.editable || isVideoChromeClass(nd.className)) continue
-            if (texts.size >= 3) continue
             val raw = if (nd.text.length >= 2) nd.text else nd.desc
             val candidate = normalizeCandidate(raw)
             if (candidate.length < 2 || isVolatileLabel(candidate)) continue
             val short = candidate.take(40)
-            if (short !in texts) texts.add(short)
+            if (texts.size < 3 && short !in texts) {
+                texts.add(short)
+            }
+            if (w <= 0f || nd.left < w * 0.55f) {
+                topLeftAuthorOrFirstLine = short
+            }
+        }
+        // When a caption expands ("Xem thêm"), bottom hashtags/lines may fill the first 3 slots;
+        // preserve the top-most left-aligned metadata token (author name or opening line) so the video identity stays intact.
+        if (topLeftAuthorOrFirstLine != null && topLeftAuthorOrFirstLine !in texts) {
+            texts.add(topLeftAuthorOrFirstLine)
+        }
+
+        val sep = if (isSnapchat) "~" else "|"
+        val snapCountFallback = if (isSnapchat && handle == null && texts.isEmpty()) {
+            actionItems
+                .filter { it.kind == "count" }
+                .take(4)
+                .joinToString("~") { it.label.substringBefore('@') }
+        } else {
+            ""
         }
 
         val sig = when {
             handle != null -> {
                 val h0 = handle!!
                 val rest = texts.filterNot { it.contains(h0.drop(1), ignoreCase = true) }.take(2)
-                "h:$h0" + if (rest.isNotEmpty()) "|" + rest.joinToString("|") else ""
+                "h:$h0" + if (rest.isNotEmpty()) sep + rest.joinToString(sep) else ""
             }
-            texts.isNotEmpty() -> "t:" + texts.joinToString("|")
+            texts.isNotEmpty() -> "t:" + texts.joinToString(sep)
+            snapCountFallback.isNotEmpty() -> "snap_counts:$snapCountFallback"
             dominantIdx >= 0 && nodes[dominantIdx].rowIndex >= 0 -> "row:${nodes[dominantIdx].rowIndex}"
             isSnapchat && dominantIdx >= 0 && nodes[dominantIdx].viewId.isNotEmpty() -> "snap:${nodes[dominantIdx].viewId}"
             else -> ""
@@ -684,6 +833,12 @@ class ReelsDetectorV2(
         var cleaned = raw.trim()
         for (suffix in PROFILE_SUFFIXES) {
             if (cleaned.endsWith(suffix, ignoreCase = true)) cleaned = cleaned.dropLast(suffix.length).trim()
+        }
+        for (suffix in EXPAND_COLLAPSE_SUFFIXES) {
+            if (cleaned.endsWith(suffix, ignoreCase = true)) {
+                cleaned = cleaned.dropLast(suffix.length).trimEnd('.', '…', ' ', '\t')
+                break
+            }
         }
         return cleaned
     }
@@ -708,11 +863,18 @@ class ReelsDetectorV2(
 
     // Scroll source
 
-    private fun isScrollFromPager(source: AccessibilityNodeInfo?, pager: SNode?, w: Float, h: Float): Boolean {
+    private fun isScrollFromPager(
+        source: AccessibilityNodeInfo?,
+        pager: SNode?,
+        w: Float,
+        h: Float,
+        isSnapchat: Boolean = false
+    ): Boolean {
         if (source == null) return false
         val id = source.viewIdResourceName.orEmpty()
         if (id in KNOWN_SWIPE_SOURCE_IDS) return true
-        if (isCaptionLikeId(id.lowercase())) return false
+        val idLower = id.lowercase()
+        if (isCaptionLikeId(idLower) || idLower.contains("comment")) return false
 
         val rect = Rect()
         source.getBoundsInScreen(rect)
@@ -723,6 +885,11 @@ class ReelsDetectorV2(
             abs(rect.height() - pager.height) <= 16
         ) {
             return true
+        }
+        if (isSnapchat) {
+            return rect.top <= h * 0.25f &&
+                rect.width() >= w * 0.60f &&
+                rect.height() >= h * 0.45f
         }
         return source.isScrollable &&
             rect.top <= h * 0.18f &&
@@ -746,8 +913,7 @@ class ReelsDetectorV2(
     private fun isCaptionLikeId(viewIdLower: String): Boolean {
         return viewIdLower.endsWith(":id/desc") ||
             viewIdLower.endsWith(":id/u6y") ||
-            viewIdLower.contains("caption") ||
-            viewIdLower.contains("comment")
+            viewIdLower.contains("caption")
     }
 
     private fun isVideoSurfaceClass(cls: String): Boolean {
@@ -777,6 +943,23 @@ class ReelsDetectorV2(
             "com.zhiliaoapp.musically.go",
             "com.ss.android.ugc.aweme",
             "com.ss.android.ugc.aweme.lite"
+        )
+
+        val INSTAGRAM_PACKAGES = setOf(
+            "com.instagram.android",
+            "com.instagram.lite",
+            "com.instagram.barcelona"
+        )
+
+        val FACEBOOK_PACKAGES = setOf(
+            "com.facebook.katana",
+            "com.facebook.lite"
+        )
+
+        val FACEBOOK_FEED_KEYWORDS = listOf(
+            "what's on your mind", "bạn đang nghĩ gì", "write something", "viết gì đó",
+            "create post", "tạo bài viết", "escribe algo", "que pensez-vous",
+            "woran denkst du", "no que você está pensando", "apa yang anda pikirkan"
         )
 
         val ACTION_UP_ID = AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_UP.id
@@ -891,6 +1074,15 @@ class ReelsDetectorV2(
             " プロフィール", " 프로필", " 个人主页", " 個人主頁", " 个人资料", " 個人資料",
             " профиль", " प्रोफ़ाइल", " प्रोफाइल"
         )
+        val EXPAND_COLLAPSE_SUFFIXES = arrayOf(
+            " xem thêm", " ẩn bớt", " thu gọn", " thêm",
+            " see more", " see less", " show more", " show less", " more", " less",
+            " ver más", " ver menos", " voir plus", " voir moins",
+            " mehr anzeigen", " weniger anzeigen", " mehr", " weniger",
+            " lihat selengkapnya", " lebih sedikit", " lainnya",
+            " ещё", " меньше", " 展开", " 收起", " 更多",
+            " もっと見る", " 一部を表示", " 더보기", " 간략히"
+        )
         val TIME_AGO_SUFFIXES = arrayOf(
             " ago", " trước", " atrás", " lalu", " ที่แล้ว", "前", " 전", " назад", " önce", " पहले"
         )
@@ -931,7 +1123,8 @@ class ReelsDetectorV2(
             // Stories, Spotlight, Camera, Map, Chat
             "map", "chat", "camera", "stories", "spotlight", "bản đồ", "trò chuyện", "máy ảnh", "tin",
             // Expand & Collapse (More / Less)
-            "more", "less", "xem thêm", "ẩn bớt", "thêm",
+            "more", "less", "see more", "see less", "show more", "show less",
+            "xem thêm", "ẩn bớt", "thu gọn", "thêm",
             "ver más", "ver menos", "más", "menos",
             "voir plus", "voir moins", "plus", "moins",
             "mehr", "weniger",

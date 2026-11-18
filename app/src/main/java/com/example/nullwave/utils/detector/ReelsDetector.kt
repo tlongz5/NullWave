@@ -3,9 +3,9 @@ package com.example.nullwave.utils.detector
 import android.graphics.Rect
 import android.media.AudioManager
 import android.os.Build
-import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import com.example.nullwave.utils.logd
 import kotlin.math.abs
 
 private const val REELS_LOG_TAG = "ReelsDebug"
@@ -34,10 +34,9 @@ class ReelsDetector(
         rootNode: AccessibilityNodeInfo
     ): ReelDetectionResult {
         val eventType = event.eventType
-        Log.d(
-            REELS_LOG_TAG,
+        logd(REELS_LOG_TAG) {
             "[D1] START pkg=${event.packageName} type=${AccessibilityEvent.eventTypeToString(eventType)} time=${event.eventTime} window=${event.windowId}"
-        )
+        }
 
         val sourceNode = event.source
         var pagerNode: AccessibilityNodeInfo? = null
@@ -45,28 +44,27 @@ class ReelsDetector(
 
         try {
             if (sourceNode != null) {
-                Log.d(
-                    REELS_LOG_TAG,
+                logd(REELS_LOG_TAG) {
                     "[D1] SOURCE class=${sourceNode.className} id=${sourceNode.viewIdResourceName} children=${sourceNode.childCount} visible=${sourceNode.isVisibleToUser}"
-                )
+                }
 
                 if (eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED && isHorizontalSwipe(event)) {
-                    Log.d(REELS_LOG_TAG, "[D1] STOP: horizontal_swipe_ignored")
+                    logd(REELS_LOG_TAG) { "[D1] STOP: horizontal_swipe_ignored" }
                     return ReelDetectionResult(isReelsDetected = false, videoSignature = "", isSubPanelOpen = false)
                 }
 
                 if (isCheckVerticalPager(sourceNode)) {
                     pagerNode = sourceNode
                 } else if (eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED) {
-                    Log.d(REELS_LOG_TAG, "[D2] STOP: scrolled_node_not_vertical_pager class=${sourceNode.className} id=${sourceNode.viewIdResourceName}")
+                    logd(REELS_LOG_TAG) { "[D2] STOP: scrolled_node_not_vertical_pager class=${sourceNode.className} id=${sourceNode.viewIdResourceName}" }
                     return ReelDetectionResult(isReelsDetected = false, videoSignature = "", isSubPanelOpen = false)
                 }
             } else {
                 if (eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED) {
-                    Log.d(REELS_LOG_TAG, "[D1] STOP: scroll_event_with_null_source_ignored")
+                    logd(REELS_LOG_TAG) { "[D1] STOP: scroll_event_with_null_source_ignored" }
                     return ReelDetectionResult(isReelsDetected = true, videoSignature = "", isSubPanelOpen = true)
                 }
-                Log.d(REELS_LOG_TAG, "[D1] SOURCE: event.source=null, searching rootNode for vertical pager")
+                logd(REELS_LOG_TAG) { "[D1] SOURCE: event.source=null, searching rootNode for vertical pager" }
             }
 
             if (pagerNode == null) {
@@ -76,30 +74,27 @@ class ReelsDetector(
 
             val activePager = pagerNode
             if (activePager == null) {
-                Log.d(REELS_LOG_TAG, "[D2] STOP: no_vertical_pager_found")
+                logd(REELS_LOG_TAG) { "[D2] STOP: no_vertical_pager_found" }
                 return ReelDetectionResult(isReelsDetected = false, videoSignature = "", isSubPanelOpen = false)
             }
-            Log.d(REELS_LOG_TAG, "[D2] PASS: vertical_pager class=${activePager.className} id=${activePager.viewIdResourceName}")
+            logd(REELS_LOG_TAG) { "[D2] PASS: vertical_pager class=${activePager.className} id=${activePager.viewIdResourceName}" }
 
             if (hasSubPanelOverlayOnPager(rootNode, activePager)) {
-                Log.d(REELS_LOG_TAG, "[D3] STOP: sub_panel_overlay_detected")
+                logd(REELS_LOG_TAG) { "[D3] STOP: sub_panel_overlay_detected" }
                 return ReelDetectionResult(isReelsDetected = true, videoSignature = "", isSubPanelOpen = true)
             }
-            Log.d(REELS_LOG_TAG, "[D3] PASS: no_panel_match")
+            logd(REELS_LOG_TAG) { "[D3] PASS: no_panel_match" }
 
             val musicActive = audioManager.isMusicActive
             val hasVideoOrAudio = musicActive || containsVideoSurface(activePager) || containsVideoSurface(rootNode)
-            Log.d(
-                REELS_LOG_TAG,
-                "[D4] MEDIA musicActive=$musicActive hasVideoOrAudio=$hasVideoOrAudio"
-            )
+            logd(REELS_LOG_TAG) { "[D4] MEDIA musicActive=$musicActive hasVideoOrAudio=$hasVideoOrAudio" }
             if (!hasVideoOrAudio) {
-                Log.d(REELS_LOG_TAG, "[D4] STOP: no_audio_or_video_surface")
+                logd(REELS_LOG_TAG) { "[D4] STOP: no_audio_or_video_surface" }
                 return ReelDetectionResult(isReelsDetected = false, videoSignature = "", isSubPanelOpen = false)
             }
 
             val signature = extractStableVideoSignature(event, activePager)
-            Log.d(REELS_LOG_TAG, "[D5] RESULT signature='$signature' detected=${signature.isNotBlank()} panel=false")
+            logd(REELS_LOG_TAG) { "[D5] RESULT signature='$signature' detected=${signature.isNotBlank()} panel=false" }
 
             return ReelDetectionResult(
                 isReelsDetected = signature.isNotBlank(),
@@ -156,10 +151,9 @@ class ReelsDetector(
 
             val rowIndex = visibleChild?.collectionItemInfo?.rowIndex
             if (rowIndex != null && rowIndex >= 0) {
-                Log.d(
-                    REELS_LOG_TAG,
+                logd(REELS_LOG_TAG) {
                     "[D5] SIGNATURE via rowIndex=$rowIndex childClass=${visibleChild?.className} childId=${visibleChild?.viewIdResourceName}"
-                )
+                }
                 return "row:$rowIndex"
             }
 
@@ -169,7 +163,7 @@ class ReelsDetector(
             collectSignatureTexts(textTarget, snippets, maxItems = 3)
             if (snippets.isNotEmpty()) {
                 val combined = snippets.joinToString("|")
-                Log.d(REELS_LOG_TAG, "[D5] SIGNATURE via text='$combined'")
+                logd(REELS_LOG_TAG) { "[D5] SIGNATURE via text='$combined'" }
                 return "txt:$combined"
             }
 
@@ -180,7 +174,7 @@ class ReelsDetector(
                 val itemCnt = event.itemCount
                 if (fromIdx >= 0 || toIdx >= 0) {
                     val idxSig = "idx:$fromIdx:$toIdx:$itemCnt"
-                    Log.d(REELS_LOG_TAG, "[D5] SIGNATURE via eventIndex='$idxSig'")
+                    logd(REELS_LOG_TAG) { "[D5] SIGNATURE via eventIndex='$idxSig'" }
                     return idxSig
                 }
             }
@@ -188,11 +182,11 @@ class ReelsDetector(
             // Fallback 3: child viewId + bounds center if video surface is active
             if (visibleChild != null) {
                 val fallbackSig = "node:${visibleChild.className}:${visibleChild.viewIdResourceName}:${visibleChild.childCount}"
-                Log.d(REELS_LOG_TAG, "[D5] SIGNATURE via fallbackNode='$fallbackSig'")
+                logd(REELS_LOG_TAG) { "[D5] SIGNATURE via fallbackNode='$fallbackSig'" }
                 return fallbackSig
             }
 
-            Log.d(REELS_LOG_TAG, "[D5] STOP: could_not_extract_signature")
+            logd(REELS_LOG_TAG) { "[D5] STOP: could_not_extract_signature" }
             return ""
         } finally {
             if (visibleChild != null) {
@@ -325,10 +319,9 @@ class ReelsDetector(
                         rect.bottom >= screenHeight * 0.90f
 
                 if (isBottomSheetOverlay && !containsTarget(current, mainPager)) {
-                    Log.d(
-                        REELS_LOG_TAG,
+                    logd(REELS_LOG_TAG) {
                         "[D3] PANEL_CANDIDATE class=${current.className} id=${current.viewIdResourceName} bounds=$rect"
-                    )
+                    }
                     return true
                 }
             }
@@ -414,17 +407,16 @@ class ReelsDetector(
             child.recycle()
         }
 
-        Log.d(
-            REELS_LOG_TAG,
+        logd(REELS_LOG_TAG) {
             "[D2] PAGER_CHECK class=${node.className} id=${node.viewIdResourceName} bounds=$rect fullScreenChildren=$fullScreenChildCount"
-        )
+        }
         return fullScreenChildCount in 1..3
     }
 
     private fun containsVideoSurface(node: AccessibilityNodeInfo): Boolean {
         val cls = node.className?.toString().orEmpty()
         if (cls.contains("SurfaceView") || cls.contains("TextureView") || cls.contains("PlayerView") || cls.contains("VideoView")) {
-            Log.d(REELS_LOG_TAG, "[D4] VIDEO_SURFACE class=$cls id=${node.viewIdResourceName}")
+            logd(REELS_LOG_TAG) { "[D4] VIDEO_SURFACE class=$cls id=${node.viewIdResourceName}" }
             return true
         }
         for (i in 0 until node.childCount) {

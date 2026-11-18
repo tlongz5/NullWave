@@ -110,13 +110,13 @@ class ReelsCountPolicy(
             return show("seen_before")
         }
 
-        // bam xem them bi thay doi sig => cho counted = false va doi sig
-        val candidateAlreadyEligible = s.candidate == sig
+        // bam xem them bi thay doi sig => giu nguyen trang thai counted cua video hien tai va doi sig
         val prevCommitted = s.committed
         val isSameVideoExpansion = prevCommitted != null && sharesPrimaryToken(prevCommitted, sig)
-        if (!swipeRecent && !s.fresh && !candidateAlreadyEligible && isSameVideoExpansion) {
+        if (!swipeRecent && !s.fresh && isSameVideoExpansion) {
+            val wasCounted = s.committedCounted
             adopt(s, sig, now)
-            s.committedCounted = false
+            s.committedCounted = wasCounted
             return show("adopt_without_swipe")
         }
 
@@ -151,9 +151,20 @@ class ReelsCountPolicy(
 
     //
     private fun sharesPrimaryToken(a: String, b: String): Boolean {
-        val tokensA = a.substringAfter(':').split('|').filter { it.length >= 3 }
-        val tokensB = b.substringAfter(':').split('|').filter { it.length >= 3 }
-        return tokensA.isNotEmpty() && tokensA.any { it in tokensB }
+        val tokensA = a.substringAfter(':').split('|').map { it.trim() }.filter { it.length >= 3 }
+        val tokensB = b.substringAfter(':').split('|').map { it.trim() }.filter { it.length >= 3 }
+        if (tokensA.isEmpty() || tokensB.isEmpty()) return false
+        for (ta in tokensA) {
+            for (tb in tokensB) {
+                if (ta.equals(tb, ignoreCase = true)) return true
+                val minLen = minOf(ta.length, tb.length)
+                if (minLen >= 8) {
+                    val common = ta.commonPrefixWith(tb, ignoreCase = true).length
+                    if (common >= 10 || common == minLen) return true
+                }
+            }
+        }
+        return false
     }
 
     // +1 reel

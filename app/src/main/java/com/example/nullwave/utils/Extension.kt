@@ -1,6 +1,8 @@
 package com.example.nullwave.utils
 
+import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.SystemClock
@@ -19,6 +21,15 @@ import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.compose.dropUnlessResumed
 import java.io.IOException
 import java.util.Locale
+
+fun Context.findActivity(): Activity? {
+    var current: Context? = this
+    while (current is ContextWrapper) {
+        if (current is Activity) return current
+        current = current.baseContext
+    }
+    return current as? Activity
+}
 
 fun showToast(context: Context, message: String) {
     Toast.makeText(context, message, Toast.LENGTH_SHORT).show()

@@ -2,13 +2,14 @@ package com.example.nullwave.service
 
 import android.os.Build
 import android.os.SystemClock
-import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import com.example.nullwave.utils.detector.CountDecision
 import com.example.nullwave.utils.detector.ReelsCountPolicy
 import com.example.nullwave.utils.detector.ReelsDetectorV2
 import com.example.nullwave.utils.detector.ScanTrigger
+import com.example.nullwave.utils.logd
+import com.example.nullwave.utils.loge
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -64,7 +65,7 @@ class ReelsMonitorEngine(
         val newScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         scope = newScope
         workerJob = newScope.launch { runWorker() }
-        Log.d(ENGINE_LOG_TAG, "[ENGINE] started")
+        logd(ENGINE_LOG_TAG) { "[ENGINE] started" }
     }
 
     fun stop() {
@@ -75,7 +76,7 @@ class ReelsMonitorEngine(
             pending?.scrollEvent?.recycle()
             pending = null
         }
-        Log.d(ENGINE_LOG_TAG, "[ENGINE] stopped")
+        logd(ENGINE_LOG_TAG) { "[ENGINE] stopped" }
     }
 
     // send event to worker
@@ -119,6 +120,7 @@ class ReelsMonitorEngine(
         var lastPkg: String? = null
         var lastScanAt = 0L
         var stable = false
+        val retryPolicy = ScanRetryPolicy()
 
         while (isActive) {
             val now0 = SystemClock.elapsedRealtime()
@@ -133,6 +135,7 @@ class ReelsMonitorEngine(
                 policy.onLeftSupportedApps()
                 nextTickAt = null
                 lastPkg = null
+                retryPolicy.reset()
             }
 
             var batch = takePending()
@@ -152,6 +155,7 @@ class ReelsMonitorEngine(
                 nextTickAt = null
                 continue
             }
+            if (batch != null) retryPolicy.reset()
             val trigger = when {
                 batch == null -> ScanTrigger.TICK
                 batch.hadWindowState -> ScanTrigger.WINDOW_STATE
@@ -165,48 +169,53 @@ class ReelsMonitorEngine(
                 processScan(pkg, trigger, batch?.scrollEvent)
             } catch (t: Throwable) {
                 if (t is kotlinx.coroutines.CancellationException) throw t
-                Log.e(ENGINE_LOG_TAG, "[ENGINE] scan failed", t)
+                loge(ENGINE_LOG_TAG, t) { "[ENGINE] scan failed" }
                 null
             }
-            nextTickAt = decision?.nextTickAtMs
+            nextTickAt = if (decision == null) {
+                retryPolicy.nextRetryAt(SystemClock.elapsedRealtime())
+            } else {
+                retryPolicy.reset()
+                decision.nextTickAtMs
+            }
             stable = decision != null && decision.nextTickAtMs == null && !decision.countNewReel &&
                 decision.reason == "same_signature"
         }
     }
 
     private suspend fun processScan(pkg: String, trigger: ScanTrigger, scrollEvent: AccessibilityEvent?): CountDecision? {
-        val root = rootProvider()
-        if (root == null) {
-            scrollEvent?.recycle()
-            Log.d(ENGINE_LOG_TAG, "[ENGINE] STOP: active_root=null trigger=$trigger")
-            return null
-        }
-
+        var root: AccessibilityNodeInfo? = null
         var source: AccessibilityNodeInfo? = null
         try {
-            val rootPkg = root.packageName?.toString()
+            val activeRoot = rootProvider()
+            root = activeRoot
+            if (activeRoot == null) {
+                logd(ENGINE_LOG_TAG) { "[ENGINE] RETRY: active_root=null trigger=$trigger" }
+                return null
+            }
+            val rootPkg = activeRoot.packageName?.toString()
             if (rootPkg != null && rootPkg != pkg) {
-                Log.d(ENGINE_LOG_TAG, "[ENGINE] STOP: package_mismatch event=$pkg root=$rootPkg trigger=$trigger")
+                logd(ENGINE_LOG_TAG) { "[ENGINE] STOP: package_mismatch event=$pkg root=$rootPkg trigger=$trigger" }
                 return null
             }
 
             source = scrollEvent?.source
-            val result = detector.scan(root, source, musicActiveProvider, pkg)
+            val result = detector.scan(activeRoot, source, musicActiveProvider, pkg)
             val now = SystemClock.elapsedRealtime()
-            if (result.isPagerScroll && scrollEvent != null) {
+            val isSnapchatSwipe = pkg == SNAPCHAT_PACKAGE && result.isReelsDetected && !result.isSubPanelOpen
+            if ((result.isPagerScroll || isSnapchatSwipe) && scrollEvent != null) {
                 policy.onPagerSwipe(pkg, now)
             }
             val decision = policy.evaluate(pkg, result, trigger, now)
-            Log.d(
-                ENGINE_LOG_TAG,
+            logd(ENGINE_LOG_TAG) {
                 "[ENGINE] pkg=$pkg trigger=$trigger decision=${decision.reason} count=${decision.countNewReel} " +
                     "nextTick=${decision.nextTickAtMs?.let { it - now }} scan=${result.elapsedMs}ms nodes=${result.nodeCount}"
-            )
+            }
             dispatch(pkg, decision, result.videoSignature)
             return decision
         } finally {
             source?.let { runCatching { it.recycle() } }
-            runCatching { root.recycle() }
+            runCatching { root?.recycle() }
             scrollEvent?.recycle()
         }
     }

@@ -256,4 +256,10 @@
     <string name="wb_reels_unlock_test">Mode uji · Buka kunci sekarang</string>
     <string name="wb_active_status">Aktif</string>
     <string name="wb_ad_load_failed">Iklan belum dapat dimuat saat ini. Silakan coba lagi nanti.</string>
+    <string name="wb_wheel_rules_button">Aturan &amp; Peluang</string>
+    <string name="wb_wheel_rules_title">Aturan &amp; Peluang Roda</string>
+    <string name="wb_wheel_rules_summary">• Tonton 1 iklan hingga selesai untuk 1 putaran (maks. %1$d putaran/hari, reset pukul 00:00).\n• Setiap putaran memberi bonus acak +2 hingga +50 tayangan untuk hari ini saja; putaran dan bonus yang tersisa direset saat tengah malam.\n• Bagian roda digambar sama besar agar mudah dibaca; peluang sebenarnya tercantum di bawah ini:</string>
+    <string name="wb_wheel_odds_col_reward">Hadiah</string>
+    <string name="wb_wheel_odds_col_chance">Peluang</string>
+    <string name="wb_wheel_rules_close">Tutup</string>
 </resources>

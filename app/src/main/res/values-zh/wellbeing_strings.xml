@@ -256,4 +256,10 @@
     <string name="wb_reels_unlock_test">测试模式 · 立即解锁</string>
     <string name="wb_active_status">生效中</string>
     <string name="wb_ad_load_failed">暂时无法加载广告，请稍后再试。</string>
+    <string name="wb_wheel_rules_button">规则与概率</string>
+    <string name="wb_wheel_rules_title">幸运转盘规则与概率</string>
+    <string name="wb_wheel_rules_summary">• 完整观看 1 次广告可获 1 次抽奖（每日最多 %1$d 次，00:00 重置）。\n• 每次随机获得 +2 至 +50 次仅限当日使用的观看额度；未使用的次数与奖励将于次日零点重置。\n• 为便于查看，各扇区按等宽绘制，实际中奖概率如下表所示：</string>
+    <string name="wb_wheel_odds_col_reward">奖励</string>
+    <string name="wb_wheel_odds_col_chance">概率</string>
+    <string name="wb_wheel_rules_close">关闭</string>
 </resources>

@@ -1,13 +1,6 @@
 package com.example.nullwave.ui.screen.accessibility
 
-import android.Manifest
-import android.app.Activity
-import android.content.ContextWrapper
-import android.content.pm.PackageManager
-import android.os.Build
 import android.widget.ImageView
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -29,12 +22,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.AccessibilityNew
-import androidx.compose.material.icons.outlined.Alarm
-import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -69,8 +61,6 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.navigation.NavController
@@ -81,6 +71,7 @@ import com.example.nullwave.nav.HomeRoute
 import com.example.nullwave.permissions.PermissionManager
 import com.example.nullwave.permissions.PermissionSnapshot
 import com.example.nullwave.permissions.SetupPermission
+import com.example.nullwave.ui.components.AnimatedWebpImage
 import com.example.nullwave.ui.components.OnboardingPrimaryButton
 import com.example.nullwave.ui.theme.NullWaveWordmark
 import com.example.nullwave.ui.theme.NullWaveBrandTheme
@@ -93,15 +84,15 @@ fun AccessibilityGuideScreen(navController: NavController, modifier: Modifier = 
     val manager = remember(context) { PermissionManager(context) }
     var status by remember { mutableStateOf(manager.read()) }
     var error by rememberSaveable { mutableStateOf(false) }
-    var showAccessibilityPrompt by rememberSaveable { mutableStateOf(false) }
+    var activePromptPermission by rememberSaveable { mutableStateOf<SetupPermission?>(null) }
     var leaving by remember { mutableStateOf(false) }
-    val activity = remember(context) {
-        generateSequence(context) { (it as? ContextWrapper)?.baseContext }.filterIsInstance<Activity>().firstOrNull()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        val updated = manager.read()
+        status = updated
+        if (activePromptPermission?.let { updated.granted(it) } == true) {
+            activePromptPermission = null
+        }
     }
-    val notificationRequest = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        status = manager.read()
-    }
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { status = manager.read() }
     val openSettings: (SetupPermission) -> Unit = { permission ->
         error = !manager.openSettings(permission)
     }
@@ -113,25 +104,14 @@ fun AccessibilityGuideScreen(navController: NavController, modifier: Modifier = 
         onAction = { permission ->
             error = false
             when (permission) {
-                SetupPermission.NOTIFICATIONS -> {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
-                        (!PermissionSetupStore.hasRequestedNotifications() || (activity != null && ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.POST_NOTIFICATIONS)))
-                    ) {
-                        PermissionSetupStore.markNotificationsRequested()
-                        notificationRequest.launch(Manifest.permission.POST_NOTIFICATIONS)
-                    } else {
-                        openSettings(permission)
-                    }
-                }
                 SetupPermission.ACCESSIBILITY -> {
-                    if (status.accessibility) {
-                        openSettings(permission)
-                    } else {
-                        showAccessibilityPrompt = true
-                    }
+                    if (status.accessibility) openSettings(permission)
+                    else activePromptPermission = SetupPermission.ACCESSIBILITY
                 }
-                else -> openSettings(permission)
+                SetupPermission.BATTERY -> {
+                    if (status.batteryExempt) openSettings(permission)
+                    else activePromptPermission = SetupPermission.BATTERY
+                }
             }
         },
         onContinue = {
@@ -148,73 +128,200 @@ fun AccessibilityGuideScreen(navController: NavController, modifier: Modifier = 
         modifier = modifier
     )
 
-    if (showAccessibilityPrompt) {
-        NullWaveBrandTheme {
-            AlertDialog(
-                onDismissRequest = { showAccessibilityPrompt = false },
-                title = {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        AndroidView(
-                            factory = { ctx ->
-                                ImageView(ctx).apply {
-                                    scaleType = ImageView.ScaleType.FIT_CENTER
-                                    setImageResource(R.drawable.ic_accessibility)
-                                    (drawable as? android.graphics.drawable.Animatable)?.start()
-                                }
-                            },
+    activePromptPermission?.let { promptPermission ->
+        PermissionStepPromptDialog(
+            permission = promptPermission,
+            batterySaverOn = status.batterySaverOn,
+            onDismiss = { activePromptPermission = null },
+            onConfirm = {
+                activePromptPermission = null
+                openSettings(promptPermission)
+            }
+        )
+    }
+}
+
+@Composable
+private fun PermissionStepPromptDialog(
+    permission: SetupPermission,
+    batterySaverOn: Boolean,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit
+) {
+    val isBattery = permission == SetupPermission.BATTERY
+    val titleRes = if (isBattery) R.string.permission_battery_title else R.string.permission_accessibility_title
+    val stepsRes = if (isBattery) R.string.permission_battery_steps else R.string.permission_accessibility_steps
+    val noteRes = if (isBattery) R.string.permission_battery_note else R.string.permission_accessibility_disclosure
+    val confirmRes = if (isBattery) R.string.permission_open_settings else R.string.permission_accessibility_accept
+
+    NullWaveBrandTheme {
+        AlertDialog(
+            onDismissRequest = onDismiss,
+            title = {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    if (isBattery) {
+                        Box(
                             modifier = Modifier
-                                .size(164.dp)
+                                .size(92.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    Brush.radialGradient(
+                                        listOf(
+                                            OnboardingColors.Blue.copy(alpha = 0.24f),
+                                            OnboardingColors.Green.copy(alpha = 0.08f),
+                                            Color.Transparent
+                                        )
+                                    )
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.BatteryChargingFull,
+                                contentDescription = null,
+                                tint = OnboardingColors.Blue,
+                                modifier = Modifier.size(44.dp)
+                            )
+                        }
+                    } else {
+                        AnimatedWebpImage(
+                            resId = R.drawable.ic_accessibility,
+                            contentDescription = null,
+                            modifier = Modifier
+                                .size(116.dp)
                                 .graphicsLayer {
                                     scaleX = 1.18f
                                     scaleY = 1.18f
                                 }
                         )
-                        Spacer(Modifier.height(10.dp))
-                        Text(
-                            text = stringResource(R.string.permission_accessibility_title),
-                            style = MaterialTheme.typography.headlineSmall,
-                            textAlign = TextAlign.Center
-                        )
                     }
-                },
-                text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        text = stringResource(titleRes),
+                        style = MaterialTheme.typography.headlineSmall,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            },
+            text = {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    if (isBattery) {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(16.dp),
+                            color = OnboardingColors.Navy,
+                            border = BorderStroke(1.dp, OnboardingColors.Outline.copy(alpha = 0.6f))
+                        ) {
+                            Text(
+                                text = stringResource(stepsRes),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = OnboardingColors.White,
+                                modifier = Modifier.padding(14.dp)
+                            )
+                        }
                         Text(
-                            text = stringResource(R.string.permission_accessibility_steps),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = OnboardingColors.White
-                        )
-                        Text(
-                            text = stringResource(R.string.permission_accessibility_disclosure),
+                            text = stringResource(noteRes),
                             style = MaterialTheme.typography.bodySmall,
                             color = OnboardingColors.Muted
                         )
+                        if (batterySaverOn) {
+                            Text(
+                                text = stringResource(R.string.permission_saver_on),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = OnboardingColors.Coral
+                            )
+                        }
+                    } else {
+                        AccessibilityDisclosureContent()
                     }
-                },
-                confirmButton = {
-                    TextButton(onClick = {
-                        showAccessibilityPrompt = false
-                        openSettings(SetupPermission.ACCESSIBILITY)
-                    }) {
+                }
+            },
+            confirmButton = {
+                if (isBattery) {
+                    TextButton(onClick = onConfirm) {
                         Text(
-                            text = stringResource(R.string.permission_accessibility_accept),
-                            color = OnboardingColors.Green,
+                            text = stringResource(confirmRes),
+                            color = OnboardingColors.Blue,
                             fontWeight = FontWeight.Bold
                         )
                     }
-                },
-                dismissButton = {
-                    TextButton(onClick = { showAccessibilityPrompt = false }) {
-                        Text(stringResource(R.string.permission_not_now), color = OnboardingColors.Muted)
+                } else {
+                    Button(
+                        onClick = onConfirm,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = OnboardingColors.Green,
+                            contentColor = OnboardingColors.Navy
+                        )
+                    ) {
+                        Text(
+                            text = stringResource(confirmRes),
+                            fontWeight = FontWeight.Bold
+                        )
                     }
-                },
-                containerColor = OnboardingColors.Surface,
-                titleContentColor = OnboardingColors.White,
-                textContentColor = OnboardingColors.Muted,
-                shape = RoundedCornerShape(28.dp)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = onDismiss) {
+                    Text(stringResource(R.string.permission_not_now), color = OnboardingColors.Muted)
+                }
+            },
+            containerColor = OnboardingColors.Surface,
+            titleContentColor = OnboardingColors.White,
+            textContentColor = OnboardingColors.Muted,
+            shape = RoundedCornerShape(28.dp)
+        )
+    }
+}
+
+@Composable
+internal fun AccessibilityDisclosureContent(
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        // Primary Prominent Disclosure card (required by Google Play Accessibility policy)
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            color = OnboardingColors.Navy,
+            border = BorderStroke(1.25.dp, OnboardingColors.Green.copy(alpha = 0.55f))
+        ) {
+            Column(
+                modifier = Modifier.padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.permission_accessibility_disclosure_title),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = OnboardingColors.Green,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = stringResource(R.string.permission_accessibility_disclosure),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = OnboardingColors.White
+                )
+            }
+        }
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(14.dp),
+            color = OnboardingColors.Navy.copy(alpha = 0.55f),
+            border = BorderStroke(1.dp, OnboardingColors.Outline.copy(alpha = 0.45f))
+        ) {
+            Text(
+                text = stringResource(R.string.permission_accessibility_steps),
+                style = MaterialTheme.typography.bodySmall,
+                color = OnboardingColors.White.copy(alpha = 0.85f),
+                modifier = Modifier.padding(12.dp)
             )
         }
     }
@@ -222,7 +329,6 @@ fun AccessibilityGuideScreen(navController: NavController, modifier: Modifier = 
 
 private data class PermissionDetails(
     val title: Int,
-    val body: Int,
     val isCore: Boolean,
     val icon: ImageVector
 )
@@ -230,19 +336,11 @@ private data class PermissionDetails(
 private fun permissionDetails(permission: SetupPermission) = when (permission) {
     SetupPermission.ACCESSIBILITY -> PermissionDetails(
         R.string.permission_accessibility_title,
-        R.string.permission_accessibility_body,
         true,
         Icons.Outlined.AccessibilityNew
     )
-    SetupPermission.NOTIFICATIONS -> PermissionDetails(
-        R.string.permission_notifications_title,
-        R.string.permission_notifications_body,
-        false,
-        Icons.Outlined.NotificationsActive
-    )
     SetupPermission.BATTERY -> PermissionDetails(
         R.string.permission_battery_title,
-        R.string.permission_battery_body,
         false,
         Icons.Outlined.BatteryChargingFull
     )
@@ -352,15 +450,6 @@ private fun PermissionGuideContent(
                     textAlign = TextAlign.Center
                 )
 
-                Spacer(Modifier.height(6.dp))
-
-                Text(
-                    text = stringResource(R.string.permission_intro),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = OnboardingColors.Muted,
-                    textAlign = TextAlign.Center
-                )
-
                 Spacer(Modifier.height(14.dp))
 
                 // Compact progress bar row
@@ -422,13 +511,6 @@ private fun PermissionGuideContent(
                     ),
                     onClick = onContinue,
                     enabled = !leaving
-                )
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    stringResource(R.string.permission_optional_note),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = OnboardingColors.Muted,
-                    textAlign = TextAlign.Center
                 )
             }
         }
@@ -509,14 +591,6 @@ private fun PermissionCard(
                         }
                     }
                 }
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = stringResource(details.body),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = OnboardingColors.Muted,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
             }
 
             Surface(

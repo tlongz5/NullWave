@@ -12,9 +12,9 @@
     <string name="permission_enable">オンにする</string>
     <string name="permission_manage">設定済み</string>
     <string name="permission_accessibility_title">ユーザー補助</string>
-    <string name="permission_accessibility_disclosure">NullWave は気が散るアプリをブロックするために現在開いている画面のみを検知します。メッセージやパスワード、個人データを読み取ることは一切ありません。</string>
+    <string name="permission_accessibility_disclosure_title">重要な開示 · ユーザー補助サービス</string>
+    <string name="permission_accessibility_disclosure">NullWave はバックグラウンドで AccessibilityService を使用し、対応するショート動画アプリの画面構造・要素ID・編集不可の表示ラベルを読み取ります（パスワード欄・入力欄・メッセージアプリは除外）。これにより視聴数のカウント、休憩オーバーレイの表示、上限到達時の「戻る／ホーム」操作を行います。処理はすべて端末内で完結します。</string>
     <string name="permission_accessibility_steps">1.「インストール済みのアプリ」→「NullWave」をタップ\n2. スイッチをオンにして確認</string>
-    <string name="permission_notifications_title">通知</string>
     <string name="permission_alarms_title">正確なアラーム</string>
     <string name="permission_alarms_body">スケジュールした集中モードを時間通りに開始します。</string>
     <string name="permission_alarms_steps">NullWave に正確なアラームの設定を許可してください。</string>
@@ -26,7 +26,7 @@
     <string name="permission_saver_on">バッテリーセーバーがオンになっています。</string>
     <string name="permission_app_settings">バッテリー設定</string>
     <string name="permission_open_settings">設定を開く</string>
-    <string name="permission_accessibility_accept">ユーザー補助を開く</string>
+    <string name="permission_accessibility_accept">同意して続行</string>
     <string name="permission_not_now">あとで</string>
     <string name="permission_settings_error">設定を開けませんでした。「設定 → アプリ → NullWave」からお試しください。</string>
     <string name="permission_go_home">NullWave をはじめる</string>

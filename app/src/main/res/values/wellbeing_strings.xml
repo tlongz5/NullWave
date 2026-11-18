@@ -256,4 +256,10 @@
     <string name="wb_character_stage_blue">Blue</string>
     <string name="wb_character_stage_red">Red</string>
     <string name="wb_ad_load_failed">Couldn’t load ad right now. Please try again later.</string>
+    <string name="wb_wheel_rules_button">Rules &amp; Odds</string>
+    <string name="wb_wheel_rules_title">Lucky Wheel Rules &amp; Odds</string>
+    <string name="wb_wheel_rules_summary">• Complete 1 rewarded ad to earn 1 spin (up to %1$d spins/day, resets at 00:00).\n• Each spin grants a random bonus from +2 to +50 views for today only; unused spins and bonuses reset at midnight.\n• Slices are drawn at equal visual sizes for readability; actual drop odds are listed below:</string>
+    <string name="wb_wheel_odds_col_reward">Bonus reward</string>
+    <string name="wb_wheel_odds_col_chance">Probability</string>
+    <string name="wb_wheel_rules_close">Close</string>
 </resources>

@@ -1,5 +1,9 @@
 package com.example.nullwave.ui.screen.wellbeing
 
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas as AndroidCanvas
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -16,13 +20,19 @@ import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -32,11 +42,12 @@ import androidx.lifecycle.compose.dropUnlessStarted
 import androidx.navigation.NavController
 import com.example.nullwave.R
 import com.example.nullwave.nav.*
+import com.example.nullwave.ui.components.AnimatedWebpImage
 import com.example.nullwave.ui.theme.OnboardingBackground
 import com.example.nullwave.ui.theme.OnboardingColors as C
 import com.example.nullwave.utils.rememberDebouncedClick
 
-enum class WellbeingTab { HOME, REELS, INSIGHTS, SETTINGS }
+enum class WellbeingTab { HOME, INSIGHTS, REELS }
 
 fun NavController.navigateWellbeingTab(tab: WellbeingTab) {
     if (tab == WellbeingTab.HOME) {
@@ -49,9 +60,8 @@ fun NavController.navigateWellbeingTab(tab: WellbeingTab) {
     }
     val route: Any = when (tab) {
         WellbeingTab.HOME -> HomeRoute
-        WellbeingTab.REELS -> ReelsSetupRoute
         WellbeingTab.INSIGHTS -> InsightsRoute
-        WellbeingTab.SETTINGS -> SettingsRoute
+        WellbeingTab.REELS -> ReelsSetupRoute
     }
     navigate(route) {
         popUpTo<HomeRoute> { saveState = true }
@@ -69,9 +79,8 @@ fun WellbeingNavigation(selected: WellbeingTab, navController: NavController, mo
         ) {
             val items = listOf(
                 Triple(WellbeingTab.HOME, Icons.Outlined.Home, R.string.wb_home),
-                Triple(WellbeingTab.REELS, Icons.Outlined.SlowMotionVideo, R.string.wb_reels),
-                Triple(WellbeingTab.INSIGHTS, Icons.Outlined.BarChart, R.string.wb_insights),
-                Triple(WellbeingTab.SETTINGS, Icons.Outlined.Settings, R.string.wb_settings)
+                Triple(WellbeingTab.INSIGHTS, Icons.Outlined.BarChart, R.string.wb_reels),
+                Triple(WellbeingTab.REELS, Icons.Outlined.Tune, R.string.wb_limits)
             )
             items.forEach { (tab, icon, label) ->
                 val active = tab == selected
@@ -132,23 +141,45 @@ internal fun FeatureHeader(title: String, subtitle: String? = null, onBack: (() 
     }
 }
 
-/** Intentionally empty artwork slot: replace its content with the future mascot asset. */
+/** Renders either the supplied animated WebP mascot or an optional dashed placeholder slot. */
 @Composable
-internal fun MascotSlot(modifier: Modifier = Modifier, accent: Color = C.Green) {
-    Box(modifier.size(width = 112.dp, height = 136.dp), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.matchParentSize()) {
-            drawCircle(accent.copy(alpha = 0.045f), radius = size.minDimension * 0.48f)
-            drawRoundRect(C.Outline.copy(alpha = 0.8f), topLeft = androidx.compose.ui.geometry.Offset(7.dp.toPx(), 9.dp.toPx()), size = androidx.compose.ui.geometry.Size(size.width - 14.dp.toPx(), size.height - 18.dp.toPx()), cornerRadius = androidx.compose.ui.geometry.CornerRadius(28.dp.toPx()), style = Stroke(1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 6.dp.toPx()))))
-        }
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Icon(Icons.Outlined.AutoAwesome, null, tint = accent.copy(alpha = 0.7f), modifier = Modifier.size(25.dp))
-            Text(stringResource(R.string.wb_mascot_slot), style = MaterialTheme.typography.bodySmall, color = C.Muted.copy(alpha = 0.65f), textAlign = TextAlign.Center)
+internal fun MascotSlot(
+    modifier: Modifier = Modifier,
+    accent: Color = C.Green,
+    @DrawableRes mascotRes: Int? = null,
+    contentDescription: String? = null
+) {
+    Box(modifier.size(width = 120.dp, height = 136.dp), contentAlignment = Alignment.Center) {
+        if (mascotRes != null) {
+            Canvas(Modifier.matchParentSize()) {
+                drawCircle(accent.copy(alpha = 0.09f), radius = size.minDimension * 0.46f)
+            }
+            AnimatedWebpImage(
+                resId = mascotRes,
+                contentDescription = contentDescription,
+                modifier = Modifier.fillMaxSize().padding(2.dp)
+            )
+        } else {
+            Canvas(Modifier.matchParentSize()) {
+                drawCircle(accent.copy(alpha = 0.045f), radius = size.minDimension * 0.48f)
+                drawRoundRect(C.Outline.copy(alpha = 0.8f), topLeft = androidx.compose.ui.geometry.Offset(7.dp.toPx(), 9.dp.toPx()), size = androidx.compose.ui.geometry.Size(size.width - 14.dp.toPx(), size.height - 18.dp.toPx()), cornerRadius = androidx.compose.ui.geometry.CornerRadius(28.dp.toPx()), style = Stroke(1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 6.dp.toPx()))))
+            }
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Icon(Icons.Outlined.AutoAwesome, null, tint = accent.copy(alpha = 0.7f), modifier = Modifier.size(25.dp))
+                Text(stringResource(R.string.wb_mascot_slot), style = MaterialTheme.typography.bodySmall, color = C.Muted.copy(alpha = 0.65f), textAlign = TextAlign.Center)
+            }
         }
     }
 }
 
 @Composable
-internal fun FeatureHero(eyebrow: String, title: String, body: String, accent: Color = C.Green) {
+internal fun FeatureHero(
+    eyebrow: String,
+    title: String,
+    body: String,
+    accent: Color = C.Green,
+    @DrawableRes mascotRes: Int? = null
+) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Column(Modifier.weight(1f)) {
             Text(eyebrow, style = MaterialTheme.typography.labelSmall, color = accent)
@@ -157,7 +188,7 @@ internal fun FeatureHero(eyebrow: String, title: String, body: String, accent: C
             Spacer(Modifier.height(10.dp))
             Text(body, style = MaterialTheme.typography.bodySmall, color = C.Muted)
         }
-        MascotSlot(accent = accent)
+        MascotSlot(accent = accent, mascotRes = mascotRes)
     }
 }
 
@@ -188,10 +219,50 @@ internal fun DraftLabel() {
 
 @Composable
 internal fun AppIcon(app: SelectableApp, modifier: Modifier = Modifier, size: Int = 46) {
-    Box(modifier.size(size.dp).clip(RoundedCornerShape((size * 0.3f).dp)).background(app.color.copy(alpha = 0.13f)), contentAlignment = Alignment.Center) {
-        if (app.icon != null) Image(app.icon, null, Modifier.fillMaxSize().padding(3.dp))
-        else Text(app.letter, style = MaterialTheme.typography.headlineSmall, color = app.color, fontWeight = FontWeight.Bold)
+    val context = LocalContext.current
+    val installedBitmap = remember(app.packageName, app.icon) {
+        if (app.icon == null) loadInstalledAppBitmap(context, app.packageName) else null
     }
+    val shape = RoundedCornerShape((size * 0.28f).dp)
+    val resolvedBitmap = app.icon ?: installedBitmap
+
+    Box(
+        modifier
+            .size(size.dp)
+            .clip(shape)
+            .background(if (resolvedBitmap != null || app.logoRes != null) Color.Transparent else app.color.copy(alpha = 0.13f)),
+        contentAlignment = Alignment.Center
+    ) {
+        when {
+            resolvedBitmap != null -> Image(
+                bitmap = resolvedBitmap,
+                contentDescription = app.name,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize().clip(shape)
+            )
+            app.logoRes != null -> Image(
+                painter = painterResource(app.logoRes),
+                contentDescription = app.name,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize().clip(shape)
+            )
+            else -> Text(app.letter, style = MaterialTheme.typography.headlineSmall, color = app.color, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+private fun loadInstalledAppBitmap(context: Context, packageName: String): ImageBitmap? {
+    val pm = context.packageManager ?: return null
+    for (candidate in packageLookupCandidates(packageName)) {
+        val drawable = runCatching { pm.getApplicationIcon(candidate) }.getOrNull() ?: continue
+        val px = 128
+        val bitmap = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
+        val canvas = AndroidCanvas(bitmap)
+        drawable.setBounds(0, 0, canvas.width, canvas.height)
+        drawable.draw(canvas)
+        return bitmap.asImageBitmap()
+    }
+    return null
 }
 
 @Composable

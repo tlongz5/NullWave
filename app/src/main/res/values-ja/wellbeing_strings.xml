@@ -256,4 +256,10 @@
     <string name="wb_reels_unlock_test">テストモード · 今すぐロック解除</string>
     <string name="wb_active_status">有効</string>
     <string name="wb_ad_load_failed">現在広告を読み込めませんでした。しばらくしてからもう一度お試しください。</string>
+    <string name="wb_wheel_rules_button">ルールと確率</string>
+    <string name="wb_wheel_rules_title">ラッキーホイールのルールと確率</string>
+    <string name="wb_wheel_rules_summary">・広告を1回視聴すると1回まわせます（1日最大%1$d回、毎日00:00にリセット）。\n・1回ごとに+2〜+50回分の視聴ボーナスが当日分としてランダムで加算され、未使用分とボーナスは日付変更時にリセットされます。\n・見やすさのため各マスは均等に描かれていますが、実際の抽選確率は以下のとおりです。</string>
+    <string name="wb_wheel_odds_col_reward">特典</string>
+    <string name="wb_wheel_odds_col_chance">確率</string>
+    <string name="wb_wheel_rules_close">閉じる</string>
 </resources>

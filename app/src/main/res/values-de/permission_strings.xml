@@ -12,9 +12,9 @@
     <string name="permission_enable">Aktivieren</string>
     <string name="permission_manage">Fertig</string>
     <string name="permission_accessibility_title">Bedienungshilfen</string>
-    <string name="permission_accessibility_disclosure">NullWave erkennt nur aktive App-Fenster auf deinem Gerät, um Ablenkungen zu blockieren. Es liest niemals Nachrichten, Passwörter oder persönliche Daten.</string>
+    <string name="permission_accessibility_disclosure_title">Hinweis zur Bedienungshilfe (Accessibility)</string>
+    <string name="permission_accessibility_disclosure">NullWave nutzt den Android-Bedienungshilfedienst im Hintergrund, um Oberflächenstruktur, Element-IDs und nicht bearbeitbare Anzeigetexte in unterstützten Kurzvideo-Apps auszulesen (Passwortfelder, Texteingaben und Messenger-Apps werden übersprungen). So erkennt und zählt die App Kurzvideos, zeigt Pausen-Overlays an und führt beim Limit Zurück/Home aus. Alle Daten bleiben lokal auf deinem Gerät.</string>
     <string name="permission_accessibility_steps">1. Tippe auf Installierte Apps → NullWave\n2. Schalter aktivieren &amp; bestätigen</string>
-    <string name="permission_notifications_title">Benachrichtigungen</string>
     <string name="permission_alarms_title">Exakte Wecker</string>
     <string name="permission_alarms_body">Geplanten Fokus pünktlich starten.</string>
     <string name="permission_alarms_steps">Erlaube NullWave, exakte Wecker zu stellen.</string>
@@ -26,7 +26,7 @@
     <string name="permission_saver_on">Energiesparmodus ist aktiv.</string>
     <string name="permission_app_settings">Akku-Einstellungen</string>
     <string name="permission_open_settings">Einstellungen öffnen</string>
-    <string name="permission_accessibility_accept">Bedienungshilfen öffnen</string>
+    <string name="permission_accessibility_accept">Zustimmen &amp; Weiter</string>
     <string name="permission_not_now">Später</string>
     <string name="permission_settings_error">Einstellungen konnten nicht geöffnet werden. Versuche Einstellungen → Apps → NullWave.</string>
     <string name="permission_go_home">NullWave jetzt nutzen</string>

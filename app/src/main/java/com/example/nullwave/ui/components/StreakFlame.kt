@@ -9,8 +9,21 @@ import android.opengl.GLES20
 import android.os.SystemClock
 import android.util.Log
 import android.view.TextureView
+import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Remove
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
@@ -18,7 +31,14 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
@@ -27,12 +47,19 @@ import com.example.nullwave.ui.theme.OnboardingColors as C
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
-internal enum class StreakFlameTier(val start: Int, val accent: Color, val edge: Color, val body: Color, val core: Color) {
-    QUIET(0, C.Muted, C.Outline, C.Muted, C.White),
-    MINT(1, C.Green, Color(0xFF18BFA2), C.Green, Color(0xFFE5FFF3)),
-    BLUE(7, C.Blue, Color(0xFF427BEA), Color(0xFF65CAFF), Color(0xFFE0F8FF)),
-    CORAL(30, C.Coral, Color(0xFFE46F91), Color(0xFFFFB995), Color(0xFFFFF1CB)),
-    AURORA(90, Color(0xFFC7B8F5), Color(0xFF865EEA), Color(0xFFADBFFF), Color(0xFFFFDAF0));
+internal enum class StreakFlameTier(
+    val start: Int,
+    @param:StringRes val labelRes: Int,
+    val accent: Color,
+    val edge: Color,
+    val body: Color,
+    val core: Color
+) {
+    QUIET(0, R.string.streak_tier_quiet, Color(0xFF9FB2D6), Color(0xFF485E88), Color(0xFF7D95C4), Color(0xFFE8F0FF)),
+    MINT(1, R.string.streak_tier_mint, C.Green, Color(0xFF18BFA2), C.Green, Color(0xFFE5FFF3)),
+    BLUE(7, R.string.streak_tier_blue, C.Blue, Color(0xFF427BEA), Color(0xFF65CAFF), Color(0xFFE0F8FF)),
+    CORAL(30, R.string.streak_tier_coral, C.Coral, Color(0xFFE46F91), Color(0xFFFFB995), Color(0xFFFFF1CB)),
+    AURORA(90, R.string.streak_tier_aurora, Color(0xFFC7B8F5), Color(0xFF865EEA), Color(0xFFADBFFF), Color(0xFFFFDAF0));
 
     companion object {
         fun forDays(days: Int?): StreakFlameTier = entries.lastOrNull { it.start <= (days ?: 0) } ?: QUIET
@@ -53,7 +80,7 @@ internal fun StreakFlame(tier: StreakFlameTier, modifier: Modifier = Modifier) {
             else -> R.drawable.streak_flame_preview
         }
         Image(painterResource(preview), null, modifier,
-            colorFilter = if (tier == StreakFlameTier.QUIET) ColorFilter.tint(C.Muted) else null)
+            colorFilter = if (tier == StreakFlameTier.QUIET) ColorFilter.tint(tier.accent) else null)
     } else {
         AndroidView(
             factory = { context -> FlameTextureView(context) { unavailable = true } },
@@ -61,11 +88,243 @@ internal fun StreakFlame(tier: StreakFlameTier, modifier: Modifier = Modifier) {
                 val bounds = it.boundsInWindow()
                 visible = bounds.width > 0f && bounds.height > 0f
             },
-            update = { it.configure(tier, visible && lifecycle.isAtLeast(Lifecycle.State.RESUMED) && tier != StreakFlameTier.QUIET &&
+            update = { it.configure(tier, visible && lifecycle.isAtLeast(Lifecycle.State.RESUMED) &&
                 (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || ValueAnimator.areAnimatorsEnabled())) },
             onReset = null,
             onRelease = { it.release() }
         )
+    }
+}
+
+@Composable
+internal fun StreakFlamePreviewDialog(
+    currentDays: Int,
+    onDismiss: () -> Unit
+) {
+    val safeCurrentDays = currentDays.coerceAtLeast(0)
+    var previewDays by remember { mutableIntStateOf(safeCurrentDays) }
+    val tier = StreakFlameTier.forDays(previewDays)
+    val unlocked = safeCurrentDays >= tier.start
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp),
+            shape = RoundedCornerShape(28.dp),
+            color = C.Surface,
+            contentColor = C.White,
+            border = BorderStroke(1.dp, tier.accent.copy(alpha = 0.45f))
+        ) {
+            Column(
+                modifier = Modifier.padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = stringResource(R.string.streak_preview_dialog_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = C.White,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = stringResource(R.string.streak_preview_dialog_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = C.Muted
+                    )
+                }
+
+                // Live dark showcase stage showing both large & top-bar flame sizes
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(22.dp),
+                    color = C.Navy,
+                    border = BorderStroke(1.dp, C.Outline.copy(alpha = 0.6f))
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceEvenly
+                    ) {
+                        StreakFlame(
+                            tier = tier,
+                            modifier = Modifier.size(width = 104.dp, height = 140.dp)
+                        )
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Surface(
+                                shape = CircleShape,
+                                color = tier.edge.copy(alpha = 0.22f),
+                                border = BorderStroke(1.dp, tier.accent.copy(alpha = 0.6f))
+                            ) {
+                                Text(
+                                    text = stringResource(tier.labelRes),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = tier.accent,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                                )
+                            }
+
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(
+                                    imageVector = if (unlocked) Icons.Outlined.CheckCircle else Icons.Outlined.Lock,
+                                    contentDescription = null,
+                                    tint = if (unlocked) C.Green else C.Muted,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Text(
+                                    text = if (unlocked) {
+                                        stringResource(R.string.streak_preview_unlocked)
+                                    } else {
+                                        stringResource(R.string.streak_preview_locked_remaining, tier.start - safeCurrentDays)
+                                    },
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (unlocked) C.Green else C.Muted
+                                )
+                            }
+
+                            Text(
+                                text = stringResource(R.string.streak_preview_top_badge),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = C.Muted.copy(alpha = 0.75f)
+                            )
+
+                            Surface(
+                                shape = CircleShape,
+                                color = tier.edge.copy(alpha = 0.16f),
+                                border = BorderStroke(1.dp, tier.accent.copy(alpha = 0.55f))
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    modifier = Modifier.padding(start = 6.dp, end = 10.dp, top = 2.dp, bottom = 2.dp)
+                                ) {
+                                    StreakFlame(
+                                        tier = tier,
+                                        modifier = Modifier.size(width = 24.dp, height = 32.dp)
+                                    )
+                                    Text(
+                                        text = previewDays.toString(),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = tier.core,
+                                        fontWeight = FontWeight.ExtraBold
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Tier milestone selector
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    StreakFlameTier.entries.forEach { preset ->
+                        val selected = tier == preset
+                        val tierUnlocked = safeCurrentDays >= preset.start
+                        Surface(
+                            onClick = { previewDays = preset.start },
+                            shape = RoundedCornerShape(14.dp),
+                            color = if (selected) preset.accent.copy(alpha = 0.22f) else C.Navy.copy(alpha = 0.7f),
+                            border = BorderStroke(
+                                1.dp,
+                                if (selected) preset.accent else C.Outline.copy(alpha = 0.6f)
+                            ),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(vertical = 8.dp, horizontal = 2.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                Text(
+                                    text = if (preset.start == 0) "0" else "${preset.start}+",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = if (selected) preset.accent else if (tierUnlocked) C.White else C.Muted,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = stringResource(preset.labelRes),
+                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                                    color = if (selected) preset.accent else C.Muted,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // Interactive day scrubber
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    FilledTonalIconButton(
+                        onClick = { previewDays = (previewDays - 1).coerceAtLeast(0) },
+                        colors = IconButtonDefaults.filledTonalIconButtonColors(
+                            containerColor = C.Navy,
+                            contentColor = C.White
+                        )
+                    ) {
+                        Icon(Icons.Outlined.Remove, contentDescription = null)
+                    }
+                    Text(
+                        text = stringResource(R.string.streak_preview_days_label, previewDays),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = tier.accent,
+                        fontWeight = FontWeight.Bold
+                    )
+                    FilledTonalIconButton(
+                        onClick = { previewDays = (previewDays + 1).coerceAtMost(365) },
+                        colors = IconButtonDefaults.filledTonalIconButtonColors(
+                            containerColor = C.Navy,
+                            contentColor = C.White
+                        )
+                    ) {
+                        Icon(Icons.Outlined.Add, contentDescription = null)
+                    }
+                }
+
+                Slider(
+                    value = previewDays.coerceAtMost(120).toFloat(),
+                    onValueChange = { previewDays = it.toInt() },
+                    valueRange = 0f..120f,
+                    colors = SliderDefaults.colors(
+                        thumbColor = tier.accent,
+                        activeTrackColor = tier.accent,
+                        inactiveTrackColor = C.Outline.copy(alpha = 0.5f)
+                    )
+                )
+
+                Button(
+                    onClick = onDismiss,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = tier.accent,
+                        contentColor = C.Navy
+                    )
+                ) {
+                    Text(
+                        text = stringResource(R.string.streak_preview_close),
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -191,6 +450,8 @@ private class FlameThread(
             GLES20.glGetProgramiv(program, GLES20.GL_LINK_STATUS, status, 0)
             check(status[0] != 0) { GLES20.glGetProgramInfoLog(program) }
             GLES20.glUseProgram(program)
+            GLES20.glDisable(GLES20.GL_DEPTH_TEST)
+            GLES20.glDisable(GLES20.GL_BLEND)
             val vertices = ByteBuffer.allocateDirect(32).order(ByteOrder.nativeOrder()).asFloatBuffer()
             vertices.put(floatArrayOf(-1f, -1f, 1f, -1f, -1f, 1f, 1f, 1f)).position(0)
             val position = GLES20.glGetAttribLocation(program, "aPosition")
@@ -203,27 +464,38 @@ private class FlameThread(
             val core = GLES20.glGetUniformLocation(program, "uCore")
             val power = GLES20.glGetUniformLocation(program, "uPower")
             val started = SystemClock.uptimeMillis()
+            var lastW = -1
+            var lastH = -1
             while (alive) {
                 synchronized(lock) {
                     while (alive && !running && !dirty) lock.wait()
                     dirty = false
                 }
                 if (!alive) break
-                val scale = minOf(1f, 384f / maxOf(width, height))
+                val frameStart = SystemClock.uptimeMillis()
+                val scale = minOf(1f, 512f / maxOf(width, height).coerceAtLeast(1))
                 val w = (width * scale).toInt().coerceAtLeast(1)
                 val h = (height * scale).toInt().coerceAtLeast(1)
-                texture.setDefaultBufferSize(w, h)
-                GLES20.glViewport(0, 0, w, h)
+                if (w != lastW || h != lastH) {
+                    texture.setDefaultBufferSize(w, h)
+                    GLES20.glViewport(0, 0, w, h)
+                    lastW = w
+                    lastH = h
+                }
                 GLES20.glUniform2f(resolution, w.toFloat(), h.toFloat())
-                GLES20.glUniform1f(time, (SystemClock.uptimeMillis() - started) / 1000f)
+                GLES20.glUniform1f(time, (frameStart - started) / 1000f)
                 val colors = tier
                 GLES20.glUniform3f(edge, colors.edge.red, colors.edge.green, colors.edge.blue)
                 GLES20.glUniform3f(body, colors.body.red, colors.body.green, colors.body.blue)
                 GLES20.glUniform3f(core, colors.core.red, colors.core.green, colors.core.blue)
-                GLES20.glUniform1f(power, if (colors == StreakFlameTier.QUIET) 0.35f else 1f + colors.ordinal * 0.12f)
+                GLES20.glUniform1f(power, if (colors == StreakFlameTier.QUIET) 0.65f else 1f + colors.ordinal * 0.14f)
                 GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
                 check(EGL14.eglSwapBuffers(display, surface))
-                synchronized(lock) { if (alive && running && !dirty) lock.wait(16L) }
+                val elapsed = SystemClock.uptimeMillis() - frameStart
+                val sleepMs = (16L - elapsed).coerceAtLeast(0L)
+                if (sleepMs > 0L) {
+                    synchronized(lock) { if (alive && running && !dirty) lock.wait(sleepMs) }
+                }
             }
         } catch (e: RuntimeException) {
             if (alive) { Log.w("NullWaveFlame", "OpenGL flame unavailable", e); onFailure() }

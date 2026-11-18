@@ -41,4 +41,6 @@
     <string name="streak_tier_blue">코발트</string>
     <string name="streak_tier_coral">코랄</string>
     <string name="streak_tier_aurora">오로라</string>
+    <string name="settings_ad_privacy_title">광고 개인정보 보호 설정</string>
+    <string name="settings_ad_privacy_subtitle">맞춤형 광고 동의 관리</string>
 </resources>

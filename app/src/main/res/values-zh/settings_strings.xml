@@ -41,4 +41,6 @@
     <string name="streak_tier_blue">钴蓝</string>
     <string name="streak_tier_coral">珊瑚</string>
     <string name="streak_tier_aurora">极光</string>
+    <string name="settings_ad_privacy_title">广告隐私设置</string>
+    <string name="settings_ad_privacy_subtitle">管理个性化广告授权</string>
 </resources>

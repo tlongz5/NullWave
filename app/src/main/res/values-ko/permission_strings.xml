@@ -12,9 +12,9 @@
     <string name="permission_enable">허용하기</string>
     <string name="permission_manage">완료</string>
     <string name="permission_accessibility_title">접근성</string>
-    <string name="permission_accessibility_disclosure">NullWave는 방해 요소를 차단하기 위해 현재 활성화된 앱 화면만 감지합니다. 메시지, 비밀번호, 개인정보는 절대 읽거나 수집하지 않습니다.</string>
+    <string name="permission_accessibility_disclosure_title">중요 안내 · 접근성 서비스</string>
+    <string name="permission_accessibility_disclosure">NullWave는 지원되는 숏폼 앱에서 백그라운드 AccessibilityService를 통해 화면 구조, 요소 ID 및 편집 불가 표시 라벨을 읽습니다(비밀번호·텍스트 입력창 및 메신저 앱 제외). 이를 통해 숏폼 시청 수를 세고, 휴식 오버레이를 띄우며, 한도 도달 시 뒤로/홈 동작을 실행합니다. 모든 데이터는 기기 내에서만 로컬 처리됩니다.</string>
     <string name="permission_accessibility_steps">1. 설치된 앱 → NullWave 탭하기\n2. 스위치 켜고 확인 누르기</string>
-    <string name="permission_notifications_title">알림</string>
     <string name="permission_alarms_title">정확한 알람</string>
     <string name="permission_alarms_body">예약된 집중 모드를 제시간에 실행합니다.</string>
     <string name="permission_alarms_steps">NullWave가 정확한 알람을 설정하도록 허용해 주세요.</string>
@@ -26,7 +26,7 @@
     <string name="permission_saver_on">절전 모드가 켜져 있습니다.</string>
     <string name="permission_app_settings">배터리 설정</string>
     <string name="permission_open_settings">설정 열기</string>
-    <string name="permission_accessibility_accept">접근성 설정 열기</string>
+    <string name="permission_accessibility_accept">동의하고 계속</string>
     <string name="permission_not_now">나중에</string>
     <string name="permission_settings_error">설정을 열 수 없습니다. 설정 → 애플리케이션 → NullWave로 이동해 주세요.</string>
     <string name="permission_go_home">NullWave 시작하기</string>

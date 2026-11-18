@@ -260,4 +260,10 @@
     <string name="wb_reels_unlock_test">Тестовый режим · Разблокировать</string>
     <string name="wb_active_status">Активно</string>
     <string name="wb_ad_load_failed">Не удалось загрузить рекламу. Пожалуйста, повторите попытку позже.</string>
+    <string name="wb_wheel_rules_button">Правила и шансы</string>
+    <string name="wb_wheel_rules_title">Правила и шансы колеса</string>
+    <string name="wb_wheel_rules_summary">• Посмотрите 1 рекламу до конца, чтобы получить 1 вращение (до %1$d вращений в день, сброс в 00:00).\n• Каждое вращение даёт случайный бонус от +2 до +50 просмотров только на сегодня; неиспользованные вращения и бонусы сбрасываются в полночь.\n• Секторы нарисованы одинаковыми для наглядности; реальные шансы выпадения указаны ниже:</string>
+    <string name="wb_wheel_odds_col_reward">Награда</string>
+    <string name="wb_wheel_odds_col_chance">Вероятность</string>
+    <string name="wb_wheel_rules_close">Закрыть</string>
 </resources>

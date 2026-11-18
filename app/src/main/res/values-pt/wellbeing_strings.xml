@@ -256,4 +256,10 @@
     <string name="wb_reels_unlock_test">Modo de teste · Desbloquear agora</string>
     <string name="wb_active_status">Ativo</string>
     <string name="wb_ad_load_failed">Não foi possível carregar o anúncio agora. Tente novamente mais tarde.</string>
+    <string name="wb_wheel_rules_button">Regras e probabilidades</string>
+    <string name="wb_wheel_rules_title">Regras e probabilidades da roleta</string>
+    <string name="wb_wheel_rules_summary">• Assista a 1 anúncio completo para ganhar 1 giro (até %1$d giros/dia, reinicia às 00:00).\n• Cada giro concede um bônus aleatório de +2 a +50 vídeos válido apenas hoje; giros e bônus não usados reiniciam à meia-noite.\n• As fatias têm o mesmo tamanho visual para facilitar a leitura; as probabilidades reais estão abaixo:</string>
+    <string name="wb_wheel_odds_col_reward">Recompensa</string>
+    <string name="wb_wheel_odds_col_chance">Probabilidade</string>
+    <string name="wb_wheel_rules_close">Fechar</string>
 </resources>

@@ -256,4 +256,10 @@
     <string name="wb_reels_unlock_test">परीक्षण मोड · अभी अनलॉक करें</string>
     <string name="wb_active_status">सक्रिय</string>
     <string name="wb_ad_load_failed">अभी विज्ञापन लोड नहीं हो सका। कृपया बाद में पुनः प्रयास करें।</string>
+    <string name="wb_wheel_rules_button">नियम और संभावना</string>
+    <string name="wb_wheel_rules_title">लकी व्हील नियम और संभावनाएँ</string>
+    <string name="wb_wheel_rules_summary">• 1 स्पिन पाने के लिए 1 विज्ञापन पूरा देखें (अधिकतम %1$d स्पिन/दिन, रात 00:00 बजे रीसेट)।\n• प्रत्येक स्पिन केवल आज के लिए +2 से +50 व्यूज़ का रैंडम बोनस देता है; बचे स्पिन और बोनस आधी रात को रीसेट हो जाते हैं।\n• साफ दिखने के लिए सभी खाने बराबर बनाए गए हैं; वास्तविक संभावनाएँ नीचे दी गई हैं:</string>
+    <string name="wb_wheel_odds_col_reward">इनाम</string>
+    <string name="wb_wheel_odds_col_chance">संभावना</string>
+    <string name="wb_wheel_rules_close">बंद करें</string>
 </resources>

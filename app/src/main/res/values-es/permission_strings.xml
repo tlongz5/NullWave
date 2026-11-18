@@ -12,9 +12,9 @@
     <string name="permission_enable">Activar</string>
     <string name="permission_manage">Listo</string>
     <string name="permission_accessibility_title">Accesibilidad</string>
-    <string name="permission_accessibility_disclosure">NullWave solo detecta las ventanas de aplicaciones activas en tu dispositivo para bloquear distracciones. Nunca lee mensajes, contraseñas ni datos personales.</string>
+    <string name="permission_accessibility_disclosure_title">Aviso destacado · Servicio de Accesibilidad</string>
+    <string name="permission_accessibility_disclosure">NullWave usa AccessibilityService en segundo plano para leer la estructura visual, los IDs de elementos y las etiquetas no editables en las apps de videos cortos compatibles (omitiendo contraseñas, campos de texto y apps de mensajería). Esto permite detectar y contar videos cortos, mostrar pantallas de pausa y ejecutar Atrás/Inicio al alcanzar tu límite. Todo se procesa localmente en tu dispositivo.</string>
     <string name="permission_accessibility_steps">1. Toca Aplicaciones instaladas → NullWave\n2. Activa el interruptor y confirma</string>
-    <string name="permission_notifications_title">Notificaciones</string>
     <string name="permission_alarms_title">Alarmas exactas</string>
     <string name="permission_alarms_body">Inicia las sesiones programadas a tiempo.</string>
     <string name="permission_alarms_steps">Permite que NullWave programe alarmas exactas.</string>
@@ -26,7 +26,7 @@
     <string name="permission_saver_on">El ahorro de batería está activo.</string>
     <string name="permission_app_settings">Ajustes de batería</string>
     <string name="permission_open_settings">Abrir Ajustes</string>
-    <string name="permission_accessibility_accept">Abrir Accesibilidad</string>
+    <string name="permission_accessibility_accept">Aceptar y continuar</string>
     <string name="permission_not_now">Más tarde</string>
     <string name="permission_settings_error">No se pudo abrir Ajustes. Prueba en Ajustes → Aplicaciones → NullWave.</string>
     <string name="permission_go_home">Empezar a usar NullWave</string>

@@ -12,9 +12,9 @@
     <string name="permission_enable">चालू करें</string>
     <string name="permission_manage">पूर्ण</string>
     <string name="permission_accessibility_title">एक्सेसिबिलिटी (Accessibility)</string>
-    <string name="permission_accessibility_disclosure">NullWave ध्यान भटकाने वाली चीज़ों को रोकने के लिए आपके डिवाइस पर केवल सक्रिय ऐप विंडो की पहचान करता है। यह कभी भी आपके संदेश, पासवर्ड या व्यक्तिगत डेटा नहीं पढ़ता है।</string>
+    <string name="permission_accessibility_disclosure_title">प्रमुख प्रकटीकरण · एक्सेसिबिलिटी सेवा</string>
+    <string name="permission_accessibility_disclosure">NullWave समर्थित शॉर्ट-वीडियो ऐप्स में इंटरफ़ेस संरचना, एलिमेंट ID और नॉन-एडिटेबल लेबल पढ़ने के लिए बैकग्राउंड में AccessibilityService का उपयोग करता है (पासवर्ड फ़ील्ड, टेक्स्ट इनपुट और मैसेजिंग ऐप्स को छोड़कर)। इससे ऐप शॉर्ट वीडियो गिनता है, पॉज़ ओवरले दिखाता है और सीमा पूरी होने पर Back/Home कार्रवाई करता है। सारा डेटा केवल आपके डिवाइस पर ही रहता है।</string>
     <string name="permission_accessibility_steps">1. इंस्टॉल किए गए ऐप्स → NullWave पर टैप करें\n2. स्विच चालू करें &amp; पुष्टि करें</string>
-    <string name="permission_notifications_title">नोटिफ़िकेशन</string>
     <string name="permission_alarms_title">सटीक अलार्म</string>
     <string name="permission_alarms_body">शेड्यूल किए गए फ़ोकस को ठीक समय पर चलाएँ।</string>
     <string name="permission_alarms_steps">NullWave को सटीक अलार्म सेट करने की अनुमति दें।</string>
@@ -26,7 +26,7 @@
     <string name="permission_saver_on">बैटरी सेवर चालू है।</string>
     <string name="permission_app_settings">बैटरी सेटिंग्स</string>
     <string name="permission_open_settings">सेटिंग्स खोलें</string>
-    <string name="permission_accessibility_accept">एक्सेसिबिलिटी खोलें</string>
+    <string name="permission_accessibility_accept">सहमत हों और आगे बढ़ें</string>
     <string name="permission_not_now">बाद में</string>
     <string name="permission_settings_error">सेटिंग्स नहीं खुल सकीं। सेटिंग्स → ऐप्स → NullWave आज़माएँ।</string>
     <string name="permission_go_home">NullWave शुरू करें</string>

@@ -41,4 +41,6 @@
     <string name="streak_tier_blue">コバルト</string>
     <string name="streak_tier_coral">コーラル</string>
     <string name="streak_tier_aurora">オーロラ</string>
+    <string name="settings_ad_privacy_title">広告のプライバシー設定</string>
+    <string name="settings_ad_privacy_subtitle">パーソナライズ広告の同意を管理</string>
 </resources>

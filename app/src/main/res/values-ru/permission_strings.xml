@@ -12,9 +12,9 @@
     <string name="permission_enable">Включить</string>
     <string name="permission_manage">Готово</string>
     <string name="permission_accessibility_title">Специальные возможности</string>
-    <string name="permission_accessibility_disclosure">NullWave определяет только активные окна приложений на устройстве для блокировки отвлекающих факторов. Приложение никогда не читает сообщения, пароли или личные данные.</string>
+    <string name="permission_accessibility_disclosure_title">Важное уведомление · Спец. возможности</string>
+    <string name="permission_accessibility_disclosure">NullWave использует AccessibilityService в фоновом режиме для чтения структуры интерфейса, ID элементов и нередактируемых меток в поддерживаемых приложениях коротких видео (исключая поля паролей, поля ввода и мессенджеры). Это нужно для подсчёта видео, показа экрана паузы и выполнения Назад/Домой при достижении лимита. Все данные обрабатываются только локально на устройстве.</string>
     <string name="permission_accessibility_steps">1. Нажмите Установленные приложения → NullWave\n2. Включите переключатель &amp; подтвердите</string>
-    <string name="permission_notifications_title">Уведомления</string>
     <string name="permission_alarms_title">Точные будильники</string>
     <string name="permission_alarms_body">Запуск фокуса по расписанию точно вовремя.</string>
     <string name="permission_alarms_steps">Разрешите NullWave устанавливать точные будильники.</string>
@@ -26,7 +26,7 @@
     <string name="permission_saver_on">Включён режим энергосбережения.</string>
     <string name="permission_app_settings">Настройки батареи</string>
     <string name="permission_open_settings">Открыть настройки</string>
-    <string name="permission_accessibility_accept">Открыть Спец. возможности</string>
+    <string name="permission_accessibility_accept">Согласиться и продолжить</string>
     <string name="permission_not_now">Позже</string>
     <string name="permission_settings_error">Не удалось открыть настройки. Попробуйте: Настройки → Приложения → NullWave.</string>
     <string name="permission_go_home">Начать работу с NullWave</string>

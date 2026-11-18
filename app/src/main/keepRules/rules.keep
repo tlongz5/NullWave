@@ -4,9 +4,32 @@
 # For more details, see
 #   https://d.android.com/r/tools/r8/keep-rules
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Keep attributes required by kotlinx.serialization, Navigation Compose, and Hilt
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
+
+# Keep all @Serializable classes, objects, and enums in NullWave
+# (DailyReelsRecord, FocusProfile, ReelsGoalDraft, Routes, etc.)
+-keep @kotlinx.serialization.Serializable class com.example.nullwave.** {
+    *;
+}
+
+# Keep generated kotlinx.serialization $$serializer classes and Companion accessors
+-keep,includedescriptorclasses class com.example.nullwave.**$$serializer {
+    *;
+}
+-keepclassmembers class com.example.nullwave.** {
+    *** Companion;
+}
+-keepclasseswithmembers class com.example.nullwave.** {
+    kotlinx.serialization.KSerializer serializer(...);
+}
+
+# Keep enums in NullWave models (used by valueOf / EnumSerializer)
+-keepclassmembers enum com.example.nullwave.** {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
+
+# Suppress noisy notes for optional JVM ClassValue in kotlinx.serialization
+-dontnote kotlinx.serialization.SerializationKt
+-dontwarn kotlinx.serialization.internal.ClassValueReferences

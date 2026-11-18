@@ -40,4 +40,6 @@
     <string name="streak_tier_blue">Lam ngọc</string>
     <string name="streak_tier_coral">San hô</string>
     <string name="streak_tier_aurora">Cực quang</string>
+    <string name="settings_ad_privacy_title">Cài đặt quyền riêng tư quảng cáo</string>
+    <string name="settings_ad_privacy_subtitle">Quản lý dữ liệu quảng cáo cá nhân hóa</string>
 </resources>

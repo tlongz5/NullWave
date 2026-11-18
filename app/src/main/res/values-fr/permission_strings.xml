@@ -12,9 +12,9 @@
     <string name="permission_enable">Activer</string>
     <string name="permission_manage">Activé</string>
     <string name="permission_accessibility_title">Accessibilité</string>
-    <string name="permission_accessibility_disclosure">NullWave détecte uniquement les fenêtres d’applications actives sur votre appareil pour bloquer les distractions. Il ne lit jamais vos messages, mots de passe ou données personnelles.</string>
+    <string name="permission_accessibility_disclosure_title">Divulgation importante · Accessibilité</string>
+    <string name="permission_accessibility_disclosure">NullWave utilise AccessibilityService en arrière-plan pour lire la structure d’interface, les identifiants d’éléments et les libellés non modifiables dans les applications de vidéos courtes prises en charge (en ignorant les mots de passe, champs de saisie et applications de messagerie). Cela permet de compter les vidéos courtes, d’afficher des écrans de pause et d’effectuer Retour/Accueil à la limite. Toutes les données restent sur votre appareil.</string>
     <string name="permission_accessibility_steps">1. Appuyez sur Applications installées → NullWave\n2. Activez l’interrupteur et confirmez</string>
-    <string name="permission_notifications_title">Notifications</string>
     <string name="permission_alarms_title">Alarmes exactes</string>
     <string name="permission_alarms_body">Lancez les sessions programmées à l’heure.</string>
     <string name="permission_alarms_steps">Autorisez NullWave à programmer des alarmes exactes.</string>
@@ -26,7 +26,7 @@
     <string name="permission_saver_on">L’économiseur de batterie est actif.</string>
     <string name="permission_app_settings">Paramètres de batterie</string>
     <string name="permission_open_settings">Ouvrir les Paramètres</string>
-    <string name="permission_accessibility_accept">Ouvrir l’Accessibilité</string>
+    <string name="permission_accessibility_accept">Accepter et continuer</string>
     <string name="permission_not_now">Plus tard</string>
     <string name="permission_settings_error">Impossible d’ouvrir les Paramètres. Essayez Paramètres → Applications → NullWave.</string>
     <string name="permission_go_home">Commencer à utiliser NullWave</string>

@@ -256,4 +256,10 @@
     <string name="wb_reels_unlock_test">Testmodus · Jetzt entsperren</string>
     <string name="wb_active_status">Aktiv</string>
     <string name="wb_ad_load_failed">Werbung konnte gerade nicht geladen werden. Bitte versuche es später erneut.</string>
+    <string name="wb_wheel_rules_button">Regeln &amp; Chancen</string>
+    <string name="wb_wheel_rules_title">Glücksrad-Regeln &amp; Chancen</string>
+    <string name="wb_wheel_rules_summary">• Sieh dir 1 Werbung bis zum Ende an, um 1 Dreh zu erhalten (max. %1$d Drehs/Tag, Zurücksetzung um 00:00).\n• Jeder Dreh vergibt zufällig +2 bis +50 Reels nur für heute; ungenutzte Drehs und Boni verfallen um Mitternacht.\n• Alle Felder sind zur besseren Lesbarkeit gleich groß gezeichnet; die tatsächlichen Gewinnchancen siehst du unten:</string>
+    <string name="wb_wheel_odds_col_reward">Bonus</string>
+    <string name="wb_wheel_odds_col_chance">Wahrscheinlichkeit</string>
+    <string name="wb_wheel_rules_close">Schließen</string>
 </resources>

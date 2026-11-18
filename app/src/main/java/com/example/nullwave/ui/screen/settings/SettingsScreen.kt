@@ -29,34 +29,52 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.example.nullwave.R
+import com.example.nullwave.ads.RewardedAdManager
+import com.example.nullwave.data.ReelsStreakStore
 import com.example.nullwave.nav.AccessibilityGuideRoute
 import com.example.nullwave.nav.LanguageRoute
 import com.example.nullwave.permissions.PermissionManager
+import com.example.nullwave.ui.components.StreakFlamePreviewDialog
+import com.example.nullwave.ui.components.StreakFlameTier
+import com.example.nullwave.ui.screen.overlay.CharacterPreviewDialog
+import com.example.nullwave.ui.screen.overlay.InAppCharacterPreviewController
 import com.example.nullwave.ui.screen.wellbeing.FeatureHeader
 import com.example.nullwave.ui.screen.wellbeing.FeatureScreen
-import com.example.nullwave.ui.screen.wellbeing.WellbeingTab
+import com.example.nullwave.utils.findActivity
 import com.example.nullwave.ui.theme.OnboardingColors as C
 
 private const val SUPPORT_EMAIL = "btlong2610@gmail.com"
-private const val PRIVACY_URL = "https://tlongz5.github.io/nullwave/privacy-policy/"
+private const val PRIVACY_URL = "https://nullwave-15s.pages.dev/"
 
 @Composable
 fun SettingsScreen(navController: NavController) {
     val context = LocalContext.current
     val permissionManager = remember(context) { PermissionManager(context) }
     var permissionsReady by remember { mutableStateOf(permissionManager.read().coreReady) }
-    var showPrivacyDialog by rememberSaveable { mutableStateOf(false) }
+    var showStreakPreviewDialog by rememberSaveable { mutableStateOf(false) }
+    var showCharacterPreviewDialog by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        ReelsStreakStore.syncFromPrefs()
+        RewardedAdManager.refreshPrivacyOptionsStatus(context)
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        permissionsReady = permissionManager.read().coreReady
+        ReelsStreakStore.syncFromPrefs()
+        RewardedAdManager.refreshPrivacyOptionsStatus(context)
+    }
+    val currentStreak by ReelsStreakStore.currentStreak.collectAsStateWithLifecycle()
+    val showAdPrivacyButton by RewardedAdManager.privacyOptionsRequired.collectAsStateWithLifecycle()
+    val streakTier = StreakFlameTier.forDays(currentStreak)
 
-    FeatureScreen(navController, selected = WellbeingTab.SETTINGS) {
+    FeatureScreen(navController, selected = null) {
         FeatureHeader(
             title = stringResource(R.string.settings_title),
-            subtitle = stringResource(R.string.settings_subtitle),
             onBack = { navController.popBackStack() }
         )
 
@@ -75,7 +93,7 @@ fun SettingsScreen(navController: NavController) {
                     icon = Icons.AutoMirrored.Outlined.HelpOutline,
                     iconTint = C.Coral,
                     title = stringResource(R.string.settings_email_support_title),
-                    subtitle = stringResource(R.string.settings_email_support_desc),
+                    subtitle = null,
                     onClick = {
                         sendEmail(
                             context = context,
@@ -89,7 +107,7 @@ fun SettingsScreen(navController: NavController) {
                     icon = Icons.Outlined.Lightbulb,
                     iconTint = Color(0xFFFFD700),
                     title = stringResource(R.string.settings_email_feedback_title),
-                    subtitle = stringResource(R.string.settings_email_feedback_desc),
+                    subtitle = null,
                     onClick = {
                         sendEmail(
                             context = context,
@@ -104,10 +122,26 @@ fun SettingsScreen(navController: NavController) {
             SettingsSectionHeader(stringResource(R.string.settings_section_app))
             SettingsCard {
                 SettingsItem(
+                    icon = Icons.Outlined.Whatshot,
+                    iconTint = streakTier.accent,
+                    title = stringResource(R.string.settings_streak_preview_title),
+                    subtitle = null,
+                    onClick = { showStreakPreviewDialog = true }
+                )
+                HorizontalDivider(color = C.Outline.copy(alpha = 0.35f))
+                SettingsItem(
+                    icon = if (InAppCharacterPreviewController.isVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                    iconTint = if (InAppCharacterPreviewController.isVisible) C.Coral else C.Blue,
+                    title = stringResource(R.string.wb_character_preview_title),
+                    subtitle = null,
+                    onClick = { showCharacterPreviewDialog = true }
+                )
+                HorizontalDivider(color = C.Outline.copy(alpha = 0.35f))
+                SettingsItem(
                     icon = Icons.Outlined.Star,
                     iconTint = Color(0xFFFFB800),
                     title = stringResource(R.string.settings_rate_title),
-                    subtitle = stringResource(R.string.settings_rate_desc),
+                    subtitle = null,
                     onClick = { openPlayStore(context) }
                 )
                 HorizontalDivider(color = C.Outline.copy(alpha = 0.35f))
@@ -115,8 +149,8 @@ fun SettingsScreen(navController: NavController) {
                     icon = Icons.Outlined.PrivacyTip,
                     iconTint = C.Green,
                     title = stringResource(R.string.settings_privacy_title),
-                    subtitle = stringResource(R.string.settings_privacy_desc),
-                    onClick = { showPrivacyDialog = true }
+                    subtitle = null,
+                    onClick = { openPrivacyPolicy(context) }
                 )
             }
 
@@ -141,6 +175,20 @@ fun SettingsScreen(navController: NavController) {
                     ),
                     onClick = { navController.navigate(AccessibilityGuideRoute) { launchSingleTop = true } }
                 )
+                if (showAdPrivacyButton) {
+                    HorizontalDivider(color = C.Outline.copy(alpha = 0.35f))
+                    SettingsItem(
+                        icon = Icons.Outlined.Policy,
+                        iconTint = C.Green,
+                        title = stringResource(R.string.settings_ad_privacy_title),
+                        subtitle = stringResource(R.string.settings_ad_privacy_subtitle),
+                        onClick = {
+                            context.findActivity()?.let { activity ->
+                                RewardedAdManager.showPrivacyForm(activity)
+                            }
+                        }
+                    )
+                }
             }
 
             // Version info footer
@@ -157,35 +205,23 @@ fun SettingsScreen(navController: NavController) {
                     color = C.White,
                     fontWeight = FontWeight.Bold
                 )
-                Text(
-                    text = stringResource(R.string.settings_version_body),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = C.Muted
-                )
-                Text(
-                    text = "Contact: $SUPPORT_EMAIL",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = C.Muted.copy(alpha = 0.7f)
-                )
             }
         }
     }
 
-    if (showPrivacyDialog) {
-        PrivacyPolicyDialog(
-            onDismiss = { showPrivacyDialog = false },
-            onOpenBrowser = {
-                runCatching {
-                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL)).apply {
-                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    }
-                    context.startActivity(intent)
-                }.onFailure {
-                    Toast.makeText(context, "URL: $PRIVACY_URL", Toast.LENGTH_SHORT).show()
-                }
-            }
+    if (showStreakPreviewDialog) {
+        StreakFlamePreviewDialog(
+            currentDays = currentStreak,
+            onDismiss = { showStreakPreviewDialog = false }
         )
     }
+
+    if (showCharacterPreviewDialog) {
+        CharacterPreviewDialog(
+            onDismiss = { showCharacterPreviewDialog = false }
+        )
+    }
+
 }
 
 @Composable
@@ -262,119 +298,14 @@ private fun SettingsItem(
     }
 }
 
-@Composable
-private fun PrivacyPolicyDialog(
-    onDismiss: () -> Unit,
-    onOpenBrowser: () -> Unit
-) {
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
-    ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding()
-                .padding(16.dp),
-            shape = RoundedCornerShape(28.dp),
-            color = C.Navy,
-            border = BorderStroke(1.dp, C.Outline)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(20.dp)
-            ) {
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = stringResource(R.string.settings_privacy_dialog_title),
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = C.White
-                    )
-                    IconButton(onClick = onDismiss) {
-                        Icon(Icons.Outlined.Close, null, tint = C.White)
-                    }
-                }
-
-                Spacer(Modifier.height(12.dp))
-
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    PrivacySection(
-                        title = "1. Phạm vi & Mục đích",
-                        content = "NullWave giúp bạn quản lý số lượng video ngắn (Reels, TikTok, Shorts) được xem và hỗ trợ dừng xem khi đạt giới hạn bạn đã chọn. Ứng dụng xử lý dữ liệu hoàn toàn trên thiết bị."
-                    )
-                    PrivacySection(
-                        title = "2. Dịch vụ Trợ năng (Accessibility)",
-                        content = "Khi bạn bật dịch vụ Trợ năng của NullWave, ứng dụng phát hiện khi các màn hình video ngắn xuất hiện để đếm lượt xem và hiển thị thông báo/chặn khi hết ngân sách.\n\nNullWave KHÔNG chụp màn hình, KHÔNG ghi lại thao tác bàn phím, và bỏ qua toàn bộ ô nhập mật khẩu."
-                    )
-                    PrivacySection(
-                        title = "3. Lưu trữ trên thiết bị",
-                        content = "Dữ liệu cấu hình (giới hạn video, chuỗi ngày streak, ngôn ngữ) chỉ được lưu trữ cục bộ trong bộ nhớ an toàn của thiết bị (SharedPreferences). Dữ liệu KHÔNG được tải lên máy chủ ngoài."
-                    )
-                    PrivacySection(
-                        title = "4. Không chia sẻ dữ liệu & Quảng cáo",
-                        content = "NullWave không chia sẻ hay bán thông tin của bạn cho bất kỳ bên thứ ba nào. Không có công cụ theo dõi hành vi người dùng."
-                    )
-                    PrivacySection(
-                        title = "5. Quyền kiểm soát & Xóa dữ liệu",
-                        content = "Bạn có thể tắt quyền Trợ năng bất cứ lúc nào trong Cài đặt hệ thống. Để xóa toàn bộ dữ liệu, hãy chọn Xóa bộ nhớ ứng dụng hoặc gỡ cài đặt ứng dụng."
-                    )
-                    PrivacySection(
-                        title = "6. Thông tin liên hệ",
-                        content = "Nhà phát triển: tlongz5\nEmail hỗ trợ: $SUPPORT_EMAIL"
-                    )
-                }
-
-                Spacer(Modifier.height(16.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    OutlinedButton(
-                        onClick = onOpenBrowser,
-                        modifier = Modifier.weight(1f),
-                        border = BorderStroke(1.dp, C.Outline)
-                    ) {
-                        Text("Mở web", color = C.Blue)
-                    }
-                    Button(
-                        onClick = onDismiss,
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = C.Green)
-                    ) {
-                        Text(stringResource(R.string.settings_privacy_close), color = C.Navy, fontWeight = FontWeight.Bold)
-                    }
-                }
-            }
-        }
+private fun openPrivacyPolicy(context: Context) {
+    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL)).apply {
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
-}
-
-@Composable
-private fun PrivacySection(title: String, content: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            color = C.Green,
-            fontWeight = FontWeight.SemiBold
-        )
-        Text(
-            text = content,
-            style = MaterialTheme.typography.bodyMedium,
-            color = C.White.copy(alpha = 0.9f)
-        )
+    runCatching {
+        context.startActivity(intent)
+    }.onFailure {
+        Toast.makeText(context, "URL: $PRIVACY_URL", Toast.LENGTH_LONG).show()
     }
 }
 

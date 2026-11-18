@@ -41,4 +41,6 @@
     <string name="streak_tier_blue">Kobalt</string>
     <string name="streak_tier_coral">Koralle</string>
     <string name="streak_tier_aurora">Aurora</string>
+    <string name="settings_ad_privacy_title">Datenschutzeinstellungen für Werbung</string>
+    <string name="settings_ad_privacy_subtitle">Einwilligung für personalisierte Werbung verwalten</string>
 </resources>

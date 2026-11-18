@@ -254,4 +254,10 @@
     <string name="wb_character_stage_blue">Xanh dương</string>
     <string name="wb_character_stage_red">Đỏ</string>
     <string name="wb_ad_load_failed">Chưa tải được quảng cáo, vui lòng thử lại sau.</string>
+    <string name="wb_wheel_rules_button">Thể lệ &amp; Tỷ lệ</string>
+    <string name="wb_wheel_rules_title">Thể lệ &amp; Tỷ lệ Vòng quay</string>
+    <string name="wb_wheel_rules_summary">• Xem hết 1 quảng cáo để nhận 1 lượt quay (tối đa %1$d lượt/ngày, tự làm mới lúc 00:00).\n• Mỗi lượt quay cộng ngẫu nhiên từ +2 đến +50 lượt xem chỉ áp dụng cho hôm nay; lượt chưa quay và lượt cộng thêm sẽ đặt lại khi sang ngày mới.\n• 10 ô được vẽ bằng nhau để dễ quan sát; xác suất trúng thực tế của từng ô như sau:</string>
+    <string name="wb_wheel_odds_col_reward">Phần thưởng</string>
+    <string name="wb_wheel_odds_col_chance">Xác suất</string>
+    <string name="wb_wheel_rules_close">Đóng</string>
 </resources>

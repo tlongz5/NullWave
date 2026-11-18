@@ -41,4 +41,6 @@
     <string name="streak_tier_blue">Cobalto</string>
     <string name="streak_tier_coral">Coral</string>
     <string name="streak_tier_aurora">Aurora</string>
+    <string name="settings_ad_privacy_title">Privacidad de anuncios</string>
+    <string name="settings_ad_privacy_subtitle">Gestionar el consentimiento de anuncios personalizados</string>
 </resources>

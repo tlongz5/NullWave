@@ -40,4 +40,6 @@
     <string name="streak_tier_blue">Cobalt</string>
     <string name="streak_tier_coral">Coral</string>
     <string name="streak_tier_aurora">Aurora</string>
+    <string name="settings_ad_privacy_title">Ad privacy choices</string>
+    <string name="settings_ad_privacy_subtitle">Manage personalized ad consent</string>
 </resources>

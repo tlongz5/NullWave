@@ -41,4 +41,6 @@
     <string name="streak_tier_blue">Кобальт</string>
     <string name="streak_tier_coral">Коралл</string>
     <string name="streak_tier_aurora">Аврора</string>
+    <string name="settings_ad_privacy_title">Настройки конфиденциальности рекламы</string>
+    <string name="settings_ad_privacy_subtitle">Управление согласием на персонализированную рекламу</string>
 </resources>

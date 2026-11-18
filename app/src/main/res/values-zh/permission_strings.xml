@@ -12,9 +12,9 @@
     <string name="permission_enable">去开启</string>
     <string name="permission_manage">已完成</string>
     <string name="permission_accessibility_title">无障碍服务</string>
-    <string name="permission_accessibility_disclosure">NullWave 仅检测设备上当前活动的应用窗口以拦截分心内容，绝不会读取消息、密码或个人数据。</string>
+    <string name="permission_accessibility_disclosure_title">重要披露 · 无障碍服务说明</string>
+    <string name="permission_accessibility_disclosure">NullWave 在后台使用 AccessibilityService 读取受支持短视频应用的界面结构、控件 ID 和不可编辑的显示标签（会跳过密码框、输入框及即时通讯应用），用于在达到每日限额时识别并统计短视频、显示暂停遮罩并执行返回/主页操作。所有检测数据仅在设备本地处理。</string>
     <string name="permission_accessibility_steps">1. 点击“已安装的应用” → NullWave\n2. 打开开关并确认</string>
-    <string name="permission_notifications_title">通知权限</string>
     <string name="permission_alarms_title">精确闹钟</string>
     <string name="permission_alarms_body">按时启动预设的专注计划。</string>
     <string name="permission_alarms_steps">允许 NullWave 设置精确闹钟。</string>
@@ -26,7 +26,7 @@
     <string name="permission_saver_on">省电模式已开启。</string>
     <string name="permission_app_settings">电池设置</string>
     <string name="permission_open_settings">打开设置</string>
-    <string name="permission_accessibility_accept">打开无障碍设置</string>
+    <string name="permission_accessibility_accept">同意并继续</string>
     <string name="permission_not_now">稍后</string>
     <string name="permission_settings_error">无法打开设置。请尝试前往“设置 → 应用 → NullWave”。</string>
     <string name="permission_go_home">开始使用 NullWave</string>

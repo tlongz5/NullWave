@@ -256,4 +256,11 @@
     <string name="wb_reels_unlock_test">Modo de prueba · Desbloquear ahora</string>
     <string name="wb_active_status">Activo</string>
     <string name="wb_ad_load_failed">No se pudo cargar el anuncio ahora. Inténtalo de nuevo más tarde.</string>
+
+    <string name="wb_wheel_rules_button">Reglas y probabilidades</string>
+    <string name="wb_wheel_rules_title">Reglas y probabilidades de la ruleta</string>
+    <string name="wb_wheel_rules_summary">• Mira 1 anuncio completo para ganar 1 giro (máx. %1$d giros/día, se reinicia a las 00:00).\n• Cada giro otorga un bono aleatorio de +2 a +50 vistas solo para hoy; los giros y bonos sin usar se reinician a medianoche.\n• Las casillas tienen el mismo tamaño visual para facilitar la lectura; las probabilidades reales son las siguientes:</string>
+    <string name="wb_wheel_odds_col_reward">Recompensa</string>
+    <string name="wb_wheel_odds_col_chance">Probabilidad</string>
+    <string name="wb_wheel_rules_close">Cerrar</string>
 </resources>

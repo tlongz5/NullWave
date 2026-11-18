@@ -256,4 +256,10 @@
     <string name="wb_reels_unlock_test">Mode test · Déverrouiller maintenant</string>
     <string name="wb_active_status">Actif</string>
     <string name="wb_ad_load_failed">Impossible de charger la publicité pour le moment. Réessayez plus tard.</string>
+    <string name="wb_wheel_rules_button">Règles et probabilités</string>
+    <string name="wb_wheel_rules_title">Règles et probabilités de la roue</string>
+    <string name="wb_wheel_rules_summary">• Regardez 1 publicité en entier pour obtenir 1 tour (max. %1$d tours/jour, réinitialisation à 00:00).\n• Chaque tour attribue un bonus aléatoire de +2 à +50 vues pour aujourd’hui uniquement ; les tours et bonus inutilisés sont réinitialisés à minuit.\n• Les segments ont la même taille visuelle pour plus de clarté ; les probabilités réelles sont détaillées ci-dessous :</string>
+    <string name="wb_wheel_odds_col_reward">Récompense</string>
+    <string name="wb_wheel_odds_col_chance">Probabilité</string>
+    <string name="wb_wheel_rules_close">Fermer</string>
 </resources>

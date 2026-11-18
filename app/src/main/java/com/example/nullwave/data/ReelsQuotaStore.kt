@@ -28,18 +28,39 @@ object ReelsQuotaStore {
     private fun todayKey(): String =
         SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
 
+    private fun computeTotalLimitRaw(): Int {
+        val base = PreferenceUtils.getValue(PREF_KEY_REELS_BASE_LIMIT, DEFAULT_BASE_LIMIT).coerceAtLeast(1)
+        val bonus = PreferenceUtils.getValue(KEY_REELS_TODAY_BONUS, 0).coerceAtLeast(0)
+        return (base + bonus).coerceAtMost(MAX_LIMIT_CAP)
+    }
+
     @Synchronized
-    fun ensureDaySynced() {
-        runCatching {
+    fun ensureDaySynced(): Boolean {
+        return runCatching {
             val today = todayKey()
             val savedDate = PreferenceUtils.getValue(KEY_REELS_DATE, "")
             if (savedDate != today) {
-                // New day: reset today's counters back to zero
-                PreferenceUtils.setValue(KEY_REELS_DATE, today)
-                PreferenceUtils.setValue(KEY_REELS_TODAY_VIEWED, 0)
-                PreferenceUtils.setValue(KEY_REELS_TODAY_BONUS, 0)
+                if (savedDate.isNotEmpty()) {
+                    val prevViewed = PreferenceUtils.getValue(KEY_REELS_TODAY_VIEWED, 0).coerceAtLeast(0)
+                    val prevLimit = computeTotalLimitRaw()
+                    ReelsHistoryStore.syncDaySnapshot(savedDate, prevViewed, prevLimit)
+                    ReelsStreakStore.evaluateStreakForToday()
+                }
+                // New day: reset today's counters back to zero atomically
+                // apply updates memory atomically without waiting for disk on service callbacks.
+                PreferenceUtils.edit { editor ->
+                    editor.putString(KEY_REELS_DATE, today)
+                    editor.putInt(KEY_REELS_TODAY_VIEWED, 0)
+                    editor.putInt(KEY_REELS_TODAY_BONUS, 0)
+                }
+                val freshBase = PreferenceUtils.getValue(PREF_KEY_REELS_BASE_LIMIT, DEFAULT_BASE_LIMIT)
+                    .coerceIn(1, MAX_LIMIT_CAP)
+                ReelsHistoryStore.syncDaySnapshot(today, 0, freshBase)
+                true
+            } else {
+                false
             }
-        }
+        }.getOrDefault(false)
     }
 
     fun getBaseLimit(): Int = runCatching {
@@ -59,12 +80,6 @@ object ReelsQuotaStore {
                 KEY_BASE_LIMIT_LOCKED_UNTIL,
                 System.currentTimeMillis() + COMMITMENT_LOCK_DURATION_MS
             )
-        }
-    }
-
-    fun unlockBaseLimitForTest() {
-        runCatching {
-            PreferenceUtils.removeValue(KEY_BASE_LIMIT_LOCKED_UNTIL)
         }
     }
 
@@ -94,10 +109,18 @@ object ReelsQuotaStore {
     }
 
     @Synchronized
-    fun recordReelViewed(): Int = runCatching {
+    fun recordReelViewed(pkg: String = ""): Int = runCatching {
         ensureDaySynced()
         val next = getTodayViewed() + 1
-        PreferenceUtils.setValue(KEY_REELS_TODAY_VIEWED, next)
+        PreferenceUtils.edit { editor ->
+            editor.putInt(KEY_REELS_TODAY_VIEWED, next)
+        }
+        ReelsHistoryStore.recordReelView(
+            dateKey = todayKey(),
+            pkg = pkg,
+            totalViewedToday = next,
+            totalLimitToday = computeTotalLimitRaw()
+        )
         next
     }.getOrDefault(getTodayViewed() + 1)
 
@@ -119,7 +142,9 @@ object ReelsQuotaStore {
         val newBonus = (newTotal - baseLimit).coerceAtLeast(0)
 
         runCatching {
-            PreferenceUtils.setValue(KEY_REELS_TODAY_BONUS, newBonus)
+            PreferenceUtils.edit { editor ->
+                editor.putInt(KEY_REELS_TODAY_BONUS, newBonus)
+            }
         }
         return newTotal
     }

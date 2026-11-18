@@ -12,9 +12,9 @@
     <string name="permission_enable">Bật</string>
     <string name="permission_manage">Đã bật</string>
     <string name="permission_accessibility_title">Trợ năng</string>
-    <string name="permission_accessibility_disclosure">Chỉ dùng để nhận biết ứng dụng đang mở ngay trên máy. Không đọc tin nhắn, mật khẩu hay thu thập dữ liệu cá nhân.</string>
+    <string name="permission_accessibility_disclosure_title">Công bố quyền Trợ năng (Accessibility)</string>
+    <string name="permission_accessibility_disclosure">NullWave sử dụng dịch vụ Trợ năng (AccessibilityService) chạy nền để đọc cấu trúc giao diện, mã thành phần và nhãn hiển thị (bỏ qua ô mật khẩu, ô nhập liệu và ứng dụng nhắn tin) trong các app video ngắn được hỗ trợ. Dữ liệu này dùng để nhận diện, đếm video ngắn, hiện màn hình tạm dừng và thực hiện thao tác Quay lại/Trang chủ khi chạm hạn mức. Mọi xử lý diễn ra hoàn toàn cục bộ trên thiết bị.</string>
     <string name="permission_accessibility_steps">1. Chọn Ứng dụng đã cài đặt → NullWave\n2. Gạt công tắc bật &amp; Xác nhận</string>
-    <string name="permission_notifications_title">Thông báo</string>
     <string name="permission_alarms_title">Báo thức chính xác</string>
     <string name="permission_alarms_body">Kích hoạt lịch tập trung đúng giờ.</string>
     <string name="permission_alarms_steps">Cho phép NullWave đặt báo thức và lời nhắc.</string>
@@ -26,7 +26,7 @@
     <string name="permission_saver_on">Đang bật tiết kiệm pin.</string>
     <string name="permission_app_settings">Cài đặt pin</string>
     <string name="permission_open_settings">Mở Cài đặt</string>
-    <string name="permission_accessibility_accept">Mở Trợ năng</string>
+    <string name="permission_accessibility_accept">Đồng ý &amp; Tiếp tục</string>
     <string name="permission_not_now">Để sau</string>
     <string name="permission_settings_error">Chưa mở được. Hãy vào Cài đặt → Ứng dụng → NullWave.</string>
     <string name="permission_go_home">Bắt đầu ngay</string>

@@ -12,9 +12,9 @@
     <string name="permission_enable">Enable</string>
     <string name="permission_manage">Done</string>
     <string name="permission_accessibility_title">Accessibility</string>
-    <string name="permission_accessibility_disclosure">NullWave only detects active app windows on your device to block distractions. It never reads messages, passwords, or personal data.</string>
+    <string name="permission_accessibility_disclosure_title">Prominent Disclosure · Accessibility API</string>
+    <string name="permission_accessibility_disclosure">NullWave uses Android’s AccessibilityService in the background to read interface structure, element IDs, and non-editable display labels in supported short-video apps (skipping password fields, text inputs, and messaging apps). This lets the app detect and count short videos, display pause overlays, and trigger Back/Home when you hit your limit. All detection data stays strictly on your device.</string>
     <string name="permission_accessibility_steps">1. Tap Installed apps → NullWave\n2. Turn on the switch &amp; confirm</string>
-    <string name="permission_notifications_title">Notifications</string>
     <string name="permission_alarms_title">Exact alarms</string>
     <string name="permission_alarms_body">Run scheduled focus on time.</string>
     <string name="permission_alarms_steps">Allow NullWave to set exact alarms.</string>
@@ -26,7 +26,7 @@
     <string name="permission_saver_on">Battery saver is active.</string>
     <string name="permission_app_settings">Battery settings</string>
     <string name="permission_open_settings">Open Settings</string>
-    <string name="permission_accessibility_accept">Open Accessibility</string>
+    <string name="permission_accessibility_accept">Agree &amp; Continue</string>
     <string name="permission_not_now">Later</string>
     <string name="permission_settings_error">Couldn’t open Settings. Try Settings → Apps → NullWave.</string>
     <string name="permission_go_home">Start using NullWave</string>

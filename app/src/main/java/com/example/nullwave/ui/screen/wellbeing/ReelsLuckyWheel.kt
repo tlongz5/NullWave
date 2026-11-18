@@ -37,31 +37,37 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Casino
 import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.PlayCircleOutline
 import androidx.compose.material.icons.outlined.Stars
 import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -76,21 +82,32 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.nullwave.R
 import com.example.nullwave.ads.RewardedAdManager
 import com.example.nullwave.ui.theme.OnboardingColors as C
 import com.example.nullwave.utils.PreferenceUtils
+import com.example.nullwave.utils.findActivity
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.UUID
 import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.min
@@ -105,6 +122,16 @@ private object ReelsWheelSpinStore {
     private const val KEY_SPINS_USED = "reels_wheel_spins_used_today"
     private const val KEY_AVAILABLE_SPINS = "reels_wheel_available_spins"
     private const val KEY_LAST_AD_TIME_MS = "reels_wheel_last_ad_ms"
+    private const val KEY_LAST_GRANT_ID = "reels_wheel_last_grant_id"
+
+    private val _spinsUsedToday = MutableStateFlow(0)
+    val spinsUsedToday: StateFlow<Int> = _spinsUsedToday.asStateFlow()
+
+    private val _availableSpins = MutableStateFlow(0)
+    val availableSpins: StateFlow<Int> = _availableSpins.asStateFlow()
+
+    private val _lastAdTimeMs = MutableStateFlow(0L)
+    val lastAdTimeMs: StateFlow<Long> = _lastAdTimeMs.asStateFlow()
 
     private fun todayKey(): String =
         SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
@@ -114,10 +141,22 @@ private object ReelsWheelSpinStore {
             val today = todayKey()
             val savedDate = PreferenceUtils.getValue(KEY_SPIN_DATE, "")
             if (savedDate != today) {
-                PreferenceUtils.setValue(KEY_SPIN_DATE, today)
-                PreferenceUtils.setValue(KEY_SPINS_USED, 0)
-                PreferenceUtils.setValue(KEY_AVAILABLE_SPINS, 0)
+                PreferenceUtils.commit { editor ->
+                    editor.putString(KEY_SPIN_DATE, today)
+                    editor.putInt(KEY_SPINS_USED, 0)
+                    editor.putInt(KEY_AVAILABLE_SPINS, 0)
+                }
             }
+        }
+    }
+
+    @Synchronized
+    fun syncFromPrefs() {
+        runCatching {
+            ensureTodaySynced()
+            _spinsUsedToday.value = PreferenceUtils.getValue(KEY_SPINS_USED, 0).coerceIn(0, MAX_DAILY_WHEEL_SPINS)
+            _availableSpins.value = PreferenceUtils.getValue(KEY_AVAILABLE_SPINS, 0).coerceAtLeast(0)
+            _lastAdTimeMs.value = PreferenceUtils.getValue(KEY_LAST_AD_TIME_MS, 0L)
         }
     }
 
@@ -135,24 +174,41 @@ private object ReelsWheelSpinStore {
         PreferenceUtils.getValue(KEY_LAST_AD_TIME_MS, 0L)
     }.getOrDefault(0L)
 
-    fun recordAdRewardEarned(nowMs: Long = System.currentTimeMillis()): Int {
+    @Synchronized
+    fun recordAdRewardEarned(grantId: String, nowMs: Long = System.currentTimeMillis()): Int {
+        ensureTodaySynced()
+        val lastGrantId = runCatching { PreferenceUtils.getValue(KEY_LAST_GRANT_ID, "") }.getOrDefault("")
+        if (grantId.isNotEmpty() && grantId == lastGrantId) {
+            return getAvailableSpins()
+        }
         val nextAvailable = (getAvailableSpins() + 1).coerceAtMost(1)
         runCatching {
-            ensureTodaySynced()
-            PreferenceUtils.setValue(KEY_AVAILABLE_SPINS, nextAvailable)
-            PreferenceUtils.setValue(KEY_LAST_AD_TIME_MS, nowMs)
+            PreferenceUtils.commit { editor ->
+                editor.putInt(KEY_AVAILABLE_SPINS, nextAvailable)
+                editor.putLong(KEY_LAST_AD_TIME_MS, nowMs)
+                if (grantId.isNotEmpty()) {
+                    editor.putString(KEY_LAST_GRANT_ID, grantId)
+                }
+            }
         }
+        _availableSpins.value = nextAvailable
+        _lastAdTimeMs.value = nowMs
         return nextAvailable
     }
 
+    @Synchronized
     fun consumeSpin(): Pair<Int, Int> {
+        ensureTodaySynced()
         val used = (getSpinsUsedToday() + 1).coerceAtMost(MAX_DAILY_WHEEL_SPINS)
         val avail = (getAvailableSpins() - 1).coerceAtLeast(0)
         runCatching {
-            ensureTodaySynced()
-            PreferenceUtils.setValue(KEY_SPINS_USED, used)
-            PreferenceUtils.setValue(KEY_AVAILABLE_SPINS, avail)
+            PreferenceUtils.commit { editor ->
+                editor.putInt(KEY_SPINS_USED, used)
+                editor.putInt(KEY_AVAILABLE_SPINS, avail)
+            }
         }
+        _spinsUsedToday.value = used
+        _availableSpins.value = avail
         return used to avail
     }
 }
@@ -251,6 +307,23 @@ val ReelsWheelSlices: List<WheelSlice> = listOf(
     )
 )
 
+internal data class WheelOddsEntry(
+    val slice: WheelSlice,
+    val probabilityPercent: Double
+)
+
+internal fun computeWheelOdds(slices: List<WheelSlice> = ReelsWheelSlices): List<WheelOddsEntry> {
+    val totalWeight = slices.sumOf { it.weight }.coerceAtLeast(1)
+    return slices
+        .sortedBy { it.bonusViews }
+        .map { slice ->
+            WheelOddsEntry(
+                slice = slice,
+                probabilityPercent = (slice.weight * 100.0) / totalWeight
+            )
+        }
+}
+
 private fun pickWeightedSliceIndex(slices: List<WheelSlice>): Int {
     val totalWeight = slices.sumOf { it.weight }
     var roll = Random.nextInt(totalWeight)
@@ -269,17 +342,38 @@ fun ReelsQuotaWheelSection(
     onBonusGranted: (Int) -> Unit
 ) {
     val context = LocalContext.current
-    val activity = context as? Activity
+    val activity = remember(context) { context.findActivity() }
     val scope = rememberCoroutineScope()
 
-    var spinsUsedToday by remember { mutableIntStateOf(ReelsWheelSpinStore.getSpinsUsedToday()) }
-    var availableSpins by remember { mutableIntStateOf(ReelsWheelSpinStore.getAvailableSpins()) }
-    var lastAdTimeMs by remember { mutableLongStateOf(ReelsWheelSpinStore.getLastAdTimestampMs()) }
+    LaunchedEffect(Unit) { ReelsWheelSpinStore.syncFromPrefs() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { ReelsWheelSpinStore.syncFromPrefs() }
+
+    val spinsUsedToday by ReelsWheelSpinStore.spinsUsedToday.collectAsStateWithLifecycle()
+    val availableSpins by ReelsWheelSpinStore.availableSpins.collectAsStateWithLifecycle()
+    val lastAdTimeMs by ReelsWheelSpinStore.lastAdTimeMs.collectAsStateWithLifecycle()
     var cooldownRemainingSec by remember { mutableIntStateOf(0) }
 
     var isSpinning by remember { mutableStateOf(false) }
     var lastWonSlice by remember { mutableStateOf<WheelSlice?>(null) }
     var isLoadingAd by remember { mutableStateOf(false) }
+    var adLoadError by remember { mutableStateOf(false) }
+    var showRulesOddsDialog by rememberSaveable { mutableStateOf(false) }
+    var isScreenActive by remember { mutableStateOf(true) }
+    val adRequestToken = remember { Any() }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            isScreenActive = false
+            RewardedAdManager.cancelPendingShow(adRequestToken)
+        }
+    }
+
+    LaunchedEffect(adLoadError) {
+        if (adLoadError) {
+            delay(4500L)
+            adLoadError = false
+        }
+    }
 
     val wheelRotation = remember { Animatable(0f) }
 
@@ -339,17 +433,11 @@ fun ReelsQuotaWheelSection(
         label = "WatchAdBtnContent"
     )
 
-    fun grantOneSpinWithCooldown() {
-        val now = System.currentTimeMillis()
-        availableSpins = ReelsWheelSpinStore.recordAdRewardEarned(now)
-        lastAdTimeMs = now
-        lastWonSlice = null
-    }
-
     fun triggerSpin() {
         if (!canSpinNow) return
         isSpinning = true
         lastWonSlice = null
+        adLoadError = false
 
         val targetIndex = pickWeightedSliceIndex(ReelsWheelSlices)
         val sliceCount = ReelsWheelSlices.size
@@ -370,9 +458,7 @@ fun ReelsQuotaWheelSection(
                     easing = CubicBezierEasing(0.12f, 0.82f, 0.16f, 1.0f)
                 )
             )
-            val (used, avail) = ReelsWheelSpinStore.consumeSpin()
-            spinsUsedToday = used
-            availableSpins = avail
+            ReelsWheelSpinStore.consumeSpin()
 
             val wonSlice = ReelsWheelSlices[targetIndex]
             lastWonSlice = wonSlice
@@ -434,19 +520,26 @@ fun ReelsQuotaWheelSection(
         Button(
             onClick = {
                 if (!canWatchAd) return@Button
+                adLoadError = false
                 isLoadingAd = true
+                val grantId = UUID.randomUUID().toString()
                 RewardedAdManager.showRewardedAd(
                     activity = activity,
-                    onRewardEarned = {
+                    requestToken = adRequestToken,
+                    isRequestActive = { isScreenActive },
+                    onPersistReward = {
+                        ReelsWheelSpinStore.recordAdRewardEarned(grantId)
+                    },
+                    onAdDismissedAfterReward = {
                         isLoadingAd = false
-                        grantOneSpinWithCooldown()
+                        lastWonSlice = null
                     },
                     onAdClosedWithoutReward = {
                         isLoadingAd = false
                     },
-                    onFallbackRequired = {
+                    onAdFailed = {
                         isLoadingAd = false
-                        grantOneSpinWithCooldown()
+                        adLoadError = true
                     }
                 )
             },
@@ -485,11 +578,7 @@ fun ReelsQuotaWheelSection(
                     cooldownRemainingSec
                 )
                 isLoadingAd -> stringResource(R.string.wb_wheel_loading_ad)
-                else -> stringResource(
-                    R.string.wb_wheel_watch_1ad_for_1spin,
-                    spinsUsedToday + 1,
-                    MAX_DAILY_WHEEL_SPINS
-                )
+                else -> stringResource(R.string.wb_wheel_watch_1ad_for_1spin)
             }
             Text(
                 text = buttonLabel,
@@ -498,44 +587,13 @@ fun ReelsQuotaWheelSection(
             )
         }
 
-        // Quick test helper so developer can test granting 1 spin + triggering the 20s cooldown without waiting for AdMob video
-        if (canWatchAd) {
-            TextButton(
-                onClick = { grantOneSpinWithCooldown() },
-                modifier = Modifier.align(Alignment.CenterHorizontally)
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.Casino,
-                    contentDescription = null,
-                    tint = Color(0xFFFFB800),
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    text = stringResource(R.string.wb_wheel_quick_test_grant),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = Color(0xFFFFB800)
-                )
-            }
-        }
-
-        // Legend for prize tiers
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            PrizeLegendChip(
-                label = stringResource(R.string.wb_wheel_legend_jackpot),
-                color = Color(0xFFFFD700)
-            )
-            PrizeLegendChip(
-                label = stringResource(R.string.wb_wheel_legend_high),
-                color = Color(0xFFF43F5E)
-            )
-            PrizeLegendChip(
-                label = stringResource(R.string.wb_wheel_legend_normal),
-                color = C.Blue
+        AnimatedVisibility(visible = adLoadError) {
+            Text(
+                text = stringResource(R.string.wb_ad_load_failed),
+                style = MaterialTheme.typography.bodySmall,
+                color = C.Coral,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
             )
         }
 
@@ -608,8 +666,176 @@ fun ReelsQuotaWheelSection(
                     )
                 }
             }
+
+            // Compact transparent Rules & Odds trigger directly beneath the wheel
+            TextButton(onClick = { showRulesOddsDialog = true }) {
+                Icon(
+                    imageVector = Icons.Outlined.Info,
+                    contentDescription = null,
+                    tint = C.Muted,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = stringResource(R.string.wb_wheel_rules_button),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = C.Muted,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
         }
     }
+
+    if (showRulesOddsDialog) {
+        WheelRulesOddsDialog(onDismiss = { showRulesOddsDialog = false })
+    }
+}
+
+@Composable
+private fun WheelRulesOddsDialog(onDismiss: () -> Unit) {
+    val locales = LocalConfiguration.current.locales
+    val activeLocale = remember(locales) {
+        if (locales.isEmpty) Locale.US else locales[0]
+    }
+    val pctFormat = remember(activeLocale) {
+        DecimalFormat("0.##", DecimalFormatSymbols(activeLocale))
+    }
+    val oddsEntries = remember { computeWheelOdds(ReelsWheelSlices) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = C.Surface,
+        titleContentColor = C.White,
+        textContentColor = C.Muted,
+        shape = RoundedCornerShape(24.dp),
+        title = {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Casino,
+                    contentDescription = null,
+                    tint = Color(0xFFFFD700),
+                    modifier = Modifier.size(22.dp)
+                )
+                Text(
+                    text = stringResource(R.string.wb_wheel_rules_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = C.White,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                    color = C.Navy.copy(alpha = 0.72f),
+                    border = BorderStroke(1.dp, C.Outline.copy(alpha = 0.5f))
+                ) {
+                    Text(
+                        text = stringResource(R.string.wb_wheel_rules_summary, MAX_DAILY_WHEEL_SPINS),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = C.White,
+                        modifier = Modifier.padding(12.dp)
+                    )
+                }
+
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                    color = C.Navy.copy(alpha = 0.72f),
+                    border = BorderStroke(1.dp, C.Outline.copy(alpha = 0.5f))
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = stringResource(R.string.wb_wheel_odds_col_reward),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = C.Muted,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = stringResource(R.string.wb_wheel_odds_col_chance),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = C.Muted,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        HorizontalDivider(color = C.Outline.copy(alpha = 0.45f))
+                        oddsEntries.forEachIndexed { index, entry ->
+                            val isJackpot = entry.slice.tier == PrizeTier.JACKPOT
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 2.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(10.dp)
+                                            .clip(CircleShape)
+                                            .background(entry.slice.primaryColor)
+                                            .border(
+                                                0.75.dp,
+                                                Color.White.copy(alpha = 0.45f),
+                                                CircleShape
+                                            )
+                                    )
+                                    Text(
+                                        text = stringResource(
+                                            R.string.wb_negotiate_add_views,
+                                            entry.slice.bonusViews
+                                        ),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = if (isJackpot) Color(0xFFFFD700) else C.White,
+                                        fontWeight = if (isJackpot) FontWeight.Bold else FontWeight.Medium
+                                    )
+                                }
+                                Text(
+                                    text = "${pctFormat.format(entry.probabilityPercent)}%",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (isJackpot) Color(0xFFFFD700) else C.Green,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            if (index < oddsEntries.lastIndex) {
+                                HorizontalDivider(color = C.Outline.copy(alpha = 0.22f))
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(
+                    text = stringResource(R.string.wb_wheel_rules_close),
+                    color = C.Green,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+    )
 }
 
 @Composable
@@ -684,32 +910,6 @@ private fun DailySpinQuotaBar(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun PrizeLegendChip(label: String, color: Color) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
-        modifier = Modifier
-            .clip(RoundedCornerShape(999.dp))
-            .background(color.copy(alpha = 0.14f))
-            .border(1.dp, color.copy(alpha = 0.45f), RoundedCornerShape(999.dp))
-            .padding(horizontal = 9.dp, vertical = 3.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .size(7.dp)
-                .clip(CircleShape)
-                .background(color)
-        )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = C.White,
-            fontSize = 11.sp
-        )
     }
 }
 

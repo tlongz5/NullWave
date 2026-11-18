@@ -256,4 +256,10 @@
     <string name="wb_reels_unlock_test">테스트 모드 · 지금 해제</string>
     <string name="wb_active_status">활성</string>
     <string name="wb_ad_load_failed">지금은 광고를 불러올 수 없습니다. 잠시 후 다시 시도해 주세요.</string>
+    <string name="wb_wheel_rules_button">규칙 및 확률</string>
+    <string name="wb_wheel_rules_title">행운 룰렛 규칙 및 확률</string>
+    <string name="wb_wheel_rules_summary">• 광고 1회를 끝까지 시청하면 룰렛 1회를 돌릴 수 있습니다(하루 최대 %1$d회, 00:00 초기화).\n• 돌릴 때마다 오늘만 적용되는 +2~+50회 보너스가 무작위로 지급되며, 미사용 기회와 보너스는 자정에 초기화됩니다.\n• 보기 편하도록 각 칸의 크기는 동일하게 표시되며, 실제 당첨 확률은 아래와 같습니다.</string>
+    <string name="wb_wheel_odds_col_reward">보상</string>
+    <string name="wb_wheel_odds_col_chance">확률</string>
+    <string name="wb_wheel_rules_close">닫기</string>
 </resources>

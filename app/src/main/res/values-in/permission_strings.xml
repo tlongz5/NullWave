@@ -12,9 +12,9 @@
     <string name="permission_enable">Aktifkan</string>
     <string name="permission_manage">Selesai</string>
     <string name="permission_accessibility_title">Aksesibilitas</string>
-    <string name="permission_accessibility_disclosure">NullWave hanya mendeteksi jendela aplikasi aktif di perangkatmu untuk memblokir distraksi. NullWave tidak pernah membaca pesan, kata sandi, atau data pribadi.</string>
+    <string name="permission_accessibility_disclosure_title">Pengungkapan Penting · Aksesibilitas</string>
+    <string name="permission_accessibility_disclosure">NullWave menggunakan AccessibilityService di latar belakang untuk membaca struktur antarmuka, ID elemen, dan label tampilan yang tidak dapat diedit di aplikasi video pendek yang didukung (melewati kolom kata sandi, input teks, dan aplikasi perpesanan). Ini digunakan untuk menghitung video pendek, menampilkan layar jeda, dan menjalankan Kembali/Beranda saat mencapai batas. Semua data diproses secara lokal di perangkatmu.</string>
     <string name="permission_accessibility_steps">1. Ketuk Aplikasi terinstal → NullWave\n2. Nyalakan sakelar &amp; konfirmasi</string>
-    <string name="permission_notifications_title">Notifikasi</string>
     <string name="permission_alarms_title">Alarm tepat waktu</string>
     <string name="permission_alarms_body">Jalankan jadwal fokus tepat waktu.</string>
     <string name="permission_alarms_steps">Izinkan NullWave menyetel alarm tepat waktu.</string>
@@ -26,7 +26,7 @@
     <string name="permission_saver_on">Penghemat baterai sedang aktif.</string>
     <string name="permission_app_settings">Setelan baterai</string>
     <string name="permission_open_settings">Buka Setelan</string>
-    <string name="permission_accessibility_accept">Buka Aksesibilitas</string>
+    <string name="permission_accessibility_accept">Setuju &amp; Lanjutkan</string>
     <string name="permission_not_now">Nanti</string>
     <string name="permission_settings_error">Tidak dapat membuka Setelan. Coba Setelan → Aplikasi → NullWave.</string>
     <string name="permission_go_home">Mulai gunakan NullWave</string>

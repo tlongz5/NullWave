@@ -106,13 +106,6 @@ internal fun IntroContent(onStartAssessment: () -> Unit, modifier: Modifier = Mo
                         style = MaterialTheme.typography.displaySmall,
                         textAlign = TextAlign.Center
                     )
-                    Spacer(Modifier.height(14.dp))
-                    Text(
-                        stringResource(R.string.intro_questions_body),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = OnboardingColors.Muted,
-                        textAlign = TextAlign.Center
-                    )
                     Spacer(Modifier.height(24.dp))
                 }
             }

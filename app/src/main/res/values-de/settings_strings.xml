@@ -43,4 +43,10 @@
     <string name="streak_tier_aurora">Aurora</string>
     <string name="settings_ad_privacy_title">Datenschutzeinstellungen für Werbung</string>
     <string name="settings_ad_privacy_subtitle">Einwilligung für personalisierte Werbung verwalten</string>
+    <string name="settings_home_guide_title">Startseiten-Anleitung</string>
+    <string name="settings_email_support_subject">[NullWave Support] Fragen &amp; Support</string>
+    <string name="settings_email_support_body">Hallo NullWave,\n\nich habe folgende Frage:\n\n---\nGerät: %1$s</string>
+    <string name="settings_email_feedback_subject">[NullWave Feedback] Verbesserungsvorschlag</string>
+    <string name="settings_email_feedback_body">Hallo NullWave-Team,\n\nich habe folgenden Vorschlag / Funktionswunsch:\n\n</string>
+    <string name="settings_email_chooser_title">E-Mail senden über…</string>
 </resources>

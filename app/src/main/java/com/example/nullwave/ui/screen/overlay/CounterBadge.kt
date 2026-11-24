@@ -46,7 +46,8 @@ private const val SURPRISE_COOLDOWN_AFTER_END_MS = 180L
 class ReelsCounterOverlayView(
     context: Context,
     private val onDragVertical: (Float) -> Unit = {},
-    private val onExitFinished: () -> Unit = {}
+    private val onExitFinished: () -> Unit = {},
+    private val onTap: () -> Unit = {}
 ) : FrameLayout(context) {
 
     private val uiHandler = Handler(Looper.getMainLooper())
@@ -370,6 +371,7 @@ class ReelsCounterOverlayView(
                 if (!isDragging) {
                     // User tapped the counter view: play ic_surprise if not already locked in animation
                     triggerSurpriseAnimation()
+                    onTap()
                 }
                 isDragging = false
                 return true

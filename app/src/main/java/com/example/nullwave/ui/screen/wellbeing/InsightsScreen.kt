@@ -6,6 +6,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -16,6 +19,9 @@ import com.example.nullwave.data.ReelsHistoryStore
 import com.example.nullwave.data.ReelsStreakStore
 import com.example.nullwave.nav.ReelsSetupRoute
 import com.example.nullwave.service.ReelsQuotaManager
+import com.example.nullwave.ui.screen.home.AppGuideScreen
+import com.example.nullwave.ui.screen.home.AppGuideScreenTracker
+import com.example.nullwave.ui.screen.home.differsSignificantlyFrom
 import com.example.nullwave.ui.screen.overlay.ReelsBlockOverlay
 import com.example.nullwave.ui.theme.NullWaveBrandTheme
 
@@ -48,6 +54,15 @@ fun InsightsScreen(navController: NavController) {
         )
     }
 
+    val scrollState = rememberScrollState()
+    var scrollViewportRect by remember { mutableStateOf(Rect.Zero) }
+
+    AppGuideScreenTracker(
+        screen = AppGuideScreen.INSIGHTS,
+        scrollState = scrollState,
+        viewportRect = scrollViewportRect
+    )
+
     FeatureScreen(navController, WellbeingTab.INSIGHTS) {
         FeatureHeader(
             title = stringResource(R.string.wb_insights),
@@ -56,7 +71,15 @@ fun InsightsScreen(navController: NavController) {
         Column(
             modifier = Modifier
                 .weight(1f)
-                .verticalScroll(rememberScrollState())
+                .onGloballyPositioned { coords ->
+                    if (coords.isAttached) {
+                        val viewport = coords.boundsInRoot()
+                        if (viewport.differsSignificantlyFrom(scrollViewportRect)) {
+                            scrollViewportRect = viewport
+                        }
+                    }
+                }
+                .verticalScroll(scrollState)
                 .padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {

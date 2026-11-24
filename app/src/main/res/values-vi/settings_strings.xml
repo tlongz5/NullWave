@@ -42,4 +42,10 @@
     <string name="streak_tier_aurora">Cực quang</string>
     <string name="settings_ad_privacy_title">Cài đặt quyền riêng tư quảng cáo</string>
     <string name="settings_ad_privacy_subtitle">Quản lý dữ liệu quảng cáo cá nhân hóa</string>
+    <string name="settings_home_guide_title">Hướng dẫn sử dụng</string>
+    <string name="settings_email_support_subject">[NullWave Support] Thắc mắc &amp; Hỗ trợ người dùng</string>
+    <string name="settings_email_support_body">Xin chào NullWave,\n\nTôi có thắc mắc/câu hỏi sau:\n\n---\nThiết bị: %1$s</string>
+    <string name="settings_email_feedback_subject">[NullWave Feedback] Gợi ý cải tiến ứng dụng</string>
+    <string name="settings_email_feedback_body">Xin chào đội ngũ phát triển NullWave,\n\nTôi có gợi ý cải tiến / tính năng mới sau:\n\n</string>
+    <string name="settings_email_chooser_title">Gửi email qua...</string>
 </resources>

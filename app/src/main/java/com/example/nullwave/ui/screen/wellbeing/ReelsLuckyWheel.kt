@@ -339,7 +339,8 @@ private fun pickWeightedSliceIndex(slices: List<WheelSlice>): Int {
 fun ReelsQuotaWheelSection(
     liveViewed: Int,
     currentLimit: Int,
-    onBonusGranted: (Int) -> Unit
+    onBonusGranted: (Int) -> Unit,
+    wheelModifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val activity = remember(context) { context.findActivity() }
@@ -603,14 +604,16 @@ fun ReelsQuotaWheelSection(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            LuckyWheelCanvas(
-                slices = ReelsWheelSlices,
-                rotationDegrees = wheelRotation.value,
-                glowPulse = glowPulse,
-                canSpin = canSpinNow,
-                isSpinning = isSpinning,
-                onSpinClick = { triggerSpin() }
-            )
+            Box(modifier = wheelModifier) {
+                LuckyWheelCanvas(
+                    slices = ReelsWheelSlices,
+                    rotationDegrees = wheelRotation.value,
+                    glowPulse = glowPulse,
+                    canSpin = canSpinNow,
+                    isSpinning = isSpinning,
+                    onSpinClick = { triggerSpin() }
+                )
+            }
 
             // Winning banner after spin finishes
             AnimatedVisibility(

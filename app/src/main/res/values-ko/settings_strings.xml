@@ -43,4 +43,10 @@
     <string name="streak_tier_aurora">오로라</string>
     <string name="settings_ad_privacy_title">광고 개인정보 보호 설정</string>
     <string name="settings_ad_privacy_subtitle">맞춤형 광고 동의 관리</string>
+    <string name="settings_home_guide_title">홈 화면 안내</string>
+    <string name="settings_email_support_subject">[NullWave Support] 문의 및 지원</string>
+    <string name="settings_email_support_body">안녕하세요 NullWave 팀,\n\n다음과 같이 문의드립니다.\n\n---\n기기: %1$s</string>
+    <string name="settings_email_feedback_subject">[NullWave Feedback] 앱 개선 제안</string>
+    <string name="settings_email_feedback_body">안녕하세요 NullWave 개발팀,\n\n다음과 같은 개선 사항 / 기능을 제안합니다.\n\n</string>
+    <string name="settings_email_chooser_title">이메일 보내기…</string>
 </resources>

@@ -38,4 +38,29 @@
     <string name="home_limits_hint">アプリとショート動画</string>
     <string name="home_insights_hint">1日の使い方を振り返る</string>
     <string name="home_timer_unit">分間の穏やかな時間</string>
+
+    <string name="home_guide_step_counter">%1$d / %2$d</string>
+    <string name="home_guide_skip">スキップ</string>
+    <string name="home_guide_back">戻る</string>
+    <string name="home_guide_next">次へ</string>
+    <string name="home_guide_finish">はじめる</string>
+    <string name="home_guide_protection_title">保護ステータス</string>
+    <string name="home_guide_protection_body_ready">Reelsを自動カウント、チャットはそのまま。</string>
+    <string name="home_guide_protection_body_missing">ここをタップしてユーザー補助をオン。</string>
+    <string name="home_guide_mascot_waiting_title">フローティング表示</string>
+    <string name="home_guide_mascot_waiting_body">右端にもうすぐ現れます…</string>
+    <string name="home_guide_mascot_tap_title">タップしてみよう！</string>
+    <string name="home_guide_mascot_tap_body">タップで反応、ドラッグで移動できます。</string>
+    <string name="home_guide_mascot_done_title">いい感じ！</string>
+    <string name="home_guide_mascot_done_body">上限に近づくと色が変わります。</string>
+    <string name="home_guide_companion_title">キャラに触れてみよう</string>
+    <string name="home_guide_companion_body">連打で回転、なでて遊べます。</string>
+    <string name="home_guide_limit_title">1日の上限を設定</string>
+    <string name="home_guide_limit_body">毎日見るReelsの本数を決めます。</string>
+    <string name="home_guide_wheel_title">ラッキーホイール</string>
+    <string name="home_guide_wheel_body">上限到達時に回して追加ゲット。</string>
+    <string name="home_guide_chart_title">7日間の統計</string>
+    <string name="home_guide_chart_body">毎日の視聴回数をグラフで確認。</string>
+    <string name="home_guide_streak_title">連続炎</string>
+    <string name="home_guide_streak_body">毎日目標を守って炎を進化させよう。</string>
 </resources>

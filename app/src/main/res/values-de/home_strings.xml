@@ -38,4 +38,29 @@
     <string name="home_limits_hint">Apps &amp; Kurzvideos</string>
     <string name="home_insights_hint">Verstehe deinen Tag</string>
     <string name="home_timer_unit">Minuten Ruhe</string>
+
+    <string name="home_guide_step_counter">%1$d / %2$d</string>
+    <string name="home_guide_skip">Überspringen</string>
+    <string name="home_guide_back">Zurück</string>
+    <string name="home_guide_next">Weiter</string>
+    <string name="home_guide_finish">Start</string>
+    <string name="home_guide_protection_title">Schutz</string>
+    <string name="home_guide_protection_body_ready">Zählt Reels, blockiert keine Chats.</string>
+    <string name="home_guide_protection_body_missing">Hier tippen für Bedienungshilfe.</string>
+    <string name="home_guide_mascot_waiting_title">Schwebender Zähler</string>
+    <string name="home_guide_mascot_waiting_body">Erscheint gleich am rechten Rand…</string>
+    <string name="home_guide_mascot_tap_title">Tippe das Maskottchen!</string>
+    <string name="home_guide_mascot_tap_body">Tippen für Effekt, ziehen zum Verschieben.</string>
+    <string name="home_guide_mascot_done_title">Super!</string>
+    <string name="home_guide_mascot_done_body">Farbe wechselt nahe am Limit.</string>
+    <string name="home_guide_companion_title">Begleiter antippen</string>
+    <string name="home_guide_companion_body">Schnell tippen zum Drehen oder streicheln.</string>
+    <string name="home_guide_limit_title">Tageslimit wählen</string>
+    <string name="home_guide_limit_body">Lege deine tägliche Reels-Zahl fest.</string>
+    <string name="home_guide_wheel_title">Glücksrad</string>
+    <string name="home_guide_wheel_body">Limit voll? Hier extra Aufrufe drehen.</string>
+    <string name="home_guide_chart_title">7-Tage-Statistik</string>
+    <string name="home_guide_chart_body">Sieh deine Aufrufe nach Tagen.</string>
+    <string name="home_guide_streak_title">Streak-Flamme</string>
+    <string name="home_guide_streak_body">Täglich im Limit bleiben zum Aufsteigen.</string>
 </resources>

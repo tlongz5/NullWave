@@ -57,6 +57,8 @@ import com.example.nullwave.ui.components.AnimatedWebpImage
 import com.example.nullwave.ui.components.StreakFlame
 import com.example.nullwave.ui.components.StreakFlamePreviewDialog
 import com.example.nullwave.ui.components.StreakFlameTier
+import com.example.nullwave.ui.screen.home.HomeGuideTarget
+import com.example.nullwave.ui.screen.home.appGuideTarget
 import com.example.nullwave.utils.findActivity
 import com.example.nullwave.utils.rememberDebouncedClick
 import kotlinx.coroutines.delay
@@ -307,7 +309,9 @@ private fun SevenDayChartCard(data: ReelsInsightsUi) {
     val selection = selectedDay.coerceIn(0, data.days.lastIndex)
     val selected = data.days.getOrNull(selection)
 
-    FeatureCard {
+    FeatureCard(
+        modifier = Modifier.appGuideTarget(HomeGuideTarget.INSIGHTS_CHART)
+    ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -845,7 +849,9 @@ private fun ReelsStreakCalendar(data: ReelsInsightsUi) {
 
     FeatureCard {
         Row(
-            Modifier.fillMaxWidth(),
+            Modifier
+                .fillMaxWidth()
+                .appGuideTarget(HomeGuideTarget.INSIGHTS_STREAK),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {

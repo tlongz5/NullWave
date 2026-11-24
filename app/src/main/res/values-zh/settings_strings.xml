@@ -43,4 +43,10 @@
     <string name="streak_tier_aurora">极光</string>
     <string name="settings_ad_privacy_title">广告隐私设置</string>
     <string name="settings_ad_privacy_subtitle">管理个性化广告授权</string>
+    <string name="settings_home_guide_title">主页使用引导</string>
+    <string name="settings_email_support_subject">[NullWave Support] 问题与支持</string>
+    <string name="settings_email_support_body">你好，NullWave：\n\n我有以下问题：\n\n---\n设备：%1$s</string>
+    <string name="settings_email_feedback_subject">[NullWave Feedback] 应用改进建议</string>
+    <string name="settings_email_feedback_body">你好，NullWave 团队：\n\n我有以下改进建议 / 新功能想法：\n\n</string>
+    <string name="settings_email_chooser_title">选择发送邮件的方式…</string>
 </resources>

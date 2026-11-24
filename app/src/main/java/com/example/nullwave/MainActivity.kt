@@ -19,6 +19,7 @@ import com.example.nullwave.service.ReelsQuotaManager
 import com.example.nullwave.ui.screen.overlay.InAppCharacterPreviewController
 import com.example.nullwave.ui.screen.overlay.InAppCharacterPreviewOverlay
 import com.example.nullwave.ui.theme.NullWaveTheme
+import com.example.nullwave.utils.ensureWindowContentRoot
 import dagger.hilt.android.AndroidEntryPoint
 import com.example.nullwave.ads.RewardedAdManager
 
@@ -28,11 +29,10 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        RewardedAdManager.initWithConsent(this)
         enableEdgeToEdge()
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        hideSystemBars()
         handleQuotaIntent(intent)
+        window.ensureWindowContentRoot()
         setContent {
             NullWaveTheme {
                 Box(Modifier.fillMaxSize()) {
@@ -44,6 +44,8 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+        hideSystemBars()
+        RewardedAdManager.initWithConsent(this)
     }
 
     override fun onStop() {

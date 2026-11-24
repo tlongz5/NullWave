@@ -43,4 +43,10 @@
     <string name="streak_tier_aurora">Aurora</string>
     <string name="settings_ad_privacy_title">Privasi iklan</string>
     <string name="settings_ad_privacy_subtitle">Kelola persetujuan iklan yang dipersonalisasi</string>
+    <string name="settings_home_guide_title">Panduan beranda</string>
+    <string name="settings_email_support_subject">[NullWave Support] Pertanyaan &amp; Dukungan</string>
+    <string name="settings_email_support_body">Halo NullWave,\n\nSaya memiliki pertanyaan berikut:\n\n---\nPerangkat: %1$s</string>
+    <string name="settings_email_feedback_subject">[NullWave Feedback] Saran perbaikan aplikasi</string>
+    <string name="settings_email_feedback_body">Halo tim NullWave,\n\nSaya punya saran / ide fitur berikut:\n\n</string>
+    <string name="settings_email_chooser_title">Kirim email melalui…</string>
 </resources>

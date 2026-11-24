@@ -38,4 +38,29 @@
     <string name="home_limits_hint">앱 및 숏폼 영상</string>
     <string name="home_insights_hint">나의 하루 돌아보기</string>
     <string name="home_timer_unit">분간의 평온함</string>
+
+    <string name="home_guide_step_counter">%1$d / %2$d</string>
+    <string name="home_guide_skip">건너뛰기</string>
+    <string name="home_guide_back">이전</string>
+    <string name="home_guide_next">다음</string>
+    <string name="home_guide_finish">시작하기</string>
+    <string name="home_guide_protection_title">보호 상태</string>
+    <string name="home_guide_protection_body_ready">릴스만 자동 측정, 메시지는 그대로.</string>
+    <string name="home_guide_protection_body_missing">여기를 눌러 접근성을 켜세요.</string>
+    <string name="home_guide_mascot_waiting_title">플로팅 마스코트</string>
+    <string name="home_guide_mascot_waiting_body">곧 오른쪽 가장자리에 나타나요…</string>
+    <string name="home_guide_mascot_tap_title">마스코트를 눌러보세요!</string>
+    <string name="home_guide_mascot_tap_body">탭하면 반응하고, 드래그로 이동해요.</string>
+    <string name="home_guide_mascot_done_title">좋아요!</string>
+    <string name="home_guide_mascot_done_body">한도에 가까워지면 색이 바뀌어요.</string>
+    <string name="home_guide_companion_title">동반자를 터치해 보세요</string>
+    <string name="home_guide_companion_body">빠르게 탭하면 회전, 드래그로 쓰다듬기!</string>
+    <string name="home_guide_limit_title">하루 한도 설정</string>
+    <string name="home_guide_limit_body">매일 볼 릴스 개수를 정하세요.</string>
+    <string name="home_guide_wheel_title">행운의 룰렛</string>
+    <string name="home_guide_wheel_body">다 봤다면 돌려 추가 시청을 얻어요.</string>
+    <string name="home_guide_chart_title">7일 통계</string>
+    <string name="home_guide_chart_body">날짜별 시청 기록을 한눈에 확인.</string>
+    <string name="home_guide_streak_title">연속 불꽃</string>
+    <string name="home_guide_streak_body">매일 목표를 지켜 불꽃을 업그레이드!</string>
 </resources>

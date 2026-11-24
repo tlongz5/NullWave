@@ -38,4 +38,29 @@
     <string name="home_limits_hint">Applis &amp; vidéos courtes</string>
     <string name="home_insights_hint">Comprenez votre journée</string>
     <string name="home_timer_unit">minutes de calme</string>
+
+    <string name="home_guide_step_counter">%1$d / %2$d</string>
+    <string name="home_guide_skip">Passer</string>
+    <string name="home_guide_back">Retour</string>
+    <string name="home_guide_next">Suivant</string>
+    <string name="home_guide_finish">Commencer</string>
+    <string name="home_guide_protection_title">Protection</string>
+    <string name="home_guide_protection_body_ready">Compte les Reels sans bloquer vos chats.</string>
+    <string name="home_guide_protection_body_missing">Touchez ici pour activer l’accessibilité.</string>
+    <string name="home_guide_mascot_waiting_title">Compteur flottant</string>
+    <string name="home_guide_mascot_waiting_body">Apparaît sur le bord droit…</string>
+    <string name="home_guide_mascot_tap_title">Touchez la mascotte !</string>
+    <string name="home_guide_mascot_tap_body">Touchez pour réagir, glissez pour bouger.</string>
+    <string name="home_guide_mascot_done_title">Super !</string>
+    <string name="home_guide_mascot_done_body">La couleur change près de la limite.</string>
+    <string name="home_guide_companion_title">Touchez votre compagnon</string>
+    <string name="home_guide_companion_body">Tapotez vite pour tourner ou caressez.</string>
+    <string name="home_guide_limit_title">Limite quotidienne</string>
+    <string name="home_guide_limit_body">Choisissez votre nombre de Reels par jour.</string>
+    <string name="home_guide_wheel_title">Roue de la chance</string>
+    <string name="home_guide_wheel_body">Plus de vues ? Tournez pour un bonus.</string>
+    <string name="home_guide_chart_title">Stats sur 7 jours</string>
+    <string name="home_guide_chart_body">Suivez vos vues jour après jour.</string>
+    <string name="home_guide_streak_title">Flamme de série</string>
+    <string name="home_guide_streak_body">Tenez votre objectif pour monter de niveau.</string>
 </resources>

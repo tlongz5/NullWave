@@ -38,4 +38,29 @@
     <string name="home_limits_hint">Aplikasi &amp; video pendek</string>
     <string name="home_insights_hint">Pahami harimu</string>
     <string name="home_timer_unit">menit ketenangan</string>
+
+    <string name="home_guide_step_counter">%1$d / %2$d</string>
+    <string name="home_guide_skip">Lewati</string>
+    <string name="home_guide_back">Kembali</string>
+    <string name="home_guide_next">Lanjut</string>
+    <string name="home_guide_finish">Mulai</string>
+    <string name="home_guide_protection_title">Perlindungan</string>
+    <string name="home_guide_protection_body_ready">Hitung Reels otomatis, chat tetap aman.</string>
+    <string name="home_guide_protection_body_missing">Ketuk di sini untuk aktifkan Aksesibilitas.</string>
+    <string name="home_guide_mascot_waiting_title">Maskot penghitung</string>
+    <string name="home_guide_mascot_waiting_body">Segera muncul di tepi kanan…</string>
+    <string name="home_guide_mascot_tap_title">Ketuk maskotnya!</string>
+    <string name="home_guide_mascot_tap_body">Ketuk untuk reaksi, geser untuk pindah.</string>
+    <string name="home_guide_mascot_done_title">Keren!</string>
+    <string name="home_guide_mascot_done_body">Warna berubah saat mendekati batas.</string>
+    <string name="home_guide_companion_title">Ketuk temanmu</string>
+    <string name="home_guide_companion_body">Ketuk cepat untuk berputar atau usap.</string>
+    <string name="home_guide_limit_title">Atur batas Reels</string>
+    <string name="home_guide_limit_body">Pilih jumlah video per hari.</string>
+    <string name="home_guide_wheel_title">Roda Keberuntungan</string>
+    <string name="home_guide_wheel_body">Batas habis? Putar untuk bonus.</string>
+    <string name="home_guide_chart_title">Statistik 7 hari</string>
+    <string name="home_guide_chart_body">Pantau jumlah tontonan tiap hari.</string>
+    <string name="home_guide_streak_title">Api Streak</string>
+    <string name="home_guide_streak_body">Jaga target harian untuk naik level.</string>
 </resources>

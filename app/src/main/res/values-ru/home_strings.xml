@@ -38,4 +38,29 @@
     <string name="home_limits_hint">Приложения &amp; короткие видео</string>
     <string name="home_insights_hint">Ваш день наглядно</string>
     <string name="home_timer_unit">минут спокойствия</string>
+
+    <string name="home_guide_step_counter">%1$d / %2$d</string>
+    <string name="home_guide_skip">Пропустить</string>
+    <string name="home_guide_back">Назад</string>
+    <string name="home_guide_next">Далее</string>
+    <string name="home_guide_finish">Начать</string>
+    <string name="home_guide_protection_title">Защита</string>
+    <string name="home_guide_protection_body_ready">Считает Reels, чаты не блокирует.</string>
+    <string name="home_guide_protection_body_missing">Нажмите, чтобы включить Спец. возможности.</string>
+    <string name="home_guide_mascot_waiting_title">Плавающий счётчик</string>
+    <string name="home_guide_mascot_waiting_body">Скоро появится у правого края…</string>
+    <string name="home_guide_mascot_tap_title">Нажмите на маскота!</string>
+    <string name="home_guide_mascot_tap_body">Нажмите для реакции, тяните вверх-вниз.</string>
+    <string name="home_guide_mascot_done_title">Отлично!</string>
+    <string name="home_guide_mascot_done_body">Цвет меняется ближе к лимиту.</string>
+    <string name="home_guide_companion_title">Коснитесь спутника</string>
+    <string name="home_guide_companion_body">Тапайте для вращения или погладьте.</string>
+    <string name="home_guide_limit_title">Дневной лимит</string>
+    <string name="home_guide_limit_body">Выберите число Reels на каждый день.</string>
+    <string name="home_guide_wheel_title">Колесо удачи</string>
+    <string name="home_guide_wheel_body">Кончился лимит? Крутите за бонус.</string>
+    <string name="home_guide_chart_title">Статистика за 7 дней</string>
+    <string name="home_guide_chart_body">График просмотров по дням.</string>
+    <string name="home_guide_streak_title">Пламя серии</string>
+    <string name="home_guide_streak_body">Держите цель каждый день ради уровней.</string>
 </resources>

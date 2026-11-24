@@ -43,4 +43,10 @@
     <string name="streak_tier_aurora">Аврора</string>
     <string name="settings_ad_privacy_title">Настройки конфиденциальности рекламы</string>
     <string name="settings_ad_privacy_subtitle">Управление согласием на персонализированную рекламу</string>
+    <string name="settings_home_guide_title">Гид по главному экрану</string>
+    <string name="settings_email_support_subject">[NullWave Support] Вопросы и поддержка</string>
+    <string name="settings_email_support_body">Здравствуйте, NullWave!\n\nУ меня есть вопрос:\n\n---\nУстройство: %1$s</string>
+    <string name="settings_email_feedback_subject">[NullWave Feedback] Предложение по улучшению</string>
+    <string name="settings_email_feedback_body">Здравствуйте, команда NullWave!\n\nУ меня есть предложение / идея новой функции:\n\n</string>
+    <string name="settings_email_chooser_title">Отправить письмо через…</string>
 </resources>

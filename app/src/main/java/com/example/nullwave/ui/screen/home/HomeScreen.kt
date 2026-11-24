@@ -71,7 +71,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -80,6 +80,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
@@ -177,6 +179,15 @@ private fun HomeContent(
     bottomBar: @Composable () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val scrollState = rememberScrollState()
+    var scrollViewportRect by remember { mutableStateOf(Rect.Zero) }
+
+    AppGuideScreenTracker(
+        screen = AppGuideScreen.HOME,
+        scrollState = scrollState,
+        viewportRect = scrollViewportRect
+    )
+
     OnboardingBackground(modifier) {
         Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
             // Pinned Top Header Row
@@ -228,7 +239,15 @@ private fun HomeContent(
                     .widthIn(max = 540.dp)
                     .fillMaxWidth()
                     .align(Alignment.CenterHorizontally)
-                    .verticalScroll(rememberScrollState())
+                    .onGloballyPositioned { coords ->
+                        if (coords.isAttached) {
+                            val viewport = coords.boundsInRoot()
+                            if (viewport.differsSignificantlyFrom(scrollViewportRect)) {
+                                scrollViewportRect = viewport
+                            }
+                        }
+                    }
+                    .verticalScroll(scrollState)
                     .padding(horizontal = 24.dp)
                     .padding(top = 10.dp, bottom = 24.dp)
             ) {
@@ -252,13 +271,16 @@ private fun HomeContent(
                     style = MaterialTheme.typography.displaySmall
                 )
 
-                HomeCompanion()
+                HomeCompanion(
+                    modifier = Modifier.appGuideTarget(HomeGuideTarget.HOME_COMPANION)
+                )
 
                 Spacer(Modifier.height(18.dp))
 
                 // Permission Status Card
                 Surface(
                     onClick = onOpenPermissions,
+                    modifier = Modifier.appGuideTarget(HomeGuideTarget.PROTECTION_STATUS),
                     color = OnboardingColors.Surface,
                     contentColor = OnboardingColors.White,
                     shape = RoundedCornerShape(20.dp),
@@ -353,7 +375,8 @@ private fun HomeContent(
 @Composable
 private fun HomeTopStreakPill(
     days: Int,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val tier = StreakFlameTier.forDays(days)
     val streakDescription = stringResource(R.string.home_streak_tag, days)
@@ -363,7 +386,7 @@ private fun HomeTopStreakPill(
         color = tier.edge.copy(alpha = 0.16f),
         contentColor = tier.core,
         border = BorderStroke(1.dp, tier.accent.copy(alpha = 0.55f)),
-        modifier = Modifier.semantics(mergeDescendants = true) {
+        modifier = modifier.semantics(mergeDescendants = true) {
             contentDescription = streakDescription
         }
     ) {
@@ -393,13 +416,17 @@ private fun HomeReelsBudgetCard(
     limit: Int,
     currentStreak: Int,
     onOpenSetup: () -> Unit,
-    onOpenInsights: () -> Unit
+    onOpenInsights: () -> Unit,
+    cardModifier: Modifier = Modifier,
+    adjustButtonModifier: Modifier = Modifier,
+    insightsButtonModifier: Modifier = Modifier
 ) {
     val progress = if (limit > 0) (viewed.toFloat() / limit).coerceIn(0f, 1f) else 1f
     val isNearLimit = viewed >= (limit * 0.8f)
     val accentColor = if (viewed >= limit) OnboardingColors.Coral else if (isNearLimit) Color(0xFFFFB800) else OnboardingColors.Green
 
     Surface(
+        modifier = cardModifier,
         color = OnboardingColors.Surface.copy(alpha = 0.94f),
         contentColor = OnboardingColors.White,
         shape = RoundedCornerShape(26.dp),
@@ -497,7 +524,7 @@ private fun HomeReelsBudgetCard(
             ) {
                 Button(
                     onClick = onOpenSetup,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).then(adjustButtonModifier),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = OnboardingColors.Green,
                         contentColor = OnboardingColors.Navy
@@ -513,7 +540,7 @@ private fun HomeReelsBudgetCard(
                 }
                 OutlinedButton(
                     onClick = onOpenInsights,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).then(insightsButtonModifier),
                     border = BorderStroke(1.dp, OnboardingColors.Outline),
                     shape = RoundedCornerShape(16.dp)
                 ) {
@@ -615,7 +642,7 @@ private data class CompanionParticle(
 )
 
 @Composable
-private fun HomeCompanion() {
+private fun HomeCompanion(modifier: Modifier = Modifier) {
     val scope = rememberCoroutineScope()
     val haptic = LocalHapticFeedback.current
 
@@ -805,7 +832,7 @@ private fun HomeCompanion() {
     }
 
     Column(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(

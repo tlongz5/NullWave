@@ -16,8 +16,8 @@ android {
         applicationId = "com.portfolio.nullwave"
         minSdk = 24
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -74,6 +74,11 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation("androidx.compose.material:material-icons-extended")
     implementation(libs.androidx.activity.compose)
+    // Used directly by MainActivity and per-app language selection.
+    implementation(libs.androidx.appcompat)
+    // AdMob otherwise brings WorkManager 2.7.0 / Room 2.2.5, which fail during
+    // startup in the R8-optimized release build. Use the current runtime and its keep rules.
+    implementation(libs.androidx.work.runtime)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)

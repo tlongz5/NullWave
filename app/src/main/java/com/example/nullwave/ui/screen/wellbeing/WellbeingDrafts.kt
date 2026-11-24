@@ -50,7 +50,6 @@ private val DeclaredSocialApps = listOf(
     SelectableApp("com.facebook.lite", "Facebook Lite", "f", Color(0xFF79BAF2), logoRes = R.drawable.ic_social_facebook),
     SelectableApp("com.facebook.orca", "Messenger", "⚡", Color(0xFF6B8CFF), logoRes = R.drawable.ic_social_messenger),
     // Editing & social feeds
-    SelectableApp("com.lemon.lvoverseas", "CapCut", "✂", Color(0xFF5ADBD3), logoRes = R.drawable.ic_social_capcut),
     SelectableApp("com.bd.nproject", "TikTok Notes", "✎", Color(0xFF16C98D), logoRes = R.drawable.ic_social_notes),
     SelectableApp("com.zing.zalo", "Zalo", "Z", Color(0xFF4CA8FF), logoRes = R.drawable.ic_social_zalo),
     SelectableApp("com.snapchat.android", "Snapchat", "◔", Color(0xFFFFEA00), logoRes = R.drawable.ic_social_snapchat),

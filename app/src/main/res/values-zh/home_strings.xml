@@ -38,4 +38,29 @@
     <string name="home_limits_hint">应用与短视频</string>
     <string name="home_insights_hint">了解你的一天</string>
     <string name="home_timer_unit">分钟的宁静</string>
+
+    <string name="home_guide_step_counter">%1$d / %2$d</string>
+    <string name="home_guide_skip">跳过</string>
+    <string name="home_guide_back">上一步</string>
+    <string name="home_guide_next">下一步</string>
+    <string name="home_guide_finish">开始</string>
+    <string name="home_guide_protection_title">保护状态</string>
+    <string name="home_guide_protection_body_ready">自动统计短视频，不影响聊天。</string>
+    <string name="home_guide_protection_body_missing">点击此处开启无障碍权限。</string>
+    <string name="home_guide_mascot_waiting_title">悬浮小助手</string>
+    <string name="home_guide_mascot_waiting_body">马上从右侧出现…</string>
+    <string name="home_guide_mascot_tap_title">点一下小助手！</string>
+    <string name="home_guide_mascot_tap_body">点击看反应，上下拖动换位置。</string>
+    <string name="home_guide_mascot_done_title">太棒了！</string>
+    <string name="home_guide_mascot_done_body">接近上限时会自动变色提醒。</string>
+    <string name="home_guide_companion_title">点点小伙伴</string>
+    <string name="home_guide_companion_body">连点转圈，或轻轻拖动抚摸。</string>
+    <string name="home_guide_limit_title">设置每日上限</string>
+    <string name="home_guide_limit_body">自由选择每天可刷的视频数。</string>
+    <string name="home_guide_wheel_title">幸运转盘</string>
+    <string name="home_guide_wheel_body">次数用完？来这里转出额外次数。</string>
+    <string name="home_guide_chart_title">7天统计</string>
+    <string name="home_guide_chart_body">按天查看你的刷视频趋势。</string>
+    <string name="home_guide_streak_title">连续火焰</string>
+    <string name="home_guide_streak_body">每天守住上限，解锁更强火焰。</string>
 </resources>

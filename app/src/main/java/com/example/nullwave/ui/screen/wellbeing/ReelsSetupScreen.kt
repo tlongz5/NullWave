@@ -17,9 +17,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -41,6 +44,11 @@ import com.example.nullwave.service.ReelsQuotaManager
 import com.example.nullwave.ui.components.AnimatedWebpImage
 import com.example.nullwave.ui.components.OnboardingPrimaryButton
 import com.example.nullwave.ui.screen.accessibility.AccessibilityDisclosureContent
+import com.example.nullwave.ui.screen.home.AppGuideScreen
+import com.example.nullwave.ui.screen.home.AppGuideScreenTracker
+import com.example.nullwave.ui.screen.home.HomeGuideTarget
+import com.example.nullwave.ui.screen.home.appGuideTarget
+import com.example.nullwave.ui.screen.home.differsSignificantlyFrom
 import com.example.nullwave.ui.theme.OnboardingColors as C
 
 @Composable
@@ -95,6 +103,15 @@ fun ReelsSetupScreen(
         lockRemainingMs = ReelsQuotaStore.getLockRemainingMs()
     }
 
+    val scrollState = rememberScrollState()
+    var scrollViewportRect by remember { mutableStateOf(Rect.Zero) }
+
+    AppGuideScreenTracker(
+        screen = AppGuideScreen.REELS_SETUP,
+        scrollState = scrollState,
+        viewportRect = scrollViewportRect
+    )
+
     FeatureScreen(navController, selected = WellbeingTab.REELS, footer = {
         OnboardingPrimaryButton(
             text = if (isLocked) stringResource(R.string.wb_reels_locked_btn, lockFormatted) else stringResource(R.string.wb_save_reels),
@@ -118,7 +135,20 @@ fun ReelsSetupScreen(
         )
     }) {
         FeatureHeader(stringResource(R.string.wb_short_videos), onBack = { finishAndReturn() })
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        Column(
+            Modifier
+                .weight(1f)
+                .onGloballyPositioned { coords ->
+                    if (coords.isAttached) {
+                        val viewport = coords.boundsInRoot()
+                        if (viewport.differsSignificantlyFrom(scrollViewportRect)) {
+                            scrollViewportRect = viewport
+                        }
+                    }
+                }
+                .verticalScroll(scrollState),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
+        ) {
             FeatureHero(
                 stringResource(R.string.wb_reels_eyebrow),
                 stringResource(R.string.wb_reels_setup_hero),
@@ -178,7 +208,8 @@ fun ReelsSetupScreen(
                     currentLimit = liveLimit,
                     onBonusGranted = { bonus ->
                         ReelsQuotaManager.addBonusQuota(bonus)
-                    }
+                    },
+                    wheelModifier = Modifier.appGuideTarget(HomeGuideTarget.LUCKY_WHEEL)
                 )
                 /*
                  * Temporarily commented out for v1: FocusAccessibilityService currently monitors all
@@ -217,7 +248,9 @@ fun ReelsSetupScreen(
                     }
                 }
                  */
-                FeatureCard {
+                FeatureCard(
+                    modifier = Modifier.appGuideTarget(HomeGuideTarget.REELS_LIMIT_CARD)
+                ) {
                     Eyebrow(stringResource(R.string.wb_total_daily_views))
                     Row(
                         modifier = Modifier.fillMaxWidth(),

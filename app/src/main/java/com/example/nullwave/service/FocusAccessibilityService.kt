@@ -40,6 +40,7 @@ import com.example.nullwave.data.ReelsHistoryStore
 import com.example.nullwave.data.ReelsQuotaStore
 import com.example.nullwave.utils.PreferenceUtils
 import com.example.nullwave.utils.detector.ReelsCountPolicy
+import com.example.nullwave.utils.detector.ReelsDetectorRegistry
 import com.example.nullwave.utils.detector.ReelsDetectorV2
 import com.example.nullwave.utils.logd
 import com.example.nullwave.utils.loge
@@ -116,39 +117,10 @@ object WindowPackageMonitor {
 }
 
 class FocusAccessibilityService : AccessibilityService(), SavedStateRegistryOwner {
-    private val supportedPackages = setOf(
-        // YouTube Shorts
-        "com.google.android.youtube",
-        "app.revanced.android.youtube",
-        "app.rvx.android.youtube",
-        // TikTok, TikTok Lite, Douyin, CapCut
-        "com.ss.android.ugc.trill",
-        "com.zhiliaoapp.musically",
-        "com.zhiliaoapp.musically.go",
-        "com.ss.android.ugc.aweme",
-        "com.ss.android.ugc.aweme.lite",
-        "com.lemon.lvoverseas",
-        "com.bd.nproject",
-        // Meta (Instagram, Facebook, Threads) — standalone messaging apps (Messenger/Zalo) excluded in v1
-        "com.instagram.android",
-        "com.instagram.lite",
-        "com.instagram.barcelona",
-        "com.facebook.katana",
-        "com.facebook.lite",
-        // Other Social Platforms (Snapchat Spotlight, X, Reddit)
-        "com.snapchat.android",
-        "com.twitter.android",
-        "com.reddit.frontpage"
-    )
+    private val supportedPackages = ReelsDetectorRegistry.allSupportedPackages
 
     // Apps where the short-video feed IS the main home screen (BACK would exit the app or do nothing)
-    private val homeFirstShortVideoPackages = setOf(
-        "com.ss.android.ugc.trill",
-        "com.zhiliaoapp.musically",
-        "com.zhiliaoapp.musically.go",
-        "com.ss.android.ugc.aweme",
-        "com.ss.android.ugc.aweme.lite"
-    )
+    private val homeFirstShortVideoPackages = ReelsDetectorRegistry.homeFirstShortVideoPackages
 
     private val ignoredSystemPackages = setOf(
         "com.android.systemui",

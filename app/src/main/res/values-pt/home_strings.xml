@@ -38,4 +38,29 @@
     <string name="home_limits_hint">Apps e vídeos curtos</string>
     <string name="home_insights_hint">Entenda o seu dia</string>
     <string name="home_timer_unit">minutos de calma</string>
+
+    <string name="home_guide_step_counter">%1$d / %2$d</string>
+    <string name="home_guide_skip">Pular</string>
+    <string name="home_guide_back">Voltar</string>
+    <string name="home_guide_next">Próximo</string>
+    <string name="home_guide_finish">Começar</string>
+    <string name="home_guide_protection_title">Proteção</string>
+    <string name="home_guide_protection_body_ready">Conta Reels sem bloquear mensagens.</string>
+    <string name="home_guide_protection_body_missing">Toque aqui para ativar Acessibilidade.</string>
+    <string name="home_guide_mascot_waiting_title">Contador flutuante</string>
+    <string name="home_guide_mascot_waiting_body">Aparecendo na borda direita…</string>
+    <string name="home_guide_mascot_tap_title">Toque no mascote!</string>
+    <string name="home_guide_mascot_tap_body">Toque para reagir, arraste para mover.</string>
+    <string name="home_guide_mascot_done_title">Muito bem!</string>
+    <string name="home_guide_mascot_done_body">A cor muda perto do seu limite.</string>
+    <string name="home_guide_companion_title">Toque no companheiro</string>
+    <string name="home_guide_companion_body">Toque rápido para girar ou faça carinho.</string>
+    <string name="home_guide_limit_title">Limite diário</string>
+    <string name="home_guide_limit_body">Escolha quantos Reels ver por dia.</string>
+    <string name="home_guide_wheel_title">Roleta da sorte</string>
+    <string name="home_guide_wheel_body">Acabou? Gire para ganhar extras.</string>
+    <string name="home_guide_chart_title">Estatísticas de 7 dias</string>
+    <string name="home_guide_chart_body">Acompanhe suas visualizações por dia.</string>
+    <string name="home_guide_streak_title">Chama de sequência</string>
+    <string name="home_guide_streak_body">Fique na meta diária para evoluir.</string>
 </resources>

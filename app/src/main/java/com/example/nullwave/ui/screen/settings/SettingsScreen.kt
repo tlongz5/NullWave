@@ -36,8 +36,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.example.nullwave.R
 import com.example.nullwave.ads.RewardedAdManager
+import com.example.nullwave.data.HomeGuideStore
 import com.example.nullwave.data.ReelsStreakStore
 import com.example.nullwave.nav.AccessibilityGuideRoute
+import com.example.nullwave.nav.HomeRoute
 import com.example.nullwave.nav.LanguageRoute
 import com.example.nullwave.permissions.PermissionManager
 import com.example.nullwave.ui.components.StreakFlamePreviewDialog
@@ -97,8 +99,8 @@ fun SettingsScreen(navController: NavController) {
                     onClick = {
                         sendEmail(
                             context = context,
-                            subject = "[NullWave Support] Thắc mắc & Hỗ trợ người dùng",
-                            body = "Xin chào NullWave,\n\nTôi có thắc mắc/câu hỏi sau:\n\n---\nThiết bị: ${Build.MANUFACTURER} ${Build.MODEL} (Android ${Build.VERSION.RELEASE})"
+                            subject = context.getString(R.string.settings_email_support_subject),
+                            body = context.getString(R.string.settings_email_support_body, deviceInfo())
                         )
                     }
                 )
@@ -111,8 +113,8 @@ fun SettingsScreen(navController: NavController) {
                     onClick = {
                         sendEmail(
                             context = context,
-                            subject = "[NullWave Feedback] Gợi ý cải tiến ứng dụng",
-                            body = "Xin chào đội ngũ phát triển NullWave,\n\nTôi có gợi ý cải tiến / tính năng mới sau:\n\n"
+                            subject = context.getString(R.string.settings_email_feedback_subject),
+                            body = context.getString(R.string.settings_email_feedback_body)
                         )
                     }
                 )
@@ -135,6 +137,19 @@ fun SettingsScreen(navController: NavController) {
                     title = stringResource(R.string.wb_character_preview_title),
                     subtitle = null,
                     onClick = { showCharacterPreviewDialog = true }
+                )
+                HorizontalDivider(color = C.Outline.copy(alpha = 0.35f))
+                SettingsItem(
+                    icon = Icons.Outlined.Explore,
+                    iconTint = C.Green,
+                    title = stringResource(R.string.settings_home_guide_title),
+                    subtitle = null,
+                    onClick = {
+                        HomeGuideStore.requestReplay()
+                        if (!navController.popBackStack<HomeRoute>(inclusive = false)) {
+                            navController.navigate(HomeRoute) { launchSingleTop = true }
+                        }
+                    }
                 )
                 HorizontalDivider(color = C.Outline.copy(alpha = 0.35f))
                 SettingsItem(
@@ -309,6 +324,9 @@ private fun openPrivacyPolicy(context: Context) {
     }
 }
 
+private fun deviceInfo(): String =
+    "${Build.MANUFACTURER} ${Build.MODEL} (Android ${Build.VERSION.RELEASE})"
+
 private fun sendEmail(context: Context, subject: String, body: String) {
     val intent = Intent(Intent.ACTION_SENDTO).apply {
         data = Uri.parse("mailto:")
@@ -317,7 +335,7 @@ private fun sendEmail(context: Context, subject: String, body: String) {
         putExtra(Intent.EXTRA_TEXT, body)
     }
     runCatching {
-        context.startActivity(Intent.createChooser(intent, "Gửi email qua..."))
+        context.startActivity(Intent.createChooser(intent, context.getString(R.string.settings_email_chooser_title)))
     }.onFailure {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
         clipboard?.setPrimaryClip(ClipData.newPlainText("email", SUPPORT_EMAIL))

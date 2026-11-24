@@ -38,4 +38,29 @@
     <string name="home_limits_hint">ऐप्स &amp; शॉर्ट वीडियो</string>
     <string name="home_insights_hint">अपने दिन को समझें</string>
     <string name="home_timer_unit">मिनट का सुकून</string>
+
+    <string name="home_guide_step_counter">%1$d / %2$d</string>
+    <string name="home_guide_skip">छोड़ें</string>
+    <string name="home_guide_back">पीछे</string>
+    <string name="home_guide_next">आगे</string>
+    <string name="home_guide_finish">शुरू करें</string>
+    <string name="home_guide_protection_title">सुरक्षा</string>
+    <string name="home_guide_protection_body_ready">Reels गिनता है, चैट खुली रहती हैं।</string>
+    <string name="home_guide_protection_body_missing">एक्सेसिबिलिटी चालू करने के लिए टैप करें।</string>
+    <string name="home_guide_mascot_waiting_title">फ़्लोटिंग काउंटर</string>
+    <string name="home_guide_mascot_waiting_body">दाएँ किनारे पर आ रहा है…</string>
+    <string name="home_guide_mascot_tap_title">मैस्कॉट पर टैप करें!</string>
+    <string name="home_guide_mascot_tap_body">रिएक्शन देखें, खींचकर जगह बदलें।</string>
+    <string name="home_guide_mascot_done_title">बढ़िया!</string>
+    <string name="home_guide_mascot_done_body">सीमा के पास रंग अपने आप बदलता है।</string>
+    <string name="home_guide_companion_title">साथी पर टैप करें</string>
+    <string name="home_guide_companion_body">घुमाने के लिए टैप करें या स्वाइप करें।</string>
+    <string name="home_guide_limit_title">दैनिक सीमा सेट करें</string>
+    <string name="home_guide_limit_body">रोज़ के Reels की संख्या चुनें।</string>
+    <string name="home_guide_wheel_title">लकी व्हील</string>
+    <string name="home_guide_wheel_body">व्यूज़ खत्म? अतिरिक्त व्यूज़ के लिए घुमाएँ।</string>
+    <string name="home_guide_chart_title">7-दिन के आँकड़े</string>
+    <string name="home_guide_chart_body">हर दिन के व्यूज़ का चार्ट देखें।</string>
+    <string name="home_guide_streak_title">स्ट्रीक फ्लेम</string>
+    <string name="home_guide_streak_body">रोज़ सीमा में रहें और स्तर बढ़ाएँ।</string>
 </resources>

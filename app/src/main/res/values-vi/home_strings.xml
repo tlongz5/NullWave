@@ -38,4 +38,29 @@
     <string name="home_limits_hint">Ứng dụng &amp; video ngắn</string>
     <string name="home_insights_hint">Hiểu nhịp sống của bạn</string>
     <string name="home_timer_unit">phút cho chính mình</string>
+
+    <string name="home_guide_step_counter">%1$d / %2$d</string>
+    <string name="home_guide_skip">Bỏ qua</string>
+    <string name="home_guide_back">Quay lại</string>
+    <string name="home_guide_next">Tiếp</string>
+    <string name="home_guide_finish">Bắt đầu</string>
+    <string name="home_guide_protection_title">Bật bảo vệ</string>
+    <string name="home_guide_protection_body_ready">Tự đếm Reels, không chặn tin nhắn.</string>
+    <string name="home_guide_protection_body_missing">Chạm thẻ này để bật Trợ năng.</string>
+    <string name="home_guide_mascot_waiting_title">Bé linh vật đếm lượt</string>
+    <string name="home_guide_mascot_waiting_body">Sắp xuất hiện ở mép phải…</string>
+    <string name="home_guide_mascot_tap_title">Chạm vào bé nhé!</string>
+    <string name="home_guide_mascot_tap_body">Chạm xem hiệu ứng, kéo đổi chỗ.</string>
+    <string name="home_guide_mascot_done_title">Tuyệt quá!</string>
+    <string name="home_guide_mascot_done_body">Màu tự đổi khi sắp hết lượt.</string>
+    <string name="home_guide_companion_title">Chạm bé đồng hành</string>
+    <string name="home_guide_companion_body">Chạm nhanh để xoay hoặc vuốt nhẹ.</string>
+    <string name="home_guide_limit_title">Đặt hạn mức Reels</string>
+    <string name="home_guide_limit_body">Chọn số video muốn xem mỗi ngày.</string>
+    <string name="home_guide_wheel_title">Vòng quay may mắn</string>
+    <string name="home_guide_wheel_body">Hết lượt? Quay thêm tại đây.</string>
+    <string name="home_guide_chart_title">Thống kê 7 ngày</string>
+    <string name="home_guide_chart_body">Theo dõi lượt xem theo từng ngày.</string>
+    <string name="home_guide_streak_title">Ngọn lửa Streak</string>
+    <string name="home_guide_streak_body">Giữ hạn mức mỗi ngày để lên cấp.</string>
 </resources>

@@ -1,15 +1,42 @@
+# Gradle & Android build artifacts
 *.iml
 .gradle
-/local.properties
+/build
+/app/build
+/app/release
+/captures
+.externalNativeBuild
+.cxx
+*.apk
+*.aab
+mapping.txt
+
+# Local IDE & OS files
+.DS_Store
 /.idea/caches
 /.idea/libraries
 /.idea/modules.xml
 /.idea/workspace.xml
 /.idea/navEditor.xml
 /.idea/assetWizardSettings.xml
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
+/.idea/appInsightsSettings.xml
+/.idea/deploymentTargetSelector.xml
+
+# Secrets, signing keys & environment configs
 local.properties
+keystore.properties
+secrets.properties
+google-services.json
+*.jks
+*.keystore
+*.p12
+
+# Proprietary visual assets (mascot, launcher, streak WebP & store icon)
+app/src/main/res/**/*.webp
+app/src/main/ic_launcher-playstore.png
+
+# Internal docs, marketing assets & scratch files
+/docs/
+/tmp/
+NULLWAVE_VIDEO_BRIEF.md
+

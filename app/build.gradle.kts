@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -6,6 +8,16 @@ plugins {
     id("com.google.dagger.hilt.android")
 }
 
+val secretsProperties = Properties().apply {
+    val file = rootProject.file("secrets.properties")
+    if (file.exists()) {
+        file.inputStream().use(::load)
+    }
+}
+
+fun secretOrDefault(key: String, fallback: String): String =
+    secretsProperties.getProperty(key)?.trim()?.takeIf { it.isNotEmpty() } ?: fallback
+
 android {
     namespace = "com.example.nullwave"
     compileSdk {
@@ -13,7 +25,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.portfolio.nullwave"
+        applicationId = secretOrDefault("APP_ID", "com.portfolio.nullwave")
         minSdk = 24
         targetSdk = 37
         versionCode = 2
@@ -32,11 +44,14 @@ android {
             )
         }
         release {
-            manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
+            manifestPlaceholders["admobAppId"] = secretOrDefault(
+                "ADMOB_RELEASE_APP_ID",
+                "ca-app-pub-3940256099942544~3347511713"
+            )
             buildConfigField(
                 "String",
                 "ADMOB_REWARDED_AD_UNIT_ID",
-                "\"ca-app-pub-3940256099942544/5224354917\""
+                "\"${secretOrDefault("ADMOB_RELEASE_REWARDED_UNIT_ID", "ca-app-pub-3940256099942544/5224354917")}\""
             )
             isMinifyEnabled = true
             isShrinkResources = true
@@ -61,11 +76,8 @@ dependencies {
     implementation("com.google.dagger:hilt-android:2.59.2")
     ksp("com.google.dagger:hilt-android-compiler:2.59.2")
 
-    // (Tùy chọn nhưng rất cần cho Compose) Hilt Navigation Compose để dùng hiltViewModel()
     implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
-    // Navigation Compose
     implementation("androidx.navigation:navigation-compose:2.8.8")
-    // Kotlinx Serialization JSON
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
     // Google Mobile Ads (AdMob) & UMP Consent
     implementation("com.google.android.gms:play-services-ads:23.6.0")
